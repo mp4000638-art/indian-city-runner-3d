@@ -641,6 +641,56 @@ html, body {
   margin-bottom: 10px;
 }
 
+    
+/* === ANDROID TOUCHSCREEN INPUT & LAYERING FIX (v8) === */
+html, body { touch-action: manipulation; }
+#game-canvas { position: relative; z-index: 1; touch-action: none; }
+button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon-circle {
+  touch-action: manipulation;
+  pointer-events: auto;
+  -webkit-touch-callout: none;
+}
+.tile-btn { min-height: 58px; }
+.btn-close { width: 42px; height: 42px; font-size: 1.08rem; }
+.screen-menu { z-index: 20; pointer-events: auto; touch-action: manipulation; }
+.drawer-screen { z-index: 20; pointer-events: none; }
+.drawer-topbar, .drawer-panel { pointer-events: auto; }
+.drawer-panel, .modal-scroll { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.hud-layer { z-index: 10; pointer-events: none; }
+.hud-top, .hud-right, .powerup-bar { pointer-events: none; }
+.hud-right .btn-icon-circle { pointer-events: auto; touch-action: manipulation; }
+.touch-controls { position: relative; z-index: 15; pointer-events: none; }
+.touch-group { pointer-events: auto; }
+.touch-btn {
+  pointer-events: auto !important;
+  touch-action: none !important;
+  -webkit-touch-callout: none;
+  width: 74px; height: 74px;
+}
+.hoverboard-fab {
+  pointer-events: auto !important;
+  touch-action: none !important;
+  z-index: 16 !important;
+  right: max(14px, var(--safe-right)) !important;
+  bottom: calc(184px + var(--safe-bottom)) !important;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .touch-btn { width: 64px; height: 64px; }
+  .hoverboard-fab {
+    right: max(168px, var(--safe-right)) !important;
+    bottom: calc(20px + var(--safe-bottom)) !important;
+  }
+}
+@media (max-width: 360px) {
+  .touch-btn { width: 64px; height: 64px; }
+  .hoverboard-fab { bottom: calc(166px + var(--safe-bottom)) !important; }
+}
+#screen-pause, #screen-gameover { z-index: 30; pointer-events: auto; }
+.modal-backdrop { z-index: 40; pointer-events: auto; touch-action: manipulation; }
+.popup-layer { z-index: 50; pointer-events: none !important; }
+.loading-screen { z-index: 60; }
+.police-vignette { z-index: 6; pointer-events: none !important; }
+
     </style>
   </head>
   <body>
@@ -6661,8 +6711,25 @@ class IndianCityRunnerEngine {
     window.addEventListener('keydown', this._onKeyDown);
 
     let startX = 0, startY = 0, lastDragX = 0, startTime = 0, activePointerId = null;
+    let activeTouchId = null, lastSwipeMs = 0;
+    const handleSwipe = (dx, dy) => {
+      const now = performance.now();
+      if (now - lastSwipeMs < 75) return;
+      lastSwipeMs = now;
+      if (Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.moveLeft() : this.moveRight();
+      else dy < 0 ? this.jump() : this.slide();
+    };
+    const handleTap = (now) => {
+      if (now - this._lastTapTime < 300) {
+        this.activateHoverboard();
+        this._lastTapTime = 0;
+      } else {
+        this._lastTapTime = now;
+      }
+    };
+
     this._onPointerDown = (e) => {
-      if (activePointerId !== null) return;
+      if (activePointerId !== null || activeTouchId !== null) return;
       if (this.state.mode === 'customize' || this.state.mode === 'showroom') {
         activePointerId = e.pointerId;
         lastDragX = e.clientX;
@@ -6686,10 +6753,9 @@ class IndianCityRunnerEngine {
       }
       if (this.state.mode !== 'playing') return;
       const dx = e.clientX - startX, dy = e.clientY - startY;
-      if (Math.abs(dx) > 24 || Math.abs(dy) > 24) {
+      if (Math.abs(dx) > 20 || Math.abs(dy) > 20) {
         activePointerId = null;
-        if (Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.moveLeft() : this.moveRight();
-        else dy < 0 ? this.jump() : this.slide();
+        handleSwipe(dx, dy);
       }
     };
     this._onPointerUp = (e) => {
@@ -6703,19 +6769,9 @@ class IndianCityRunnerEngine {
       const dt = now - startTime;
       const dx = e.clientX - startX, dy = e.clientY - startY;
       activePointerId = null;
-      if (this.state.mode === 'playing' && dt < 280) {
-        if (Math.abs(dx) > 18 || Math.abs(dy) > 18) {
-          if (Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.moveLeft() : this.moveRight();
-          else dy < 0 ? this.jump() : this.slide();
-        } else {
-          // Quick double-tap activates Hoverboard (Subway Surfers style!)
-          if (now - this._lastTapTime < 300) {
-            this.activateHoverboard();
-            this._lastTapTime = 0;
-          } else {
-            this._lastTapTime = now;
-          }
-        }
+      if (this.state.mode === 'playing' && dt < 320) {
+        if (Math.abs(dx) > 16 || Math.abs(dy) > 16) handleSwipe(dx, dy);
+        else handleTap(now);
       }
     };
     this._onPointerCancel = (e) => {
@@ -6724,7 +6780,66 @@ class IndianCityRunnerEngine {
         this.isDraggingPreview = false;
       }
     };
-    this._onTouchMove = (e) => { if (this.state.mode === 'playing') e.preventDefault(); };
+
+    // Touch Events fallback for Android WebViews where PointerEvent swipe drops mid-gesture
+    this._onTouchStart = (e) => {
+      if (activePointerId !== null || activeTouchId !== null || !e.changedTouches?.length) return;
+      const t = e.changedTouches[0];
+      if (this.state.mode === 'customize' || this.state.mode === 'showroom') {
+        activeTouchId = t.identifier;
+        lastDragX = t.clientX;
+        this.isDraggingPreview = true;
+        this.previewVel = 0;
+        return;
+      }
+      if (this.state.mode !== 'playing') return;
+      this.audio.unlock();
+      activeTouchId = t.identifier;
+      startX = t.clientX; startY = t.clientY; startTime = performance.now();
+    };
+    this._onTouchMove = (e) => {
+      if (this.state.mode === 'playing' || this.state.mode === 'customize' || this.state.mode === 'showroom') {
+        if (e.cancelable) e.preventDefault();
+      }
+      if (activeTouchId === null || !e.changedTouches?.length) return;
+      const t = [...e.changedTouches].find((x) => x.identifier === activeTouchId);
+      if (!t) return;
+      if (this.state.mode === 'customize' || this.state.mode === 'showroom') {
+        const dx = t.clientX - lastDragX;
+        lastDragX = t.clientX;
+        this.previewAngle += dx * 0.014;
+        this.previewVel = dx * 0.18;
+        return;
+      }
+      if (this.state.mode !== 'playing') return;
+      const dx = t.clientX - startX, dy = t.clientY - startY;
+      if (Math.abs(dx) > 20 || Math.abs(dy) > 20) {
+        activeTouchId = null;
+        handleSwipe(dx, dy);
+      }
+    };
+    this._onTouchEnd = (e) => {
+      if (activeTouchId === null || !e.changedTouches?.length) return;
+      const t = [...e.changedTouches].find((x) => x.identifier === activeTouchId);
+      if (!t) return;
+      if (this.isDraggingPreview) {
+        this.isDraggingPreview = false;
+        activeTouchId = null;
+        return;
+      }
+      const now = performance.now();
+      const dt = now - startTime;
+      const dx = t.clientX - startX, dy = t.clientY - startY;
+      activeTouchId = null;
+      if (this.state.mode === 'playing' && dt < 320) {
+        if (Math.abs(dx) > 16 || Math.abs(dy) > 16) handleSwipe(dx, dy);
+        else handleTap(now);
+      }
+    };
+    this._onTouchCancel = () => {
+      activeTouchId = null;
+      this.isDraggingPreview = false;
+    };
 
     this._onContextLost = (e) => {
       e.preventDefault();
@@ -6742,7 +6857,10 @@ class IndianCityRunnerEngine {
     window.addEventListener('pointermove', this._onPointerMove, { passive: true });
     window.addEventListener('pointerup', this._onPointerUp, { passive: true });
     window.addEventListener('pointercancel', this._onPointerCancel, { passive: true });
+    this.canvas.addEventListener('touchstart', this._onTouchStart, { passive: true });
     this.canvas.addEventListener('touchmove', this._onTouchMove, { passive: false });
+    window.addEventListener('touchend', this._onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', this._onTouchCancel, { passive: true });
     this.canvas.addEventListener('webglcontextlost', this._onContextLost, false);
     this.canvas.addEventListener('webglcontextrestored', this._onContextRestored, false);
 
@@ -7399,7 +7517,10 @@ class IndianCityRunnerEngine {
     window.removeEventListener('pointermove', this._onPointerMove);
     window.removeEventListener('pointerup', this._onPointerUp);
     window.removeEventListener('pointercancel', this._onPointerCancel);
+    this.canvas.removeEventListener('touchstart', this._onTouchStart);
     this.canvas.removeEventListener('touchmove', this._onTouchMove);
+    window.removeEventListener('touchend', this._onTouchEnd);
+    window.removeEventListener('touchcancel', this._onTouchCancel);
     this.canvas.removeEventListener('webglcontextlost', this._onContextLost);
     this.canvas.removeEventListener('webglcontextrestored', this._onContextRestored);
     document.removeEventListener('visibilitychange', this._onVisibility);
@@ -7424,6 +7545,7 @@ return { IndianCityRunnerEngine };
 
 
 
+
 // DOM Elements
 const canvas = document.getElementById('game-canvas');
 const webglError = document.getElementById('webgl-error');
@@ -7442,6 +7564,8 @@ const modalShop = document.getElementById('modal-shop');
 const modalMissions = document.getElementById('modal-missions');
 const modalGifts = document.getElementById('modal-gifts');
 const modalVip = document.getElementById('modal-vip');
+const modalAchievements = document.getElementById('modal-achievements');
+const modalOnline = document.getElementById('modal-online');
 
 const policeVignette = document.getElementById('police-vignette');
 const policeBadge = document.getElementById('hud-police-badge');
@@ -7449,6 +7573,7 @@ const hudVipBadge = document.getElementById('hud-vip-badge');
 const menuVipBadge = document.getElementById('menu-vip-badge');
 const giftDot = document.getElementById('gift-dot');
 const missionDot = document.getElementById('mission-dot');
+const achDot = document.getElementById('ach-dot');
 const popupLayer = document.getElementById('popup-layer');
 const powerupBar = document.getElementById('powerup-bar');
 const touchControls = document.getElementById('touch-controls');
@@ -8148,33 +8273,48 @@ btnPauseSound.addEventListener('click', () => {
 document.getElementById('btn-restart').addEventListener('click', () => engine?.startGame());
 document.getElementById('btn-go-menu').addEventListener('click', () => engine?.goToMenu());
 
-// Zero-latency Touch Buttons
+// Zero-latency Android-hardened Touch Buttons (Pointer Events + touch fallback + double-fire guard)
 function bindTouchAction(id, action) {
   const btn = document.getElementById(id);
+  if (!btn) return;
+  let lastFire = 0;
   let pressTimer = null;
-  const trigger = (e) => {
-    e.preventDefault(); e.stopPropagation();
+  const fire = (e) => {
+    if (e) {
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    }
+    const now = performance.now();
+    if (now - lastFire < 90) return;
+    lastFire = now;
     btn.classList.add('pressed');
     action();
     if (pressTimer) window.clearTimeout(pressTimer);
-    pressTimer = window.setTimeout(() => btn.classList.remove('pressed'), 120);
+    pressTimer = window.setTimeout(() => btn.classList.remove('pressed'), 130);
   };
-  btn.addEventListener('pointerdown', trigger);
-  btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  const release = (e) => {
+    if (e) e.stopPropagation();
+    btn.classList.remove('pressed');
+  };
+  btn.addEventListener('pointerdown', fire, { passive: false });
+  btn.addEventListener('pointerup', release, { passive: true });
+  btn.addEventListener('pointercancel', release, { passive: true });
+  btn.addEventListener('touchstart', fire, { passive: false });
+  btn.addEventListener('touchend', release, { passive: true });
+  btn.addEventListener('touchcancel', release, { passive: true });
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.detail === 0) fire(null); // Keyboard Enter/Space activation
+  });
 }
 bindTouchAction('btn-left', () => engine?.moveLeft());
 bindTouchAction('btn-right', () => engine?.moveRight());
 bindTouchAction('btn-jump', () => engine?.jump());
 bindTouchAction('btn-slide', () => engine?.slide());
-const btnHoverboard = document.getElementById('btn-hoverboard');
-if (btnHoverboard) {
-  btnHoverboard.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); e.stopPropagation();
-    const res = engine?.activateHoverboard();
-    if (res && !res.ok) showPopup(res.msg, '#ff6b6b');
-  });
-  btnHoverboard.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-}
+bindTouchAction('btn-hoverboard', () => {
+  const res = engine?.activateHoverboard();
+  if (res && !res.ok) showPopup(res.msg, '#ff6b6b');
+});
 
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('contextmenu', (e) => { if (e.target === canvas) e.preventDefault(); });
@@ -8196,7 +8336,10 @@ window.addEventListener('appinstalled', () => {
   showPopup('App Installed! 🎉', '#22c55e');
 });
 
-window.addEventListener('beforeunload', () => engine?.dispose());
+window.addEventListener('beforeunload', () => {
+  mp?.dispose();
+  engine?.dispose();
+});
 
       }
 
