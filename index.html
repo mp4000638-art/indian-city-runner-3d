@@ -601,6 +601,46 @@ html, body {
 }
 .hoverboard-fab:active { transform: scale(0.94); }
 
+    
+.item-card.legendary {
+  border-color: rgba(251, 191, 36, 0.85) !important;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+}
+.online-status-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #e0f2fe;
+  margin-bottom: 10px;
+}
+.online-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.online-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font-size: 0.9rem;
+}
+.room-status-box {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(6, 78, 59, 0.3);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  font-size: 0.8rem;
+  color: #d1fae5;
+  margin-bottom: 10px;
+}
+
     </style>
   </head>
   <body>
@@ -694,6 +734,13 @@ html, body {
               <span id="gift-dot" class="notif-dot hidden"></span>
               <span class="t-ico">🎁</span><span>Gifts</span>
             </button>
+            <button id="btn-achievements" class="tile-btn" type="button">
+              <span id="ach-dot" class="notif-dot hidden"></span>
+              <span class="t-ico">🏆</span><span>Badges</span>
+            </button>
+            <button id="btn-online" class="tile-btn" type="button">
+              <span class="t-ico">🌐</span><span>Online</span>
+            </button>
             <button id="btn-vip" class="tile-btn tile-vip" type="button">
               <span class="t-ico">👑</span><span>VIP</span>
             </button>
@@ -726,14 +773,15 @@ html, body {
             <button id="snap-back" class="chip-pill" type="button">Back</button>
           </div>
           <div class="tab-row">
-            <button id="tab-characters" class="tab-btn active" type="button">Characters (8)</button>
+            <button id="tab-characters" class="tab-btn active" type="button">Heroes (10)</button>
             <button id="tab-outfits" class="tab-btn" type="button">Skins</button>
             <button id="tab-hair" class="tab-btn" type="button">Hair</button>
+            <button id="tab-boards" class="tab-btn" type="button">Boards</button>
           </div>
           <div id="char-filter-row" class="snap-row">
-            <button id="filter-all" class="chip-pill active" type="button">All (8)</button>
-            <button id="filter-boy" class="chip-pill" type="button">👦 Boys (5)</button>
-            <button id="filter-girl" class="chip-pill" type="button">👧 Girls (3)</button>
+            <button id="filter-all" class="chip-pill active" type="button">All (10)</button>
+            <button id="filter-boy" class="chip-pill" type="button">👦 Boys (6)</button>
+            <button id="filter-girl" class="chip-pill" type="button">👧 Girls (4)</button>
           </div>
           <div id="customize-grid" class="card-strip"></div>
         </div>
@@ -951,6 +999,42 @@ html, body {
       </section>
 
       <!-- HOW TO PLAY MODAL -->
+
+      <!-- ACHIEVEMENTS -->
+      <section id="modal-achievements" class="overlay-screen modal-backdrop hidden" aria-label="Achievements">
+        <div class="modal-card modal-scroll">
+          <div class="modal-header">
+            <h2>🏆 ACHIEVEMENTS</h2>
+            <button id="btn-close-achievements" class="btn-close" type="button" aria-label="Close">✕</button>
+          </div>
+          <div id="achievements-list" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- ONLINE MULTIPLAYER & LEADERBOARD (REAL FIREBASE ONLY) -->
+      <section id="modal-online" class="overlay-screen modal-backdrop hidden" aria-label="Online Multiplayer">
+        <div class="modal-card modal-scroll">
+          <div class="modal-header">
+            <h2>🌐 ONLINE MULTIPLAYER</h2>
+            <button id="btn-close-online" class="btn-close" type="button" aria-label="Close">✕</button>
+          </div>
+          <div id="online-status" class="online-status-box">Checking server status…</div>
+          <div class="online-row">
+            <input id="online-username" class="online-input" type="text" maxlength="20" placeholder="Player username" aria-label="Player username" />
+            <button id="btn-save-username" class="btn btn-secondary btn-sm" type="button">Save</button>
+          </div>
+          <button id="btn-online-signin" class="btn btn-primary" type="button" style="width:100%;margin-bottom:10px">🔑 Sign In with Google</button>
+          <div class="online-row">
+            <button id="btn-online-create" class="btn btn-secondary btn-sm" type="button" style="flex:1">➕ Create Room</button>
+            <input id="online-room-code" class="online-input" type="text" maxlength="6" placeholder="6-char code" aria-label="Room code" style="max-width:118px;text-transform:uppercase" />
+            <button id="btn-online-join" class="btn btn-secondary btn-sm" type="button">Join</button>
+          </div>
+          <div id="online-room-box" class="room-status-box"></div>
+          <h3 style="margin:8px 0 6px;font-size:0.9rem;color:#ffd166">Global Leaderboard</h3>
+          <div id="online-leaderboard" class="list-stack"></div>
+        </div>
+      </section>
+
       <section id="modal-howto" class="overlay-screen modal-backdrop hidden" aria-label="How to Play">
         <div class="modal-card modal-scroll">
           <div class="modal-header">
@@ -980,7 +1064,7 @@ html, body {
           <div class="howto-section">
             <h3>Modern City Features</h3>
             <p class="howto-note">
-              Explore 6 seamless modern Indian city zones — Mumbai Metro Stations, Vaulted Rail Tunnels, Sea-Link Cable-Stayed Bridges, Glass Skyscraper Skyline, Bazaar Street, and Metro Boulevard — with clear Sunset, Night &amp; Rainy Weather in Settings!
+              Explore 7 seamless Mumbai &amp; Indian city zones — Marine Drive &amp; Gateway Arch, Mumbai Metro Stations (with Mumbai Local trains!), Vaulted Rail Tunnels, Sea-Link Cable-Stayed Bridge, Glass Skyscraper Skyline, Bazaar Street, and Metro Boulevard — plus 10 Heroes, Garuda R-1000 Superbike, Hoverboard Skins, and Career Badges!
             </p>
           </div>
           <button id="btn-howto-done" class="btn btn-primary" type="button">GOT IT — LET'S RUN!</button>
@@ -1037,7 +1121,7 @@ html, body {
         loadingScreen.classList.add('hidden');
 
 // === src/game/config.js ===
-const { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, GIFT_STREAK_REWARDS, DEFAULT_META } = (() => {
+const { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, HOVERBOARD_SKINS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META } = (() => {
 const GAME_CONFIG = {
   LANE_WIDTH: 3.1,
   LANE_COUNT: 3,
@@ -1339,17 +1423,32 @@ const CHARACTERS = [
     cap: 'none', capColor: '#7c3aed', capBrim: '#facc15',
     hoodie: '#c026d3', hoodieAccent: '#facc15', tee: '#fdf4ff', emblem: 'star',
     pants: '#f8fafc', shoe: '#facc15', shoeAccent: '#c026d3', bag: '#eab308', scarf: '#facc15'
+  },
+  // 2 New Unlockable Legendary Heroes (Total: 6 Boys + 4 Girls = 10!)
+  {
+    id: 'arjun_legend', name: 'Arjun Blaze', gender: 'boy', price: 1500, premium: true, legendary: true, vipFree: false,
+    tag: 'LEGENDARY', skin: '#c17f4d', eyeColor: '#f59e0b', hair: 'fade', hairColor: '#141112',
+    cap: 'none', capColor: '#7f1d1d', capBrim: '#facc15',
+    hoodie: '#991b1b', hoodieAccent: '#facc15', tee: '#fef3c7', emblem: 'flame',
+    pants: '#0f172a', shoe: '#facc15', shoeAccent: '#dc2626', bag: '#450a0a', scarf: '#f59e0b'
+  },
+  {
+    id: 'kavya_legend', name: 'Kavya Nova', gender: 'girl', price: 1500, premium: true, legendary: true, vipFree: false,
+    tag: 'LEGENDARY', skin: '#d49567', eyeColor: '#06b6d4', hair: 'ponytail', hairColor: '#161324', bandColor: '#22d3ee',
+    cap: 'none', capColor: '#0e7490', capBrim: '#22d3ee',
+    hoodie: '#0e7490', hoodieAccent: '#67e8f9', tee: '#ecfeff', emblem: 'crown',
+    pants: '#0f172a', shoe: '#22d3ee', shoeAccent: '#0e7490', bag: '#164e63', scarf: '#38bdf8'
   }
 ];
 
 // === CHARACTER CUSTOMIZATION (OUTFIT SKINS & HAIRSTYLES) ===
 const OUTFITS = [
-  { id: 'saffron',  name: 'Street Saffron',  price: 0,    jacket: '#ff6b1a', tee: '#ffd166', trim: '#0fa3a8', scarf: '#e63946', jeans: '#274c77', shoe: '#ffffff', vipOnly: false },
-  { id: 'cyber',    name: 'Cyber Teal',      price: 150,  jacket: '#0d9488', tee: '#e0f2fe', trim: '#22d3ee', scarf: '#f43f5e', jeans: '#1e293b', shoe: '#38bdf8', vipOnly: false },
-  { id: 'bkc',      name: 'BKC Executive',   price: 300,  jacket: '#f8fafc', tee: '#1e3a8a', trim: '#f59e0b', scarf: '#1d4ed8', jeans: '#334155', shoe: '#111827', vipOnly: false },
-  { id: 'cricket',  name: 'Stadium Hero',    price: 450,  jacket: '#1d4ed8', tee: '#ff9933', trim: '#38bdf8', scarf: '#ffcb05', jeans: '#1e40af', shoe: '#ff6b1a', vipOnly: false },
-  { id: 'midnight', name: 'Midnight Racer',  price: 650,  jacket: '#18181b', tee: '#ef4444', trim: '#f59e0b', scarf: '#dc2626', jeans: '#27272a', shoe: '#ef4444', vipOnly: false },
-  { id: 'royalgold', name: 'Royal Gold VIP', price: 0,    jacket: '#eab308', tee: '#1f2937', trim: '#fef08a', scarf: '#ff6b1a', jeans: '#1e293b', shoe: '#facc15', vipOnly: true }
+  { id: 'saffron',   name: 'Street Saffron',  price: 0,    jacket: '#ff6b1a', tee: '#ffd166', trim: '#0fa3a8', scarf: '#e63946', jeans: '#274c77', shoe: '#ffffff', vipOnly: false },
+  { id: 'cyber',     name: 'Cyber Teal',      price: 150,  jacket: '#0d9488', tee: '#e0f2fe', trim: '#22d3ee', scarf: '#f43f5e', jeans: '#1e293b', shoe: '#38bdf8', vipOnly: false },
+  { id: 'bkc',       name: 'BKC Executive',   price: 300,  jacket: '#f8fafc', tee: '#1e3a8a', trim: '#f59e0b', scarf: '#1d4ed8', jeans: '#334155', shoe: '#111827', vipOnly: false },
+  { id: 'cricket',   name: 'Stadium Hero',    price: 450,  jacket: '#1d4ed8', tee: '#ff9933', trim: '#38bdf8', scarf: '#ffcb05', jeans: '#1e40af', shoe: '#ff6b1a', vipOnly: false },
+  { id: 'midnight',  name: 'Midnight Racer',  price: 650,  jacket: '#18181b', tee: '#ef4444', trim: '#f59e0b', scarf: '#dc2626', jeans: '#27272a', shoe: '#ef4444', vipOnly: false },
+  { id: 'royalgold', name: 'Royal Gold VIP',  price: 0,    jacket: '#eab308', tee: '#1f2937', trim: '#fef08a', scarf: '#ff6b1a', jeans: '#1e293b', shoe: '#facc15', vipOnly: true }
 ];
 const HAIRSTYLES = [
   { id: 'spiky',    name: 'Modern Spiky',  price: 0,   color: '#1d1612' },
@@ -1361,17 +1460,28 @@ const HAIRSTYLES = [
   { id: 'bob',      name: 'Starlet Bob',   price: 220, color: '#1f1121', bandColor: '#facc15' }
 ];
 
+// === SPECIAL RIDE MODE: SELECTABLE 3D HOVERBOARD SKINS ===
+const HOVERBOARD_SKINS = [
+  { id: 'cyber_cyan',  name: 'Marine Pulse',   price: 0,   deck: '#0f172a', glow: '#22d3ee', tag: 'Starter' },
+  { id: 'solar_flame', name: 'Saffron Rocket', price: 350, deck: '#450a0a', glow: '#ff6b1a', tag: 'Street' },
+  { id: 'garuda_neon', name: 'Garuda Surge',   price: 650, deck: '#052e16', glow: '#4ade80', tag: 'Pro' },
+  { id: 'mumbai_gold', name: 'Sea Link Gold',  price: 950, deck: '#1c1917', glow: '#facc15', tag: 'Legendary', vipFree: true }
+];
+
 // === ORIGINAL MODERN VEHICLE COLLECTION (SHOWROOM) ===
 const VEHICLES_CATALOG = [
-  { id: 'auto',      name: 'Saffron Auto',        type: '3-Wheeler',  speed: 62, style: 84, price: 0,   desc: 'Iconic green & yellow Indian city auto rickshaw.' },
-  { id: 'bus',       name: 'Metro City Bus',      type: 'Transit',    speed: 58, style: 76, price: 0,   desc: 'Modern low-floor AC bus with LED destination board.' },
-  { id: 'suv',       name: 'Shikhar SUV',         type: 'SUV',        speed: 78, style: 86, price: 200, desc: 'Bold metallic metropolitan SUV built for city flyovers.' },
-  { id: 'gtcar',     name: 'Agni GT Coupe',       type: 'Sports GT',  speed: 92, style: 94, price: 450, desc: 'Original crimson grand tourer with twin vents & wing.' },
-  { id: 'supercar',  name: 'Vayu V12 Hyper',      type: 'Supercar',   speed: 99, style: 99, price: 750, desc: 'Original wedge hypercar engineered for neon highways.' },
-  { id: 'truck',     name: 'Bharat Cargo Hauler', type: 'Truck',      speed: 54, style: 72, price: 250, desc: 'Heavy container hauler lighting up night expressways.' },
-  { id: 'policecar',  name: 'City Interceptor',    type: 'Police SUV', speed: 88, style: 90, price: 500, desc: 'High-speed patrol cruiser with red & blue siren bar.' },
-  { id: 'metrotrain', name: 'Metro Express',       type: 'Metro Rail', speed: 94, style: 95, price: 650, desc: 'Brushed stainless Indian metro train with LED cab.' },
-  { id: 'train',      name: 'Bharat Express',      type: 'Express Rail', speed: 96, style: 92, price: 600, desc: 'Heavy blue & silver express locomotive on main tracks.' }
+  { id: 'auto',        name: 'Saffron Auto',        type: '3-Wheeler',   speed: 62,  style: 84, price: 0,    desc: 'Iconic green & yellow Indian city auto rickshaw.' },
+  { id: 'bus',         name: 'Metro City Bus',      type: 'Transit',     speed: 58,  style: 76, price: 0,    desc: 'Modern low-floor AC bus with LED destination board.' },
+  { id: 'suv',         name: 'Shikhar SUV',         type: 'SUV',         speed: 78,  style: 86, price: 200,  desc: 'Bold metallic metropolitan SUV built for city flyovers.' },
+  { id: 'hypersuv',    name: 'Toofan V8 SUV',       type: 'Hyper SUV',   speed: 90,  style: 93, price: 580,  desc: 'Wide-body matte obsidian performance SUV with roof light bar.' },
+  { id: 'gtcar',       name: 'Agni GT Coupe',       type: 'Sports GT',   speed: 92,  style: 94, price: 450,  desc: 'Original crimson grand tourer with twin vents & wing.' },
+  { id: 'supercar',    name: 'Vayu V12 Hyper',      type: 'Supercar',    speed: 99,  style: 99, price: 750,  desc: 'Original wedge hypercar engineered for neon highways.' },
+  { id: 'superbike',   name: 'Garuda R-1000',       type: 'Superbike',   speed: 100, style: 99, price: 850,  desc: 'Original aerodynamic racing superbike with twin LED blades.' },
+  { id: 'truck',       name: 'Bharat Cargo Hauler', type: 'Truck',       speed: 54,  style: 72, price: 250,  desc: 'Heavy container hauler lighting up night expressways.' },
+  { id: 'policecar',   name: 'City Interceptor',    type: 'Police SUV',  speed: 88,  style: 90, price: 500,  desc: 'High-speed patrol cruiser with red & blue siren bar.' },
+  { id: 'mumbailocal', name: 'Mumbai Local EMU',    type: 'Local Rail',  speed: 91,  style: 96, price: 620,  desc: 'Classic maroon & cream-gold Mumbai suburban local train.' },
+  { id: 'metrotrain',  name: 'Metro Express',       type: 'Metro Rail',  speed: 94,  style: 95, price: 650,  desc: 'Brushed stainless Indian metro train with LED cab.' },
+  { id: 'train',       name: 'Bharat Express',      type: 'Express Rail',speed: 96,  style: 92, price: 600,  desc: 'Heavy blue & silver express locomotive on main tracks.' }
 ];
 
 // === SHOP UPGRADES ===
@@ -1395,6 +1505,18 @@ const DAILY_MISSIONS = [
   { id: 'powerup3',  label: 'Grab 3 Power-Ups',     stat: 'powerups',  target: 3,   reward: 160 }
 ];
 
+// === ACHIEVEMENTS (PERSISTENT CAREER BADGES) ===
+const ACHIEVEMENTS = [
+  { id: 'first_run',    icon: '🏁', title: 'First Sprint',     desc: 'Complete your first city run',      stat: 'runs',      target: 1,    reward: 100 },
+  { id: 'dist_1k',      icon: '🌆', title: 'Marine Cruiser',   desc: 'Run 1,000m total distance',         stat: 'distance',  target: 1000, reward: 180 },
+  { id: 'dist_5k',      icon: '🌉', title: 'Sea Link Legend',  desc: 'Run 5,000m total distance',         stat: 'distance',  target: 5000, reward: 400 },
+  { id: 'coins_250',    icon: '💰', title: 'Bazaar Collector', desc: 'Collect 250 lifetime coins',        stat: 'coins',     target: 250,  reward: 200 },
+  { id: 'coins_1000',   icon: '👑', title: 'Mumbai Tycoon',    desc: 'Collect 1,000 lifetime coins',      stat: 'coins',     target: 1000, reward: 500 },
+  { id: 'nearmiss_15',  icon: '⚡', title: 'Daredevil',        desc: 'Score 15 lifetime near misses',     stat: 'nearMiss',  target: 15,   reward: 250 },
+  { id: 'heroes_3',     icon: '🧑‍🤝‍🧑', title: 'Squad Leader', desc: 'Unlock 3 different heroes',         stat: 'heroes',    target: 3,    reward: 300 },
+  { id: 'vehicles_5',   icon: '🏎️', title: 'Garage Baron',    desc: 'Own 5 showroom vehicles',           stat: 'vehicles',  target: 5,    reward: 350 }
+];
+
 // === 7-DAY GIFT REWARDS ===
 const GIFT_STREAK_REWARDS = [
   { day: 1, coins: 80,  shield: 0, hoverboard: 1, label: '80 + Board' },
@@ -1406,14 +1528,17 @@ const GIFT_STREAK_REWARDS = [
   { day: 7, coins: 500, shield: 2, hoverboard: 3, label: '500 + 2 Shields + 3 Boards!' }
 ];
 const DEFAULT_META = {
+  username: 'MumbaiRunner',
   ownedCharacters: ['rohan'],
   activeCharacter: 'rohan',
   ownedOutfits: ['saffron'],
   activeOutfit: 'saffron',
   ownedHair: ['spiky'],
   activeHair: 'spiky',
+  ownedBoards: ['cyber_cyan'],
+  activeBoard: 'cyber_cyan',
   ownedVehicles: ['auto', 'bus'],
-  activeVehiclePreview: 'supercar',
+  activeVehiclePreview: 'superbike',
   upgrades: {
     magnetLvl: 0,
     speedLvl: 0,
@@ -1430,10 +1555,12 @@ const DEFAULT_META = {
   giftStreak: 0,
   missionDate: '',
   missionStats: { coins: 0, distance: 0, jumps: 0, slides: 0, nearMiss: 0, powerups: 0 },
-  claimedMissions: []
+  claimedMissions: [],
+  lifetimeStats: { runs: 0, distance: 0, coins: 0, nearMiss: 0 },
+  claimedAchievements: []
 };
 
-return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, GIFT_STREAK_REWARDS, DEFAULT_META };
+return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, HOVERBOARD_SKINS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META };
 })();
 
 // === src/game/textures.js ===
@@ -3027,6 +3154,12 @@ function createRunnerCharacter() {
       Object.entries(hairGroups).forEach(([k, grp]) => { grp.visible = k === hair.id; });
     },
 
+    applyHoverboardSkin(skin) {
+      if (!skin) return;
+      hbDeckMat.color.set(skin.deck || '#0f172a');
+      hbGlowMat.color.set(skin.glow || '#22d3ee');
+    },
+
     dispose() {
       hoodieCanvas.tex.dispose();
       pantsCanvas.tex.dispose();
@@ -3528,6 +3661,8 @@ class ObstacleFactory {
   create(type) {
     switch (type) {
       case 'supercar': return this._buildSupercar();
+      case 'superbike': return this._buildSuperbike();
+      case 'hypersuv': return this._buildHyperSUV();
       case 'gtcar': return this._buildGTCoupe();
       case 'suv': return this._buildSUV();
       case 'truck': return this._buildTruck();
@@ -3535,12 +3670,13 @@ class ObstacleFactory {
       case 'auto': return this._buildAutoRickshaw();
       case 'bus': return this._buildBus();
       case 'car': {
-        const opts = ['supercar', 'gtcar', 'suv'];
+        const opts = ['supercar', 'gtcar', 'suv', 'hypersuv'];
         return this.create(opts[Math.floor(Math.random() * opts.length)]);
       }
       case 'barrier': return this._buildBarrier();
       case 'overhead': return this._buildOverheadBarrier();
       case 'construction': return this._buildConstructionBlock();
+      case 'mumbailocal': return this._buildMumbaiLocal();
       case 'metrotrain': return this._buildMetroTrain();
       case 'train': return this._buildTrain();
       default: return this._buildBarrier();
@@ -3983,6 +4119,148 @@ class ObstacleFactory {
     return g;
   }
 
+  // Original aerodynamic sport superbike: Garuda R-1000
+  _buildSuperbike() {
+    const g = new THREE.Group();
+    const chassis = new THREE.Mesh(this.bikeBodyGeo, this.darkMetalMat);
+    chassis.position.set(0, 0.72, 0);
+    chassis.castShadow = true;
+    g.add(chassis);
+
+    const fairing = new THREE.Mesh(this.bikeFairingGeo, this.bikePaintMat);
+    fairing.position.set(0, 0.96, 0.56);
+    fairing.rotation.x = 0.24;
+    g.add(fairing);
+
+    const screen = new THREE.Mesh(this.bikeScreenGeo, this.glassMat);
+    screen.position.set(0, 1.24, 0.62);
+    screen.rotation.x = -0.52;
+    g.add(screen);
+
+    const bar = new THREE.Mesh(this.bikeHandleGeo, this.lightSteelMat);
+    bar.position.set(0, 1.18, 0.42);
+    g.add(bar);
+
+    const hl = new THREE.Mesh(this.geo.scLedBar, this.bikeNeonMat);
+    hl.scale.set(0.28, 1.1, 1);
+    hl.position.set(0, 0.94, 1.04);
+    g.add(hl);
+
+    const tl = new THREE.Mesh(this.geo.scLedBar, this.taillightMat);
+    tl.scale.set(0.24, 0.9, 1);
+    tl.position.set(0, 0.94, -1.02);
+    g.add(tl);
+
+    [-0.22, 0.22].forEach((px) => {
+      const pipe = new THREE.Mesh(this.bikePipeGeo, this.lightSteelMat);
+      pipe.position.set(px, 0.62, -0.78);
+      pipe.rotation.x = 0.14;
+      g.add(pipe);
+    });
+
+    this._addWheel(g, 0, 0.38, 0.88, 0.92, true);
+    this._addWheel(g, 0, 0.38, -0.88, 0.96, true);
+
+    g.userData = {
+      type: 'superbike', kind: 'solid', moving: true, speedFactor: 0.72,
+      halfW: 0.58, halfL: 1.38, height: 1.38, canJumpOver: false, canSlideUnder: false
+    };
+    return g;
+  }
+
+  // Original wide-body performance Hyper SUV: Toofan V8
+  _buildHyperSUV() {
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(this.geo.suvBody, this.hyperMatteMat);
+    base.scale.set(1.08, 1.05, 1.06);
+    base.position.set(0, 0.82, 0);
+    base.castShadow = true;
+    g.add(base);
+
+    const cab = new THREE.Mesh(this.geo.suvCabin, this.glassMat);
+    cab.scale.set(1.06, 1.0, 1.04);
+    cab.position.set(0, 1.62, -0.25);
+    g.add(cab);
+
+    const roofBar = new THREE.Mesh(this.hyperRoofBarGeo, this.amberLampMat);
+    roofBar.position.set(0, 2.08, 0.78);
+    g.add(roofBar);
+
+    const hl = new THREE.Mesh(this.geo.scLedBar, this.ledCyanMat);
+    hl.position.set(0, 0.84, 2.42);
+    g.add(hl);
+    const tl = new THREE.Mesh(this.geo.scLedBar, this.taillightMat);
+    tl.position.set(0, 0.92, -2.42);
+    g.add(tl);
+
+    this._addWheel(g, -1.16, 0.44, 1.48, 1.06, true);
+    this._addWheel(g, 1.16, 0.44, 1.48, 1.06, true);
+    this._addWheel(g, -1.16, 0.44, -1.48, 1.06, true);
+    this._addWheel(g, 1.16, 0.44, -1.48, 1.06, true);
+
+    g.userData = {
+      type: 'hypersuv', kind: 'solid', moving: true, speedFactor: 0.56,
+      halfW: 1.16, halfL: 2.38, height: 2.22, canJumpOver: false, canSlideUnder: false
+    };
+    return g;
+  }
+
+  // Iconic Mumbai Local Suburban EMU Train (Maroon & Cream-Gold Livery!)
+  _buildMumbaiLocal() {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(this.geo.trainBody, this.mumbaiMaroonMat);
+    body.position.set(0, 2.15, 0);
+    body.castShadow = true;
+    g.add(body);
+
+    const creamBand = new THREE.Mesh(this.geo.trainBand, this.mumbaiCreamMat);
+    creamBand.position.set(0, 2.68, 0);
+    creamBand.scale.set(1.015, 0.65, 1.005);
+    g.add(creamBand);
+
+    const goldStripe = new THREE.Mesh(this.geo.trainBand, this.mumbaiGoldMat);
+    goldStripe.position.set(0, 1.48, 0);
+    goldStripe.scale.set(1.02, 0.14, 1.006);
+    g.add(goldStripe);
+
+    const roof = new THREE.Mesh(this.geo.trainBand, this.metroRoofMat);
+    roof.position.set(0, 3.88, 0);
+    roof.scale.set(0.96, 0.18, 0.99);
+    g.add(roof);
+
+    // Classic yellow front safety stripes & twin cab windscreens
+    const nose = new THREE.Mesh(this.geo.trainNose, this.mumbaiGoldMat);
+    nose.position.set(0, 1.32, 8.22);
+    g.add(nose);
+    [-0.68, 0.68].forEach((wx) => {
+      const ws = new THREE.Mesh(this.geo.trainWs, this.glassMat);
+      ws.position.set(wx, 2.95, 8.76);
+      g.add(ws);
+    });
+    const board = new THREE.Mesh(this.geo.metroBoard, this.metroBoardMat);
+    board.position.set(0, 3.55, 8.78);
+    g.add(board);
+
+    const hl = new THREE.Mesh(this.geo.trainHl, this.headlightMat);
+    hl.position.set(0, 2.1, 8.78);
+    g.add(hl);
+    const beam = new THREE.Mesh(this.beamGeo, this.beamMat);
+    beam.position.set(0, 2.0, 13.8);
+    g.add(beam);
+
+    [-5.6, 0, 5.6].forEach((bz) => {
+      const bogie = new THREE.Mesh(this.bogieGeo, this.darkMetalMat);
+      bogie.position.set(0, 0.32, bz);
+      g.add(bogie);
+    });
+
+    g.userData = {
+      type: 'mumbailocal', kind: 'solid', moving: true, speedFactor: 0.74,
+      halfW: 1.3, halfL: 8.65, height: 3.98, canJumpOver: false, canSlideUnder: false
+    };
+    return g;
+  }
+
   dispose() {
     this.disposablesGeo.forEach((g) => g.dispose());
     this.disposablesMat.forEach((m) => m.dispose());
@@ -4319,6 +4597,15 @@ class CityWorld {
       color: '#e0f2fe', emissive: '#7dd3fc', emissiveIntensity: 0.95, roughness: 0.2
     }));
     this.chajjaMat = tMat(mat('#e2d9c8', 0.82, 0.04));
+    this.seaWaterMat = tMat(new THREE.MeshStandardMaterial({
+      color: '#0c4a6e', emissive: '#082f49', emissiveIntensity: 0.25, roughness: 0.14, metalness: 0.78
+    }));
+    this.sandstoneMat = tMat(mat('#c89c6c', 0.84, 0.04));
+    this.sandstoneTrimMat = tMat(mat('#e6c9a2', 0.78, 0.04));
+    this.artDecoMat = tMat(mat('#efe5d1', 0.76, 0.06));
+    this.marineLampMat = tMat(new THREE.MeshStandardMaterial({
+      color: '#fff7cc', emissive: '#ffbe3d', emissiveIntensity: 1.15, roughness: 0.2
+    }));
 
     this.foliageMats = [
       tMat(mat('#2d8a4e', 0.82)),
@@ -4407,6 +4694,14 @@ class CityWorld {
     this.tunnelRoofShellGeo.rotateY(Math.PI / 2);
     this.tunnelWalkGeo = tGeo(new THREE.BoxGeometry(1.6, 0.52, this.chunkLen));
     this.waterTankGeo = tGeo(new THREE.CylinderGeometry(0.9, 0.9, 1.6, 8));
+    this.seaGeo = tGeo(new THREE.PlaneGeometry(54, this.chunkLen));
+    this.seaGeo.rotateX(-Math.PI / 2);
+    this.parapetGeo = tGeo(new THREE.BoxGeometry(0.75, 1.05, this.chunkLen));
+    this.globeLampGeo = tGeo(new THREE.SphereGeometry(0.28, 8, 6));
+    this.gatewayPierGeo = tGeo(new THREE.BoxGeometry(3.4, 15.5, 4.4));
+    this.gatewayDeckGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 11.4, 4.6, 4.6));
+    this.gatewayDomeGeo = tGeo(new THREE.SphereGeometry(1.55, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55));
+    this.palmCrownGeo = tGeo(new THREE.BoxGeometry(2.8, 0.28, 0.62));
 
     this.trunkGeo = tGeo(new THREE.CylinderGeometry(0.24, 0.36, 3.4, 6));
     this.crown1Geo = tGeo(new THREE.DodecahedronGeometry(1.65, 0));
@@ -4538,7 +4833,7 @@ class CityWorld {
   _nextZone() {
     this.zoneCounter++;
     if (this.zoneCounter % 3 === 0) {
-      const zones = ['skyline', 'flyover', 'bazaar', 'metro', 'railway', 'tunnel'];
+      const zones = ['skyline', 'flyover', 'bazaar', 'metro', 'railway', 'tunnel', 'marinedrive'];
       const choices = zones.filter((z) => z !== this.currentZone);
       this.currentZone = choices[Math.floor(Math.random() * choices.length)];
     }
@@ -4584,6 +4879,7 @@ class CityWorld {
     else if (zone === 'bazaar') this._populateBazaar(group);
     else if (zone === 'railway') this._populateRailway(group);
     else if (zone === 'tunnel') this._populateTunnel(group);
+    else if (zone === 'marinedrive') this._populateMarineDrive(group);
     else this._populateMetroBoulevard(group);
 
     if (!isRailZone) {
@@ -4951,6 +5247,106 @@ class CityWorld {
     group.add(stripe);
   }
 
+  // ZONE 7 (NEW): Iconic Mumbai Marine Drive (Queen's Necklace + Arabian Sea + Art-Deco Skyline + Gateway Arch!)
+  _populateMarineDrive(group) {
+    // Left side: Shimmering Arabian Sea waterfront + promenade parapet + Queen's Necklace golden globes
+    const sea = new THREE.Mesh(this.seaGeo, this.seaWaterMat);
+    sea.position.set(-(this.roadWidth / 2 + this.sidewalkWidth + 27), -0.45, 0);
+    group.add(sea);
+
+    const parapet = new THREE.Mesh(this.parapetGeo, this.sandstoneTrimMat);
+    parapet.position.set(-(this.roadWidth / 2 + this.sidewalkWidth - 0.3), 0.72, 0);
+    group.add(parapet);
+
+    for (let lz = -15; lz <= 15; lz += 6) {
+      const pole = new THREE.Mesh(this.pillarGeo, this.poleMat);
+      pole.scale.set(0.32, 0.72, 0.32);
+      pole.position.set(-(this.roadWidth / 2 + this.sidewalkWidth - 0.4), 2.55, lz);
+      group.add(pole);
+
+      const globe = new THREE.Mesh(this.globeLampGeo, this.marineLampMat);
+      globe.position.set(-(this.roadWidth / 2 + this.sidewalkWidth - 0.4), 4.2, lz);
+      group.add(globe);
+    }
+
+    [-10, 10].forEach((pz) => {
+      this._addPalmTree(group, -(this.roadWidth / 2 + 2.8), pz);
+    });
+
+    // Right side: Cream Art-Deco Mumbai Marine Drive apartments + modern towers behind
+    for (let i = 0; i < 3; i++) {
+      const bz = -12 + i * 12;
+      const h = 16 + Math.random() * 14;
+      const bx = this.roadWidth / 2 + this.sidewalkWidth + 3.4;
+      const apt = new THREE.Mesh(this.unitBoxGeo, i === 1 ? this.artDecoMat : this.glassTowerMats[i % this.glassTowerMats.length]);
+      apt.scale.set(8.6, h, 9.6);
+      apt.position.set(bx, h / 2, bz);
+      group.add(apt);
+
+      for (let by = 5; by < h - 2; by += 4.2) {
+        const ledge = new THREE.Mesh(this.unitBoxGeo, this.sandstoneTrimMat);
+        ledge.scale.set(9.1, 0.25, 10.0);
+        ledge.position.set(bx - 0.25, by, bz);
+        group.add(ledge);
+      }
+
+      const neon = new THREE.Mesh(this.unitBoxGeo, this.marineLampMat);
+      neon.scale.set(8.9, 0.3, 9.9);
+      neon.position.set(bx, h - 0.3, bz);
+      group.add(neon);
+    }
+
+    // Occasional Gateway of India inspired monumental sandstone tri-arch soaring above all lanes!
+    if (Math.random() > 0.38) {
+      this._addGatewayArch(group);
+    }
+  }
+
+  _addGatewayArch(group) {
+    const gz = -4;
+    [-1, 1].forEach((side) => {
+      const pier = new THREE.Mesh(this.gatewayPierGeo, this.sandstoneMat);
+      pier.position.set(side * (this.roadWidth / 2 + 2.2), 7.75, gz);
+      group.add(pier);
+
+      const turret = new THREE.Mesh(this.gatewayDomeGeo, this.sandstoneTrimMat);
+      turret.scale.setScalar(0.85);
+      turret.position.set(side * (this.roadWidth / 2 + 2.2), 16.0, gz);
+      group.add(turret);
+    });
+    const span = new THREE.Mesh(this.gatewayDeckGeo, this.sandstoneMat);
+    span.position.set(0, 13.6, gz);
+    group.add(span);
+
+    const trim = new THREE.Mesh(this.gatewayDeckGeo, this.sandstoneTrimMat);
+    trim.scale.set(1.03, 0.14, 1.04);
+    trim.position.set(0, 15.8, gz);
+    group.add(trim);
+
+    const dome = new THREE.Mesh(this.gatewayDomeGeo, this.sandstoneTrimMat);
+    dome.scale.set(1.4, 1.25, 1.4);
+    dome.position.set(0, 16.0, gz);
+    group.add(dome);
+  }
+
+  _addPalmTree(group, x, z) {
+    const p = new THREE.Group();
+    p.position.set(x, 0.25, z);
+    const trunk = new THREE.Mesh(this.trunkGeo, this.trunkMat);
+    trunk.scale.set(0.65, 1.75, 0.65);
+    trunk.position.y = 2.9;
+    p.add(trunk);
+    const fMat = this.foliageMats[0];
+    for (let i = 0; i < 6; i++) {
+      const frond = new THREE.Mesh(this.palmCrownGeo, fMat);
+      frond.position.y = 5.85;
+      frond.rotation.y = (i / 6) * Math.PI * 2;
+      frond.rotation.z = 0.28;
+      p.add(frond);
+    }
+    group.add(p);
+  }
+
   _addTree(group, x, z) {
     const t = new THREE.Group();
     t.position.set(x, 0.25, z);
@@ -5130,6 +5526,206 @@ class WeatherSystem {
 }
 
 return { CityWorld, WeatherSystem };
+})();
+
+// === src/game/multiplayer.js ===
+const { MultiplayerService } = (() => {
+// Real Firebase Auth + Firestore Online Multiplayer & Global Leaderboard Service
+// Strictly honest: NEVER fakes players, scores, or rooms when no backend config is connected.
+
+const FB_VER = '10.14.1';
+
+function makeRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+class MultiplayerService {
+  constructor(config = null) {
+    this.config = config && config.apiKey && config.projectId ? config : null;
+    this.initialized = false;
+    this.app = null;
+    this.auth = null;
+    this.db = null;
+    this.fbAuth = null;
+    this.fbFs = null;
+    this.user = null;
+    this.roomCode = null;
+    this.roomUnsub = null;
+    this.lastPushMs = 0;
+  }
+
+  isConfigured() {
+    return Boolean(this.config);
+  }
+
+  async init() {
+    if (!this.config) return false;
+    if (this.initialized) return true;
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}`;
+    const [appMod, authMod, fsMod] = await Promise.all([
+      import(`${base}/firebase-app.js`),
+      import(`${base}/firebase-auth.js`),
+      import(`${base}/firebase-firestore.js`)
+    ]);
+    this.app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(this.config);
+    this.auth = authMod.getAuth(this.app);
+    this.db = this.config.firestoreDatabaseId
+      ? fsMod.getFirestore(this.app, this.config.firestoreDatabaseId)
+      : fsMod.getFirestore(this.app);
+    this.fbAuth = authMod;
+    this.fbFs = fsMod;
+    this.initialized = true;
+    this.user = this.auth.currentUser;
+    authMod.onAuthStateChanged(this.auth, (u) => { this.user = u; });
+    return true;
+  }
+
+  async signInWithGoogle() {
+    if (!this.config) return { ok: false, msg: 'Backend setup required first.' };
+    await this.init();
+    const provider = new this.fbAuth.GoogleAuthProvider();
+    const cred = await this.fbAuth.signInWithPopup(this.auth, provider);
+    this.user = cred.user;
+    return { ok: true, user: this.user };
+  }
+
+  async signOut() {
+    if (!this.auth || !this.fbAuth) return;
+    await this.fbAuth.signOut(this.auth);
+    this.user = null;
+  }
+
+  async saveProfile({ username, bestScore, totalCoins, hero }) {
+    if (!this.config || !this.user) return { ok: false, msg: 'Sign in required' };
+    await this.init();
+    const { doc, setDoc, serverTimestamp } = this.fbFs;
+    const safeName = String(username || 'Runner').trim().slice(0, 20) || 'Runner';
+    await setDoc(doc(this.db, 'leaderboard', this.user.uid), {
+      uid: this.user.uid,
+      username: safeName,
+      bestScore: Math.max(0, Math.floor(bestScore || 0)),
+      totalCoins: Math.max(0, Math.floor(totalCoins || 0)),
+      hero: String(hero || 'rohan').slice(0, 24),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    return { ok: true };
+  }
+
+  async fetchLeaderboard(maxRows = 20) {
+    if (!this.config) return { ok: false, msg: 'Backend setup required', rows: [] };
+    await this.init();
+    const { collection, query, orderBy, limit, getDocs } = this.fbFs;
+    const q = query(collection(this.db, 'leaderboard'), orderBy('bestScore', 'desc'), limit(maxRows));
+    const snap = await getDocs(q);
+    const rows = [];
+    snap.forEach((d) => rows.push(d.data()));
+    return { ok: true, rows };
+  }
+
+  async createRoom({ username, hero, targetDist = 800 }, onUpdate) {
+    if (!this.config || !this.user) return { ok: false, msg: 'Sign in with Google first.' };
+    await this.init();
+    const code = makeRoomCode();
+    const { doc, setDoc, serverTimestamp } = this.fbFs;
+    const safeName = String(username || 'Runner').trim().slice(0, 20) || 'Runner';
+    await setDoc(doc(this.db, 'races', code), {
+      code,
+      hostUid: this.user.uid,
+      targetDist,
+      status: 'waiting',
+      createdAt: serverTimestamp(),
+      players: {
+        [this.user.uid]: {
+          uid: this.user.uid,
+          username: safeName,
+          hero: String(hero || 'rohan'),
+          distance: 0,
+          lane: 0,
+          score: 0,
+          finished: false
+        }
+      }
+    });
+    this.roomCode = code;
+    this._subscribeRoom(code, onUpdate);
+    return { ok: true, code };
+  }
+
+  async joinRoom(code, { username, hero }, onUpdate) {
+    if (!this.config || !this.user) return { ok: false, msg: 'Sign in with Google first.' };
+    await this.init();
+    const clean = String(code || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(clean)) return { ok: false, msg: 'Enter a valid 6-character room code.' };
+    const { doc, getDoc, updateDoc } = this.fbFs;
+    const ref = doc(this.db, 'races', clean);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return { ok: false, msg: 'Room not found.' };
+    const safeName = String(username || 'Runner').trim().slice(0, 20) || 'Runner';
+    await updateDoc(ref, {
+      [`players.${this.user.uid}`]: {
+        uid: this.user.uid,
+        username: safeName,
+        hero: String(hero || 'rohan'),
+        distance: 0,
+        lane: 0,
+        score: 0,
+        finished: false
+      }
+    });
+    this.roomCode = clean;
+    this._subscribeRoom(clean, onUpdate);
+    return { ok: true, code: clean };
+  }
+
+  async startRace() {
+    if (!this.roomCode || !this.user || !this.fbFs) return;
+    const { doc, updateDoc, serverTimestamp } = this.fbFs;
+    await updateDoc(doc(this.db, 'races', this.roomCode), {
+      status: 'racing',
+      startedAt: serverTimestamp()
+    });
+  }
+
+  async pushRaceProgress({ distance, lane, score, finished = false, force = false }) {
+    if (!this.roomCode || !this.user || !this.fbFs) return;
+    const now = Date.now();
+    if (!force && now - this.lastPushMs < 350) return;
+    this.lastPushMs = now;
+    const { doc, updateDoc } = this.fbFs;
+    try {
+      await updateDoc(doc(this.db, 'races', this.roomCode), {
+        [`players.${this.user.uid}.distance`]: Math.floor(distance || 0),
+        [`players.${this.user.uid}.lane`]: lane || 0,
+        [`players.${this.user.uid}.score`]: Math.floor(score || 0),
+        [`players.${this.user.uid}.finished`]: Boolean(finished)
+      });
+    } catch { /* ignore transient network drops */ }
+  }
+
+  _subscribeRoom(code, onUpdate) {
+    if (this.roomUnsub) this.roomUnsub();
+    const { doc, onSnapshot } = this.fbFs;
+    this.roomUnsub = onSnapshot(doc(this.db, 'races', code), (snap) => {
+      if (snap.exists()) onUpdate?.(snap.data());
+    });
+  }
+
+  leaveRoom() {
+    if (this.roomUnsub) {
+      this.roomUnsub();
+      this.roomUnsub = null;
+    }
+    this.roomCode = null;
+  }
+
+  dispose() {
+    this.leaveRoom();
+  }
+}
+
+return { MultiplayerService };
 })();
 
 // === src/game/engine.js ===
@@ -5347,8 +5943,13 @@ class IndianCityRunnerEngine {
       activeCharacter: loaded.activeCharacter || 'rohan',
       ownedOutfits: Array.isArray(loaded.ownedOutfits) ? loaded.ownedOutfits : ['saffron'],
       ownedHair: Array.isArray(loaded.ownedHair) ? loaded.ownedHair : ['spiky'],
+      ownedBoards: Array.isArray(loaded.ownedBoards) ? loaded.ownedBoards : ['cyber_cyan'],
+      activeBoard: loaded.activeBoard || 'cyber_cyan',
       ownedVehicles: Array.isArray(loaded.ownedVehicles) ? loaded.ownedVehicles : ['auto', 'bus'],
-      claimedMissions: Array.isArray(loaded.claimedMissions) ? loaded.claimedMissions : []
+      claimedMissions: Array.isArray(loaded.claimedMissions) ? loaded.claimedMissions : [],
+      lifetimeStats: { ...DEFAULT_META.lifetimeStats, ...(loaded.lifetimeStats || {}) },
+      claimedAchievements: Array.isArray(loaded.claimedAchievements) ? loaded.claimedAchievements : [],
+      username: typeof loaded.username === 'string' && loaded.username.trim() ? loaded.username.trim().slice(0, 20) : 'MumbaiRunner'
     };
     const today = todayKey();
     if (meta.missionDate !== today) {
@@ -5372,7 +5973,74 @@ class IndianCityRunnerEngine {
   _applyRunnerAppearance() {
     const ch = CHARACTERS.find((c) => c.id === this.meta.activeCharacter) || CHARACTERS[0];
     this.runner.applyCharacter(ch);
-    this.runner.vipAura.visible = !!this.meta.vipActive || !!ch.premium;
+    const board = HOVERBOARD_SKINS.find((b) => b.id === this.meta.activeBoard) || HOVERBOARD_SKINS[0];
+    if (this.runner.applyHoverboardSkin) this.runner.applyHoverboardSkin(board);
+    this.runner.vipAura.visible = !!this.meta.vipActive || !!ch.premium || !!ch.legendary;
+    if (this.runner.vipAura.material) {
+      this.runner.vipAura.material.color.set(ch.id === 'kavya_legend' ? '#22d3ee' : ch.id === 'arjun_legend' ? '#f97316' : '#ffcb05');
+    }
+  }
+
+  setUsername(name) {
+    const clean = String(name || '').trim().slice(0, 20);
+    if (!clean) return { ok: false, msg: 'Enter a player name!' };
+    this.meta.username = clean;
+    this._saveMeta();
+    this._emitMeta();
+    return { ok: true, msg: `Name set: ${clean}` };
+  }
+
+  buyOrEquipBoard(id) {
+    const board = HOVERBOARD_SKINS.find((b) => b.id === id);
+    if (!board) return { ok: false, msg: 'Hoverboard not found' };
+    const isFreeForVip = board.vipFree && this.meta.vipActive;
+    if (!this.meta.ownedBoards.includes(id) && !isFreeForVip) {
+      if (this.storage.totalCoins < board.price) {
+        return { ok: false, msg: `Need ${board.price} coins!` };
+      }
+      this.storage.totalCoins -= board.price;
+      this.meta.ownedBoards.push(id);
+      this._saveProgress();
+      this._emitProgress();
+    } else if (isFreeForVip && !this.meta.ownedBoards.includes(id)) {
+      this.meta.ownedBoards.push(id);
+    }
+    this.meta.activeBoard = id;
+    this._saveMeta();
+    this._applyRunnerAppearance();
+    this._emitMeta();
+    this.audio.playPowerup();
+    return { ok: true, msg: `${board.name} Board Ready!` };
+  }
+
+  getAchievementValue(stat) {
+    if (stat === 'heroes') return (this.meta.ownedCharacters || []).length;
+    if (stat === 'vehicles') return (this.meta.ownedVehicles || []).length;
+    return this.meta.lifetimeStats?.[stat] || 0;
+  }
+
+  hasClaimableAchievement() {
+    return ACHIEVEMENTS.some((a) =>
+      !this.meta.claimedAchievements.includes(a.id) &&
+      this.getAchievementValue(a.stat) >= a.target
+    );
+  }
+
+  claimAchievement(id) {
+    const a = ACHIEVEMENTS.find((x) => x.id === id);
+    if (!a) return { ok: false, msg: 'Achievement not found' };
+    if (this.meta.claimedAchievements.includes(id)) return { ok: false, msg: 'Already claimed!' };
+    const val = this.getAchievementValue(a.stat);
+    if (val < a.target) return { ok: false, msg: `${val}/${a.target} complete` };
+    const reward = this.meta.vipActive ? Math.round(a.reward * 1.5) : a.reward;
+    this.storage.totalCoins += reward;
+    this.meta.claimedAchievements.push(id);
+    this._saveProgress();
+    this._saveMeta();
+    this._emitProgress();
+    this._emitMeta();
+    this.audio.playPowerup();
+    return { ok: true, msg: `🏆 ${a.title}: +${reward} Coins!` };
   }
 
   // === REAL PLAYABLE ECONOMY / MENUS ===
@@ -6115,30 +6783,32 @@ class IndianCityRunnerEngine {
       const r = Math.random();
       let type = 'barrier';
       if (zone === 'railway' || zone === 'tunnel') {
-        type = r < 0.3 ? 'train' : r < 0.62 ? 'metrotrain' : r < 0.8 ? 'barrier' : 'overhead';
-      } else if (zone === 'skyline' || zone === 'flyover') {
-        if (r < 0.16) type = 'supercar';
-        else if (r < 0.3) type = 'gtcar';
-        else if (r < 0.44) type = 'suv';
-        else if (r < 0.54) type = 'policecar';
-        else if (r < 0.64) type = 'truck';
-        else if (r < 0.73) type = 'bus';
-        else if (r < 0.84) type = 'barrier';
-        else if (r < 0.93) type = 'overhead';
-        else type = 'construction';
+        type = r < 0.24 ? 'train' : r < 0.5 ? 'metrotrain' : r < 0.72 ? 'mumbailocal' : r < 0.86 ? 'barrier' : 'overhead';
+      } else if (zone === 'skyline' || zone === 'flyover' || zone === 'marinedrive') {
+        if (r < 0.14) type = 'supercar';
+        else if (r < 0.26) type = 'superbike';
+        else if (r < 0.38) type = 'gtcar';
+        else if (r < 0.5) type = 'hypersuv';
+        else if (r < 0.6) type = 'suv';
+        else if (r < 0.69) type = 'policecar';
+        else if (r < 0.77) type = 'truck';
+        else if (r < 0.84) type = 'bus';
+        else if (r < 0.92) type = 'barrier';
+        else type = 'overhead';
       } else {
-        if (r < 0.2) type = 'auto';
-        else if (r < 0.34) type = 'suv';
-        else if (r < 0.46) type = 'gtcar';
-        else if (r < 0.58) type = 'bus';
-        else if (r < 0.68) type = 'truck';
-        else if (r < 0.8) type = 'barrier';
-        else if (r < 0.9) type = 'overhead';
+        if (r < 0.18) type = 'auto';
+        else if (r < 0.3) type = 'superbike';
+        else if (r < 0.44) type = 'suv';
+        else if (r < 0.55) type = 'gtcar';
+        else if (r < 0.65) type = 'bus';
+        else if (r < 0.74) type = 'truck';
+        else if (r < 0.84) type = 'barrier';
+        else if (r < 0.92) type = 'overhead';
         else type = 'construction';
       }
 
       const obs = this.obstacleFactory.create(type);
-      const oz = z - i * (type === 'train' || type === 'metrotrain' ? 6 : 2);
+      const oz = z - i * (type === 'train' || type === 'metrotrain' || type === 'mumbailocal' ? 6 : 2);
       obs.position.set(GAME_CONFIG.LANES[laneIdx], 0, oz);
       this.scene.add(obs);
       this.obstacles.push(obs);
@@ -6281,8 +6951,11 @@ class IndianCityRunnerEngine {
     this.state.shakeIntensity = 0.65;
     const tName = obs.userData.type;
     this.state.crashReason = policeAlreadyClose ? 'Caught by Inspector!'
+      : tName === 'mumbailocal' ? 'Hit by Mumbai Local!'
       : tName === 'metrotrain' ? 'Hit by Metro Train!'
       : tName === 'train' ? 'Hit by Express Train!'
+      : tName === 'superbike' ? 'Hit by Garuda R-1000!'
+      : tName === 'hypersuv' ? 'Hit by Toofan V8 SUV!'
       : tName === 'supercar' ? 'Hit by Vayu V12!'
       : tName === 'gtcar' ? 'Hit by Agni GT!'
       : tName === 'policecar' ? 'Busted by Interceptor!'
@@ -6300,11 +6973,16 @@ class IndianCityRunnerEngine {
     }
 
     const finalScore = Math.floor(this.state.score);
+    const runDist = Math.floor(this.state.distance);
     const isNewBest = finalScore > this.storage.bestScore;
     if (isNewBest) this.storage.bestScore = finalScore;
     if (this.state.runCoins > this.storage.bestRunCoins) this.storage.bestRunCoins = this.state.runCoins;
     this.storage.totalCoins += this.state.runCoins;
-    this.meta.missionStats.distance = this._runMissionBaseDist + Math.floor(this.state.distance);
+    this.meta.missionStats.distance = this._runMissionBaseDist + runDist;
+    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, nearMiss: 0 };
+    this.meta.lifetimeStats.runs += 1;
+    this.meta.lifetimeStats.distance += runDist;
+    this.meta.lifetimeStats.coins += this.state.runCoins;
     this._saveProgress();
     this._saveMeta();
     this._emitProgress();
@@ -6615,7 +7293,7 @@ class IndianCityRunnerEngine {
     if (this.showroomMesh) {
       this.showroomMesh.rotation.y = this.previewAngle;
     }
-    const isBig = this.showroomVehicleId === 'train' || this.showroomVehicleId === 'metrotrain' || this.showroomVehicleId === 'bus' || this.showroomVehicleId === 'truck';
+    const isBig = this.showroomVehicleId === 'train' || this.showroomVehicleId === 'metrotrain' || this.showroomVehicleId === 'mumbailocal' || this.showroomVehicleId === 'bus' || this.showroomVehicleId === 'truck';
     this.camera.position.set(0, isBig ? 4.2 : 2.35, isBig ? 12.2 : 4.8);
     this.camera.lookAt(0, isBig ? 1.8 : 0.95, -2.5);
   }
@@ -6804,7 +7482,8 @@ const btnInstall = document.getElementById('btn-install');
 
 let activeCustomTab = 'characters';
 let activeGenderFilter = 'all';
-let selectedVehicleId = 'supercar';
+let selectedVehicleId = 'superbike';
+const mp = new MultiplayerService(window.ICR3D_FIREBASE_CONFIG || null);
 
 function showPopup(text, color = '#ffd166') {
   const el = document.createElement('div');
@@ -6838,6 +7517,7 @@ function updateBadges() {
     (engine.meta.missionStats[m.stat] || 0) >= m.target
   );
   missionDot.classList.toggle('hidden', !claimable);
+  if (achDot) achDot.classList.toggle('hidden', !engine.hasClaimableAchievement());
 }
 
 function renderCustomizeDrawer() {
@@ -6848,6 +7528,8 @@ function renderCustomizeDrawer() {
   document.getElementById('tab-characters').classList.toggle('active', activeCustomTab === 'characters');
   document.getElementById('tab-outfits').classList.toggle('active', activeCustomTab === 'outfits');
   document.getElementById('tab-hair').classList.toggle('active', activeCustomTab === 'hair');
+  const tabBoards = document.getElementById('tab-boards');
+  if (tabBoards) tabBoards.classList.toggle('active', activeCustomTab === 'boards');
   if (filterRow) filterRow.classList.toggle('hidden', activeCustomTab !== 'characters');
 
   if (activeCustomTab === 'characters') {
@@ -6861,11 +7543,12 @@ function renderCustomizeDrawer() {
       const active = engine.meta.activeCharacter === c.id;
       const gIcon = c.gender === 'girl' ? '👧' : '👦';
       const label = active ? 'SELECTED' : owned ? 'SELECT' : c.vipFree ? `₹${c.price} / VIP` : `₹ ${c.price}`;
+      const badge = c.legendary ? '🔥 ' : c.premium ? '👑 ' : '';
       return `
-        <button class="item-card ${active ? 'selected' : ''}" data-char="${c.id}" type="button">
+        <button class="item-card ${active ? 'selected' : ''} ${c.legendary ? 'legendary' : ''}" data-char="${c.id}" type="button">
           <div class="item-swatch" style="background:linear-gradient(110deg,${c.hoodie} 55%,${c.hoodieAccent} 55%)"></div>
           <strong>${gIcon} ${c.name}</strong>
-          <small style="color:#7dd3fc">${c.premium ? '👑 ' : ''}${c.tag}</small>
+          <small style="color:${c.legendary ? '#fbbf24' : '#7dd3fc'}">${badge}${c.tag}</small>
           <small>${label}</small>
         </button>`;
     }).join('');
@@ -6892,6 +7575,26 @@ function renderCustomizeDrawer() {
       btn.addEventListener('click', () => {
         const res = engine.buyOrEquipOutfit(btn.dataset.outfit);
         showPopup(res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+        renderCustomizeDrawer();
+      });
+    });
+  } else if (activeCustomTab === 'boards') {
+    container.innerHTML = HOVERBOARD_SKINS.map((b) => {
+      const owned = (engine.meta.ownedBoards || []).includes(b.id) || (b.vipFree && engine.meta.vipActive);
+      const active = engine.meta.activeBoard === b.id;
+      const label = active ? 'EQUIPPED' : owned ? 'EQUIP' : b.vipFree ? `₹${b.price} / VIP` : `₹ ${b.price}`;
+      return `
+        <button class="item-card ${active ? 'selected' : ''}" data-board="${b.id}" type="button">
+          <div class="item-swatch" style="background:linear-gradient(90deg,${b.deck} 40%,${b.glow} 100%)"></div>
+          <strong>🛹 ${b.name}</strong>
+          <small style="color:#67e8f9">${b.tag}</small>
+          <small>${label}</small>
+        </button>`;
+    }).join('');
+    container.querySelectorAll('[data-board]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = engine.buyOrEquipBoard(btn.dataset.board);
+        showPopup(res.msg, res.ok ? '#22d3ee' : '#ff6b6b');
         renderCustomizeDrawer();
       });
     });
@@ -7051,6 +7754,81 @@ function renderVipModal() {
   }
 }
 
+function renderAchievementsModal() {
+  if (!engine) return;
+  const list = document.getElementById('achievements-list');
+  if (!list) return;
+  list.innerHTML = ACHIEVEMENTS.map((a) => {
+    const val = Math.min(a.target, engine.getAchievementValue(a.stat));
+    const pct = Math.min(100, (val / a.target) * 100);
+    const claimed = engine.meta.claimedAchievements.includes(a.id);
+    const ready = !claimed && val >= a.target;
+    const reward = engine.meta.vipActive ? Math.round(a.reward * 1.5) : a.reward;
+    return `
+      <div class="list-card">
+        <div class="list-card-left">
+          <strong>${a.icon} ${a.title}</strong>
+          <small>${a.desc} · ${val.toLocaleString()}/${a.target.toLocaleString()}</small>
+          <div class="mini-progress"><div style="width:${pct.toFixed(1)}%"></div></div>
+        </div>
+        <button class="btn ${ready ? 'btn-primary' : 'btn-secondary'} btn-sm" data-ach="${a.id}" ${ready ? '' : 'disabled'} type="button">
+          ${claimed ? '✓' : ready ? `+₹${reward}` : `₹${reward}`}
+        </button>
+      </div>`;
+  }).join('');
+  list.querySelectorAll('[data-ach]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = engine.claimAchievement(btn.dataset.ach);
+      showPopup(res.msg, res.ok ? '#ffcb05' : '#ff6b6b');
+      renderAchievementsModal();
+      updateBadges();
+    });
+  });
+}
+
+async function renderOnlineModal() {
+  if (!engine) return;
+  const statusEl = document.getElementById('online-status');
+  const nameInput = document.getElementById('online-username');
+  const boardEl = document.getElementById('online-leaderboard');
+  const roomBox = document.getElementById('online-room-box');
+  const btnSign = document.getElementById('btn-online-signin');
+  const btnCreate = document.getElementById('btn-online-create');
+  const btnJoin = document.getElementById('btn-online-join');
+  if (nameInput) nameInput.value = engine.meta.username || 'MumbaiRunner';
+
+  if (!mp.isConfigured()) {
+    if (statusEl) {
+      statusEl.innerHTML = '⚠️ <strong>Real Online Server Not Connected Yet.</strong><br/>No fake players or bots are shown. Connect the free Google Cloud Starter Tier Firebase backend to enable Google Sign-In, Live Racing Rooms, Friend Invite Links, and Global Leaderboard.';
+    }
+    if (btnSign) btnSign.disabled = true;
+    if (btnCreate) btnCreate.disabled = true;
+    if (btnJoin) btnJoin.disabled = true;
+    if (boardEl) boardEl.innerHTML = '<div class="howto-note" style="text-align:center">Leaderboard will load once Firebase Firestore is connected.</div>';
+    if (roomBox) roomBox.textContent = '';
+    return;
+  }
+
+  if (btnSign) {
+    btnSign.disabled = false;
+    btnSign.textContent = mp.user ? `✓ Signed in (${mp.user.displayName || 'Player'})` : '🔑 Sign In with Google';
+  }
+  if (btnCreate) btnCreate.disabled = !mp.user;
+  if (btnJoin) btnJoin.disabled = !mp.user;
+  if (statusEl) statusEl.textContent = mp.user ? 'Connected to live Firebase Multiplayer backend!' : 'Sign in with Google to race online and post scores.';
+
+  try {
+    const lb = await mp.fetchLeaderboard(15);
+    if (boardEl) {
+      boardEl.innerHTML = lb.rows.length
+        ? lb.rows.map((r, i) => `<div class="list-card"><strong>#${i + 1} ${r.username}</strong><small>${Number(r.bestScore || 0).toLocaleString()} pts</small></div>`).join('')
+        : '<div class="howto-note" style="text-align:center">No online scores yet — be the first!</div>';
+    }
+  } catch (err) {
+    if (boardEl) boardEl.textContent = 'Could not load leaderboard: ' + (err?.message || 'Network error');
+  }
+}
+
 // Initialize 3D Engine
 let engine;
 try {
@@ -7176,6 +7954,18 @@ document.getElementById('btn-gifts').addEventListener('click', () => {
 document.getElementById('btn-vip').addEventListener('click', () => {
   engine?.audio.playClick(); renderVipModal(); modalVip.classList.remove('hidden');
 });
+const btnAch = document.getElementById('btn-achievements');
+if (btnAch) {
+  btnAch.addEventListener('click', () => {
+    engine?.audio.playClick(); renderAchievementsModal(); modalAchievements?.classList.remove('hidden');
+  });
+}
+const btnOnline = document.getElementById('btn-online');
+if (btnOnline) {
+  btnOnline.addEventListener('click', () => {
+    engine?.audio.playClick(); renderOnlineModal(); modalOnline?.classList.remove('hidden');
+  });
+}
 document.getElementById('btn-settings').addEventListener('click', () => {
   engine?.audio.playClick(); loadSettingsIntoUI(); modalSettings.classList.remove('hidden');
 });
@@ -7188,6 +7978,8 @@ document.getElementById('btn-customize-back').addEventListener('click', () => en
 document.getElementById('tab-characters').addEventListener('click', () => { activeCustomTab = 'characters'; renderCustomizeDrawer(); });
 document.getElementById('tab-outfits').addEventListener('click', () => { activeCustomTab = 'outfits'; renderCustomizeDrawer(); });
 document.getElementById('tab-hair').addEventListener('click', () => { activeCustomTab = 'hair'; renderCustomizeDrawer(); });
+const tabBoardsBtn = document.getElementById('tab-boards');
+if (tabBoardsBtn) tabBoardsBtn.addEventListener('click', () => { activeCustomTab = 'boards'; renderCustomizeDrawer(); });
 ['all', 'boy', 'girl'].forEach((g) => {
   const el = document.getElementById(`filter-${g}`);
   if (el) el.addEventListener('click', () => { activeGenderFilter = g; renderCustomizeDrawer(); });
@@ -7217,14 +8009,93 @@ const closePairs = [
   ['btn-close-shop', modalShop],
   ['btn-close-missions', modalMissions],
   ['btn-close-gifts', modalGifts],
-  ['btn-close-vip', modalVip]
+  ['btn-close-vip', modalVip],
+  ['btn-close-achievements', modalAchievements],
+  ['btn-close-online', modalOnline]
 ];
 closePairs.forEach(([id, modal]) => {
-  document.getElementById(id).addEventListener('click', () => {
-    engine?.audio.playClick();
-    modal.classList.add('hidden');
-  });
+  const el = document.getElementById(id);
+  if (el && modal) {
+    el.addEventListener('click', () => {
+      engine?.audio.playClick();
+      modal.classList.add('hidden');
+    });
+  }
 });
+
+// Online profile & multiplayer controls (real Firebase backend only)
+const btnSaveName = document.getElementById('btn-save-username');
+if (btnSaveName) {
+  btnSaveName.addEventListener('click', async () => {
+    const val = document.getElementById('online-username')?.value || '';
+    const res = engine?.setUsername(val);
+    if (res) showPopup(res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+    if (res?.ok && mp.isConfigured() && mp.user) {
+      try {
+        await mp.saveProfile({
+          username: engine.meta.username,
+          bestScore: engine.storage.bestScore,
+          totalCoins: engine.storage.totalCoins,
+          hero: engine.meta.activeCharacter
+        });
+        renderOnlineModal();
+      } catch { /* ignore */ }
+    }
+  });
+}
+const btnOnlineSignIn = document.getElementById('btn-online-signin');
+if (btnOnlineSignIn) {
+  btnOnlineSignIn.addEventListener('click', async () => {
+    try {
+      const res = await mp.signInWithGoogle();
+      showPopup(res.ok ? 'Signed in!' : res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+      if (res.ok && engine) {
+        await mp.saveProfile({
+          username: engine.meta.username,
+          bestScore: engine.storage.bestScore,
+          totalCoins: engine.storage.totalCoins,
+          hero: engine.meta.activeCharacter
+        });
+      }
+      renderOnlineModal();
+    } catch (err) {
+      showPopup(err?.message || 'Sign-in failed', '#ff6b6b');
+    }
+  });
+}
+const btnOnlineCreate = document.getElementById('btn-online-create');
+if (btnOnlineCreate) {
+  btnOnlineCreate.addEventListener('click', async () => {
+    const box = document.getElementById('online-room-box');
+    try {
+      const res = await mp.createRoom({ username: engine.meta.username, hero: engine.meta.activeCharacter }, (room) => {
+        if (!box) return;
+        const players = Object.values(room.players || {});
+        box.innerHTML = `<strong>Room ${room.code}</strong> · ${room.status.toUpperCase()}<br/>${players.map((p) => `${p.username}: ${p.distance || 0}m`).join(' · ')}`;
+      });
+      if (res.ok && box) {
+        const inviteUrl = `${location.origin}${location.pathname}?room=${res.code}`;
+        showPopup(`Room ${res.code} created!`, '#22c55e');
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(inviteUrl).catch(() => {});
+      }
+    } catch (err) { showPopup(err?.message || 'Room error', '#ff6b6b'); }
+  });
+}
+const btnOnlineJoin = document.getElementById('btn-online-join');
+if (btnOnlineJoin) {
+  btnOnlineJoin.addEventListener('click', async () => {
+    const code = document.getElementById('online-room-code')?.value || '';
+    const box = document.getElementById('online-room-box');
+    try {
+      const res = await mp.joinRoom(code, { username: engine.meta.username, hero: engine.meta.activeCharacter }, (room) => {
+        if (!box) return;
+        const players = Object.values(room.players || {});
+        box.innerHTML = `<strong>Room ${room.code}</strong> · ${room.status.toUpperCase()}<br/>${players.map((p) => `${p.username}: ${p.distance || 0}m`).join(' · ')}`;
+      });
+      showPopup(res.ok ? `Joined ${res.code}!` : res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+    } catch (err) { showPopup(err?.message || 'Join error', '#ff6b6b'); }
+  });
+}
 
 // Gift & VIP Actions
 document.getElementById('btn-claim-gift').addEventListener('click', () => {
