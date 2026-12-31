@@ -8,11 +8,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="City Runner 3D" />
-    <meta name="description" content="Indian City Runner 3D — Modern Metro Edition! Race through glass skyscrapers, flyovers, bazaars & railways with supercars, neon rain, outfits, missions & VIP upgrades." />
+    <meta name="description" content="Indian City Runner 3D — Stylized 3D cartoon heroes (5 boys & 3 girls), modern Indian skyline, supercars, neon rain, missions & VIP upgrades!" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <title>Indian City Runner 3D — Modern City Edition</title>
+    <title>Indian City Runner 3D — Stylized Heroes Edition</title>
     <style>
 :root {
   --saffron: #ff6b1a;
@@ -534,6 +534,17 @@ html, body {
   .tile-btn { font-size: 0.62rem; }
 }
 
+.rotate-hint {
+  pointer-events: none;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffe8a3;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+  margin-bottom: 6px;
+}
+
     </style>
   </head>
   <body>
@@ -611,7 +622,7 @@ html, body {
 
           <div class="feature-grid">
             <button id="btn-characters" class="tile-btn" type="button">
-              <span class="t-ico">🧑‍🎤</span><span>Style</span>
+              <span class="t-ico">🧑‍🎤</span><span>Heroes</span>
             </button>
             <button id="btn-vehicles" class="tile-btn" type="button">
               <span class="t-ico">🏎️</span><span>Vehicles</span>
@@ -652,9 +663,11 @@ html, body {
           <div class="stat-chip"><span class="coin-dot">₹</span><strong id="customize-coins">0</strong></div>
         </div>
         <div class="drawer-panel">
+          <div class="rotate-hint">↔ Drag character to rotate 360°</div>
           <div class="tab-row">
-            <button id="tab-outfits" class="tab-btn active" type="button">Outfits</button>
-            <button id="tab-hair" class="tab-btn" type="button">Hairstyles</button>
+            <button id="tab-characters" class="tab-btn active" type="button">Characters (8)</button>
+            <button id="tab-outfits" class="tab-btn" type="button">Skins</button>
+            <button id="tab-hair" class="tab-btn" type="button">Hair</button>
           </div>
           <div id="customize-grid" class="card-strip"></div>
         </div>
@@ -668,6 +681,7 @@ html, body {
           <div class="stat-chip"><span class="coin-dot">₹</span><strong id="showroom-coins">0</strong></div>
         </div>
         <div class="drawer-panel">
+          <div class="rotate-hint">↔ Drag vehicle to rotate 360°</div>
           <div id="vehicle-grid" class="card-strip"></div>
           <div class="veh-stats">
             <div class="veh-info">
@@ -952,7 +966,7 @@ html, body {
         loadingScreen.classList.add('hidden');
 
 // === src/game/config.js ===
-const { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, OUTFITS, HAIRSTYLES, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, GIFT_STREAK_REWARDS, DEFAULT_META } = (() => {
+const { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, GIFT_STREAK_REWARDS, DEFAULT_META } = (() => {
 const GAME_CONFIG = {
   LANE_WIDTH: 3.1,
   LANE_COUNT: 3,
@@ -1197,7 +1211,69 @@ function resolveQuality(setting) {
   return detectAutoQuality();
 }
 
-// === CHARACTER CUSTOMIZATION (OUTFITS & HAIRSTYLES) ===
+// === 8 ORIGINAL CARTOON CHARACTERS (5 BOYS + 3 GIRLS) ===
+const CHARACTERS = [
+  // 5 Original Boys
+  {
+    id: 'rohan', name: 'Rohan', gender: 'boy', price: 0, premium: false, vipFree: false,
+    tag: 'Street Runner', skin: '#c98855', eyeColor: '#4e2e16', hair: 'spiky', hairColor: '#1d1512',
+    cap: 'backwards', capColor: '#e63946', capBrim: '#ffcb05',
+    hoodie: '#ff6b1a', hoodieAccent: '#0fa3a8', tee: '#ffd166', emblem: 'star',
+    pants: '#254a78', shoe: '#ffffff', shoeAccent: '#ff6b1a', bag: '#0fa3a8', scarf: '#e63946'
+  },
+  {
+    id: 'aarav', name: 'Aarav', gender: 'boy', price: 200, premium: false, vipFree: false,
+    tag: 'Cyber Dasher', skin: '#d19363', eyeColor: '#1f4e5f', hair: 'fade', hairColor: '#1c1816',
+    cap: 'forward', capColor: '#0284c7', capBrim: '#22d3ee',
+    hoodie: '#1d4ed8', hoodieAccent: '#22d3ee', tee: '#e0f2fe', emblem: 'bolt',
+    pants: '#1e293b', shoe: '#0f172a', shoeAccent: '#22d3ee', bag: '#0c4a6e', scarf: '#38bdf8'
+  },
+  {
+    id: 'kabir', name: 'Kabir', gender: 'boy', price: 350, premium: false, vipFree: false,
+    tag: 'Cricket Kid', skin: '#b97746', eyeColor: '#3d2514', hair: 'curly', hairColor: '#1a120e',
+    cap: 'forward', capColor: '#15803d', capBrim: '#facc15',
+    hoodie: '#16a34a', hoodieAccent: '#facc15', tee: '#fef9c3', emblem: 'chakra',
+    pants: '#334155', shoe: '#f8fafc', shoeAccent: '#16a34a', bag: '#ca8a04', scarf: '#facc15'
+  },
+  {
+    id: 'vihaan', name: 'Vihaan', gender: 'boy', price: 550, premium: false, vipFree: false,
+    tag: 'Metro Skater', skin: '#cf9160', eyeColor: '#5c3317', hair: 'headband', hairColor: '#211612', bandColor: '#ef4444',
+    cap: 'backwards', capColor: '#18181b', capBrim: '#ef4444',
+    hoodie: '#dc2626', hoodieAccent: '#f8fafc', tee: '#18181b', emblem: 'flame',
+    pants: '#3f5b82', shoe: '#dc2626', shoeAccent: '#ffffff', bag: '#991b1b', scarf: '#f8fafc'
+  },
+  {
+    id: 'dev_vip', name: 'Dev Royal', gender: 'boy', price: 900, premium: true, vipFree: true,
+    tag: 'Premium Skin', skin: '#c68652', eyeColor: '#b45309', hair: 'spiky', hairColor: '#2b1b0e',
+    cap: 'backwards', capColor: '#18181b', capBrim: '#facc15',
+    hoodie: '#eab308', hoodieAccent: '#18181b', tee: '#fef08a', emblem: 'crown',
+    pants: '#18181b', shoe: '#facc15', shoeAccent: '#18181b', bag: '#a16207', scarf: '#ff6b1a'
+  },
+  // 3 Original Girls
+  {
+    id: 'ananya', name: 'Ananya', gender: 'girl', price: 250, premium: false, vipFree: false,
+    tag: 'Pop Sprinter', skin: '#d89a6c', eyeColor: '#4b2a14', hair: 'ponytail', hairColor: '#221410', bandColor: '#ffcb05',
+    cap: 'forward', capColor: '#ec4899', capBrim: '#fde047',
+    hoodie: '#f43f5e', hoodieAccent: '#fde047', tee: '#fff1f2', emblem: 'heart',
+    pants: '#0f766e', shoe: '#ffffff', shoeAccent: '#f43f5e', bag: '#eab308', scarf: '#f9a8d4'
+  },
+  {
+    id: 'diya', name: 'Diya', gender: 'girl', price: 400, premium: false, vipFree: false,
+    tag: 'Festive Ace', skin: '#c48352', eyeColor: '#2f5d50', hair: 'pigtails', hairColor: '#1c120e', bandColor: '#ff6b1a',
+    cap: 'none', capColor: '#0d9488', capBrim: '#ff9933',
+    hoodie: '#0d9488', hoodieAccent: '#ff9933', tee: '#ffedd5', emblem: 'lotus',
+    pants: '#312e81', shoe: '#fef08a', shoeAccent: '#0d9488', bag: '#f97316', scarf: '#ff9933'
+  },
+  {
+    id: 'meera_vip', name: 'Meera Star', gender: 'girl', price: 900, premium: true, vipFree: true,
+    tag: 'Premium Skin', skin: '#d99d70', eyeColor: '#6d28d9', hair: 'bob', hairColor: '#1f1121', bandColor: '#facc15',
+    cap: 'none', capColor: '#7c3aed', capBrim: '#facc15',
+    hoodie: '#c026d3', hoodieAccent: '#facc15', tee: '#fdf4ff', emblem: 'star',
+    pants: '#f8fafc', shoe: '#facc15', shoeAccent: '#c026d3', bag: '#eab308', scarf: '#facc15'
+  }
+];
+
+// === CHARACTER CUSTOMIZATION (OUTFIT SKINS & HAIRSTYLES) ===
 const OUTFITS = [
   { id: 'saffron',  name: 'Street Saffron',  price: 0,    jacket: '#ff6b1a', tee: '#ffd166', trim: '#0fa3a8', scarf: '#e63946', jeans: '#274c77', shoe: '#ffffff', vipOnly: false },
   { id: 'cyber',    name: 'Cyber Teal',      price: 150,  jacket: '#0d9488', tee: '#e0f2fe', trim: '#22d3ee', scarf: '#f43f5e', jeans: '#1e293b', shoe: '#38bdf8', vipOnly: false },
@@ -1211,7 +1287,10 @@ const HAIRSTYLES = [
   { id: 'spiky',    name: 'Modern Spiky',  price: 0,   color: '#1d1612' },
   { id: 'fade',     name: 'Sleek Fade',    price: 100, color: '#241c18' },
   { id: 'curly',    name: 'Volume Curls',  price: 180, color: '#1b1410' },
-  { id: 'headband', name: 'Pro Headband',  price: 240, color: '#1a1412', bandColor: '#ff6b1a' }
+  { id: 'headband', name: 'Pro Headband',  price: 240, color: '#1a1412', bandColor: '#ff6b1a' },
+  { id: 'ponytail', name: 'High Ponytail', price: 140, color: '#221410', bandColor: '#ffcb05' },
+  { id: 'pigtails', name: 'Cute Pigtails', price: 180, color: '#1c120e', bandColor: '#ff6b1a' },
+  { id: 'bob',      name: 'Starlet Bob',   price: 220, color: '#1f1121', bandColor: '#facc15' }
 ];
 
 // === ORIGINAL MODERN VEHICLE COLLECTION (SHOWROOM) ===
@@ -1257,6 +1336,8 @@ const GIFT_STREAK_REWARDS = [
 ];
 
 const DEFAULT_META = {
+  ownedCharacters: ['rohan'],
+  activeCharacter: 'rohan',
   ownedOutfits: ['saffron'],
   activeOutfit: 'saffron',
   ownedHair: ['spiky'],
@@ -1279,11 +1360,11 @@ const DEFAULT_META = {
   missionStats: { coins: 0, distance: 0, jumps: 0, slides: 0, nearMiss: 0, powerups: 0 },
   claimedMissions: []
 };
-return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, OUTFITS, HAIRSTYLES, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, GIFT_STREAK_REWARDS, DEFAULT_META };
+return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, GIFT_STREAK_REWARDS, DEFAULT_META };
 })();
 
 // === src/game/textures.js ===
-const { createTextures } = (() => {
+const { createTextures, drawHoodieTexture, drawPantsTexture, drawSneakerTexture } = (() => {
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -1602,7 +1683,154 @@ function createTextures() {
     busBoard: busBoardTex
   };
 }
-return { createTextures };
+
+// === PROCEDURAL CARTOON CHARACTER TEXTURES ===
+function drawHoodieTexture(canvas, hoodieHex, accentHex, teeHex, emblem = 'star') {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = hoodieHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle fabric shading gradient (gives soft cartoon 3D depth)
+  const shade = ctx.createLinearGradient(0, 0, 0, h);
+  shade.addColorStop(0, 'rgba(255,255,255,0.16)');
+  shade.addColorStop(0.5, 'rgba(255,255,255,0)');
+  shade.addColorStop(1, 'rgba(0,0,0,0.18)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, w, h);
+
+  // Ribbed sporty waist band & accent chest stripe
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(0, h - 28, w, 28);
+  ctx.fillRect(0, 34, w, 16);
+
+  // Subtle woven lines on hem
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  for (let x = 0; x < w; x += 10) ctx.fillRect(x, h - 28, 3, 28);
+
+  // Kangaroo front pocket
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(w * 0.24, h * 0.62, w * 0.52, h * 0.24, 14);
+  } else {
+    ctx.rect(w * 0.24, h * 0.62, w * 0.52, h * 0.24);
+  }
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Center zipper & hoodie drawstrings
+  ctx.fillStyle = teeHex;
+  ctx.fillRect(w * 0.485, 0, w * 0.03, h);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.41, 8); ctx.lineTo(w * 0.40, 72);
+  ctx.moveTo(w * 0.59, 8); ctx.lineTo(w * 0.60, 72);
+  ctx.stroke();
+  ctx.fillStyle = accentHex;
+  ctx.beginPath(); ctx.arc(w * 0.40, 74, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(w * 0.60, 74, 5, 0, Math.PI * 2); ctx.fill();
+
+  // Original stylized chest emblem badge
+  const cx = w * 0.5, cy = h * 0.42;
+  ctx.fillStyle = teeHex;
+  ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.stroke();
+
+  ctx.fillStyle = hoodieHex;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (emblem === 'bolt') {
+    ctx.beginPath();
+    ctx.moveTo(4, -22); ctx.lineTo(-14, 2); ctx.lineTo(-1, 2);
+    ctx.lineTo(-6, 22); ctx.lineTo(14, -4); ctx.lineTo(1, -4);
+    ctx.closePath(); ctx.fill();
+  } else if (emblem === 'heart') {
+    ctx.beginPath();
+    ctx.moveTo(0, 16);
+    ctx.bezierCurveTo(-22, 0, -22, -20, 0, -8);
+    ctx.bezierCurveTo(22, -20, 22, 0, 0, 16);
+    ctx.fill();
+  } else if (emblem === 'crown') {
+    ctx.beginPath();
+    ctx.moveTo(-18, 12); ctx.lineTo(-16, -12); ctx.lineTo(-6, -2);
+    ctx.lineTo(0, -16); ctx.lineTo(6, -2); ctx.lineTo(16, -12);
+    ctx.lineTo(18, 12); ctx.closePath(); ctx.fill();
+  } else if (emblem === 'chakra' || emblem === 'lotus') {
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.beginPath(); ctx.ellipse(0, -12, 5, 10, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = accentHex;
+    ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Classic playful 5-point star / flame
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 20 : 9;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPantsTexture(canvas, pantsHex, accentHex) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = pantsHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Denim / jogger highlight gradient
+  const grad = ctx.createLinearGradient(0, 0, w, 0);
+  grad.addColorStop(0, 'rgba(0,0,0,0.2)');
+  grad.addColorStop(0.45, 'rgba(255,255,255,0.12)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Sporty side stripe & stitched hem
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(w * 0.14, 0, 8, h);
+  ctx.fillRect(w * 0.82, 0, 8, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.26)';
+  ctx.fillRect(0, h - 18, w, 18);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.setLineDash([6, 5]);
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, h - 22); ctx.lineTo(w, h - 22); ctx.stroke();
+}
+
+function drawSneakerTexture(canvas, shoeHex, accentHex) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = shoeHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Thick white midsole
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, h * 0.66, w, h * 0.24);
+  // Colored outsole tread
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(0, h * 0.88, w, h * 0.12);
+
+  // Dynamic athletic swoosh-style diagonal stripe (original)
+  ctx.fillStyle = accentHex;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.12, h * 0.56);
+  ctx.lineTo(w * 0.52, h * 0.26);
+  ctx.lineTo(w * 0.88, h * 0.42);
+  ctx.lineTo(w * 0.54, h * 0.62);
+  ctx.closePath();
+  ctx.fill();
+}
+return { createTextures, drawHoodieTexture, drawPantsTexture, drawSneakerTexture };
 })();
 
 // === src/game/audio.js ===
@@ -2061,8 +2289,17 @@ return { GameAudio };
 
 // === src/game/characters.js ===
 const { createRunnerCharacter, animateRunner, createPoliceOfficer, animatePolice } = (() => {
-function charMat(color, roughness = 0.65, metalness = 0.05) {
+function cMat(color, roughness = 0.55, metalness = 0.05) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+}
+
+function makeDynamicTex(w, h) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return { canvas, tex };
 }
 
 function createRunnerCharacter() {
@@ -2070,181 +2307,351 @@ function createRunnerCharacter() {
   const body = new THREE.Group();
   root.add(body);
 
-  // Dynamic materials so outfits & hairstyles swap LIVE in 3D with zero rebuild!
-  const skinMat = charMat('#c88552', 0.62, 0.02);
-  const hairMat = charMat('#1d1612', 0.85, 0.0);
-  const headbandMat = charMat('#ff6b1a', 0.55, 0.05);
-  const jacketMat = charMat('#ff6b1a', 0.5, 0.08);
-  const innerTeeMat = charMat('#ffd166', 0.62, 0.0);
-  const tealTrimMat = charMat('#0fa3a8', 0.5, 0.12);
-  const scarfMat = charMat('#e63946', 0.7, 0.0);
-  const jeansMat = charMat('#274c77', 0.76, 0.02);
-  const shoeMat = charMat('#ffffff', 0.45, 0.06);
-  const shoeAccentMat = charMat('#ff6b1a', 0.5, 0.08);
-  const soleMat = charMat('#22262d', 0.85, 0.0);
-  const bagMat = charMat('#1f3b5c', 0.72, 0.08);
+  // Dynamic procedural canvas textures for crisp hoodie, denim/jogger & sneaker art
+  const hoodieCanvas = makeDynamicTex(256, 256);
+  const pantsCanvas = makeDynamicTex(128, 256);
+  const shoeCanvas = makeDynamicTex(128, 128);
 
-  // Torso
+  drawHoodieTexture(hoodieCanvas.canvas, '#ff6b1a', '#0fa3a8', '#ffd166', 'star');
+  drawPantsTexture(pantsCanvas.canvas, '#254a78', '#0fa3a8');
+  drawSneakerTexture(shoeCanvas.canvas, '#ffffff', '#ff6b1a');
+
+  // Shared smooth cartoon materials
+  const skinMat = cMat('#c98855', 0.56, 0.02);
+  const blushMat = new THREE.MeshBasicMaterial({ color: '#ff8585', transparent: true, opacity: 0.42 });
+  const hairMat = cMat('#1d1512', 0.62, 0.06);
+  const bandMat = cMat('#ff6b1a', 0.48, 0.05);
+  const hoodieMat = new THREE.MeshStandardMaterial({ map: hoodieCanvas.tex, roughness: 0.58, metalness: 0.04 });
+  const hoodiePlainMat = cMat('#ff6b1a', 0.56, 0.04);
+  const accentMat = cMat('#0fa3a8', 0.46, 0.1);
+  const teeMat = cMat('#ffd166', 0.55, 0.04);
+  const scarfMat = cMat('#e63946', 0.62, 0.02);
+  const pantsMat = new THREE.MeshStandardMaterial({ map: pantsCanvas.tex, roughness: 0.68, metalness: 0.02 });
+  const pantsPlainMat = cMat('#254a78', 0.68, 0.02);
+  const shoeMat = new THREE.MeshStandardMaterial({ map: shoeCanvas.tex, roughness: 0.42, metalness: 0.08 });
+  const shoeSoleMat = cMat('#ffffff', 0.5, 0.05);
+  const shoeAccentMat = cMat('#ff6b1a', 0.45, 0.1);
+  const bagMat = cMat('#0fa3a8', 0.52, 0.06);
+  const capMat = cMat('#e63946', 0.48, 0.06);
+  const capBrimMat = cMat('#ffcb05', 0.48, 0.08);
+  const irisMat = cMat('#4e2e16', 0.15, 0.12);
+  const pupilMat = new THREE.MeshBasicMaterial({ color: '#111014' });
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.12, metalness: 0.05 });
+  const glintMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const lidMat = cMat('#c98855', 0.58, 0.02);
+  const lashMat = cMat('#151014', 0.5, 0.0);
+
+  // === TORSO (smooth rounded athletic cartoon hoodie) ===
   const torso = new THREE.Group();
-  torso.position.set(0, 1.32, 0);
+  torso.position.set(0, 1.18, 0);
   body.add(torso);
 
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.36), jacketMat);
+  const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.58, 12), hoodieMat);
+  chest.scale.set(1.06, 1, 0.84);
   chest.castShadow = true;
   chest.receiveShadow = true;
   torso.add(chest);
 
-  const frontTee = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.68, 0.38), innerTeeMat);
-  torso.add(frontTee);
+  // Soft rounded hip / waist hem
+  const waist = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), accentMat);
+  waist.scale.set(1.06, 0.45, 0.86);
+  waist.position.set(0, -0.26, 0);
+  torso.add(waist);
 
-  const shoulderBand = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.39), tealTrimMat);
-  shoulderBand.position.set(0, 0.24, 0);
-  torso.add(shoulderBand);
+  // Puffy hoodie collar + draped hood behind neck
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.068, 8, 14), hoodiePlainMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.set(0, 0.29, 0);
+  torso.add(collar);
 
-  const hem = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.09, 0.38), tealTrimMat);
-  hem.position.set(0, -0.34, 0);
-  torso.add(hem);
+  const hoodBack = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), hoodiePlainMat);
+  hoodBack.scale.set(1.05, 0.68, 0.88);
+  hoodBack.position.set(0, 0.25, 0.19);
+  torso.add(hoodBack);
 
-  // Modern urban backpack
-  const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.22), bagMat);
-  backpack.position.set(0, 0.04, 0.28);
-  backpack.castShadow = true;
-  torso.add(backpack);
-  const bagPocket = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.08), tealTrimMat);
-  bagPocket.position.set(0, -0.1, 0.4);
-  torso.add(bagPocket);
+  // Short rounded neck
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.16, 8), skinMat);
+  neck.position.set(0, 0.34, 0);
+  torso.add(neck);
 
-  // Flowing scarf around neck + animated tails
-  const scarfCollar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.068, 8, 16), scarfMat);
-  scarfCollar.rotation.x = Math.PI / 2;
-  scarfCollar.position.set(0, 0.38, 0);
-  torso.add(scarfCollar);
-
+  // Flowing scarf tails (sways smoothly in wind!)
   const scarfTail1 = new THREE.Group();
-  scarfTail1.position.set(-0.09, 0.36, 0.2);
-  const tail1SegA = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.42), scarfMat);
-  tail1SegA.position.set(0, 0, 0.2);
-  scarfTail1.add(tail1SegA);
-  const tail1SegB = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 0.38), scarfMat);
-  tail1SegB.position.set(0, -0.02, 0.52);
-  scarfTail1.add(tail1SegB);
+  scarfTail1.position.set(-0.1, 0.27, 0.19);
+  const st1a = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.22, 4, 6), scarfMat);
+  st1a.rotation.x = Math.PI / 2; st1a.position.set(0, 0, 0.14);
+  scarfTail1.add(st1a);
+  const st1b = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.18, 4, 6), scarfMat);
+  st1b.rotation.x = Math.PI / 2; st1b.position.set(-0.02, -0.02, 0.36);
+  scarfTail1.add(st1b);
   torso.add(scarfTail1);
 
   const scarfTail2 = new THREE.Group();
-  scarfTail2.position.set(0.1, 0.36, 0.2);
-  const tail2SegA = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 0.32), scarfMat);
-  tail2SegA.position.set(0, 0, 0.16);
-  scarfTail2.add(tail2SegA);
+  scarfTail2.position.set(0.11, 0.27, 0.18);
+  const st2a = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.17, 4, 6), scarfMat);
+  st2a.rotation.x = Math.PI / 2; st2a.position.set(0, 0, 0.12);
+  scarfTail2.add(st2a);
   torso.add(scarfTail2);
 
-  // Head + Swappable Hairstyles
+  // === DETAILED CARTOON BACKPACK ===
+  const backpack = new THREE.Group();
+  backpack.position.set(0, 0.03, 0.24);
+  const bagMain = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.26, 6, 10), bagMat);
+  bagMain.scale.set(1.12, 1, 0.65);
+  bagMain.castShadow = true;
+  backpack.add(bagMain);
+  const bagPocket = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.09), accentMat);
+  bagPocket.position.set(0, -0.08, 0.12);
+  backpack.add(bagPocket);
+  const bagZip = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.1), teeMat);
+  bagZip.position.set(0, 0.0, 0.125);
+  backpack.add(bagZip);
+  // Padded shoulder straps wrapping forward
+  [-0.17, 0.17].forEach((sx) => {
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.034, 6, 12, Math.PI), teeMat);
+    strap.rotation.y = Math.PI / 2;
+    strap.position.set(sx, 0.09, -0.14);
+    backpack.add(strap);
+  });
+  torso.add(backpack);
+
+  // === ADORABLE EXPRESSIVE CARTOON HEAD ===
   const head = new THREE.Group();
-  head.position.set(0, 0.65, 0);
+  head.position.set(0, 0.66, -0.01);
   torso.add(head);
 
-  const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.44), skinMat);
+  // Smooth rounded cartoon head
+  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.31, 14, 12), skinMat);
+  cranium.scale.set(1.04, 1.02, 0.96);
   cranium.castShadow = true;
   head.add(cranium);
 
-  // Hair group 1: Modern Spiky
+  // Cute rounded ears
+  const earGeo = new THREE.SphereGeometry(0.082, 8, 6);
+  const earL = new THREE.Mesh(earGeo, skinMat); earL.position.set(-0.31, -0.01, 0.02);
+  const earR = new THREE.Mesh(earGeo, skinMat); earR.position.set(0.31, -0.01, 0.02);
+  head.add(earL, earR);
+
+  // Cute rounded button nose
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 6), skinMat);
+  nose.position.set(0, -0.035, -0.305);
+  head.add(nose);
+
+  // Soft rosy cartoon cheeks
+  const cheekGeo = new THREE.SphereGeometry(0.062, 8, 6);
+  [-0.19, 0.19].forEach((cx) => {
+    const cheek = new THREE.Mesh(cheekGeo, blushMat);
+    cheek.scale.set(1.15, 0.65, 0.4);
+    cheek.position.set(cx, -0.065, -0.245);
+    head.add(cheek);
+  });
+
+  // Large glossy expressive cartoon eyes (facing -Z forward!)
+  const eyelids = [];
+  const lashes = [];
+  [-0.115, 0.115].forEach((ex) => {
+    const eyeGrp = new THREE.Group();
+    eyeGrp.position.set(ex, 0.035, -0.245);
+
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 8), eyeWhiteMat);
+    sclera.scale.set(0.96, 1.12, 0.52);
+    eyeGrp.add(sclera);
+
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.056, 10, 8), irisMat);
+    iris.scale.set(0.95, 1.05, 0.35);
+    iris.position.set(0, -0.004, -0.034);
+    eyeGrp.add(iris);
+
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), pupilMat);
+    pupil.scale.set(1, 1, 0.35);
+    pupil.position.set(0, -0.004, -0.048);
+    eyeGrp.add(pupil);
+
+    // Double sparkle catchlights (brings the face to LIFE!)
+    const glint1 = new THREE.Mesh(new THREE.SphereGeometry(0.017, 6, 5), glintMat);
+    glint1.position.set(0.02, 0.026, -0.056);
+    const glint2 = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 5), glintMat);
+    glint2.position.set(-0.018, -0.018, -0.056);
+    eyeGrp.add(glint1, glint2);
+
+    // Blinking eyelid cap
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.086, 10, 6), lidMat);
+    lid.scale.set(1.02, 0.05, 0.58);
+    lid.position.set(0, 0.068, -0.008);
+    lid.visible = false;
+    eyeGrp.add(lid);
+    eyelids.push(lid);
+
+    // Subtle stylish eyelashes for girl characters
+    const lash = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 0.04), lashMat);
+    lash.position.set(ex < 0 ? -0.015 : 0.015, 0.084, -0.034);
+    lash.rotation.z = ex < 0 ? 0.2 : -0.2;
+    lash.visible = false;
+    eyeGrp.add(lash);
+    lashes.push(lash);
+
+    head.add(eyeGrp);
+
+    // Expressive rounded eyebrow
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.075, 4, 6), hairMat);
+    brow.rotation.z = Math.PI / 2 + (ex < 0 ? 0.14 : -0.14);
+    brow.position.set(ex, 0.148, -0.25);
+    head.add(brow);
+  });
+
+  // Joyful curved cartoon smile
+  const smileArc = new THREE.Mesh(
+    new THREE.TorusGeometry(0.08, 0.022, 6, 12, Math.PI),
+    eyeWhiteMat
+  );
+  smileArc.rotation.z = Math.PI;
+  smileArc.position.set(0, -0.105, -0.27);
+  head.add(smileArc);
+
+  // === 7 SMOOTH STYLIZED HAIRSTYLES ===
+  const hairBase = new THREE.Mesh(new THREE.SphereGeometry(0.325, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+  hairBase.scale.set(1.04, 1.0, 0.99);
+  hairBase.position.set(0, 0.03, 0.02);
+  head.add(hairBase);
+
   const hairSpiky = new THREE.Group();
-  const hsTop = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.19, 0.48), hairMat);
-  hsTop.position.set(0, 0.24, 0.01);
-  const hsBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.26, 0.14), hairMat);
-  hsBack.position.set(0, 0.08, 0.22);
-  const hsQuiff = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.22), hairMat);
-  hsQuiff.position.set(0, 0.32, -0.14);
-  hsQuiff.rotation.x = -0.35;
-  hairSpiky.add(hsTop, hsBack, hsQuiff);
+  [
+    [0, 0.34, -0.12, -0.45, 0, 1.0],
+    [-0.12, 0.33, -0.08, -0.3, 0.35, 0.85],
+    [0.12, 0.33, -0.08, -0.3, -0.35, 0.85],
+    [0, 0.34, 0.08, 0.28, 0, 0.9]
+  ].forEach(([x, y, z, rx, rz, sc]) => {
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.11 * sc, 0.24 * sc, 7), hairMat);
+    sp.position.set(x, y, z); sp.rotation.set(rx, 0, rz);
+    hairSpiky.add(sp);
+  });
   head.add(hairSpiky);
 
-  // Hair group 2: Sleek Side Fade
   const hairFade = new THREE.Group();
-  const hfTop = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.46), hairMat);
-  hfTop.position.set(0.02, 0.25, 0);
-  const hfWave = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.1, 0.22), hairMat);
-  hfWave.position.set(0.06, 0.31, -0.1);
-  hfWave.rotation.z = -0.16;
-  const hfBack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.1), hairMat);
-  hfBack.position.set(0, 0.14, 0.21);
-  hairFade.add(hfTop, hfWave, hfBack);
+  const wave = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.24, 5, 8), hairMat);
+  wave.rotation.z = Math.PI / 2 - 0.18;
+  wave.position.set(0.03, 0.29, -0.13);
+  hairFade.add(wave);
   hairFade.visible = false;
   head.add(hairFade);
 
-  // Hair group 3: Volume Curls
   const hairCurly = new THREE.Group();
-  const puffGeo = new THREE.SphereGeometry(0.16, 8, 7);
-  [[-0.14, 0.28, -0.06], [0, 0.33, -0.08], [0.14, 0.28, -0.06], [-0.14, 0.26, 0.12], [0.14, 0.26, 0.12], [0, 0.31, 0.12]].forEach(([x, y, z]) => {
-    const p = new THREE.Mesh(puffGeo, hairMat);
-    p.position.set(x, y, z);
-    hairCurly.add(p);
+  const curlGeo = new THREE.SphereGeometry(0.115, 8, 7);
+  [[-0.16, 0.27, -0.06], [0, 0.33, -0.09], [0.16, 0.27, -0.06], [-0.17, 0.24, 0.13], [0.17, 0.24, 0.13], [0, 0.3, 0.14], [0, 0.25, 0.24]].forEach(([x, y, z]) => {
+    const c = new THREE.Mesh(curlGeo, hairMat); c.position.set(x, y, z); hairCurly.add(c);
   });
-  const hcBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.24, 0.14), hairMat);
-  hcBack.position.set(0, 0.1, 0.22);
-  hairCurly.add(hcBack);
   hairCurly.visible = false;
   head.add(hairCurly);
 
-  // Hair group 4: Pro Athletic Headband
   const hairHeadband = new THREE.Group();
-  const hhTop = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.48), hairMat);
-  hhTop.position.set(0, 0.26, 0.01);
-  const hhBand = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.085, 0.47), headbandMat);
-  hhBand.position.set(0, 0.16, 0);
-  const hhBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.2, 0.14), hairMat);
-  hhBack.position.set(0, 0.1, 0.22);
-  hairHeadband.add(hhTop, hhBand, hhBack);
+  const hbRing = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.038, 6, 16), bandMat);
+  hbRing.rotation.x = Math.PI / 2 + 0.12;
+  hbRing.position.set(0, 0.14, 0);
+  const hbTop = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.22, 7), hairMat);
+  hbTop.position.set(0, 0.34, -0.08); hbTop.rotation.x = -0.35;
+  hairHeadband.add(hbRing, hbTop);
   hairHeadband.visible = false;
   head.add(hairHeadband);
+
+  // Girl hairstyle: High bouncy ponytail (animated sway!)
+  const hairPonytail = new THREE.Group();
+  const ptTie = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.028, 6, 10), bandMat);
+  ptTie.position.set(0, 0.18, 0.31);
+  const ptPivot = new THREE.Group();
+  ptPivot.position.set(0, 0.18, 0.32);
+  const ptMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.32, 6, 8), hairMat);
+  ptMesh.rotation.x = 0.55; ptMesh.position.set(0, -0.14, 0.16);
+  ptPivot.add(ptMesh);
+  hairPonytail.add(ptTie, ptPivot);
+  hairPonytail.visible = false;
+  head.add(hairPonytail);
+
+  // Girl hairstyle: Cute twin swaying pigtails!
+  const hairPigtails = new THREE.Group();
+  const pgL = new THREE.Group(); pgL.position.set(-0.31, 0.08, 0.12);
+  const pgR = new THREE.Group(); pgR.position.set(0.31, 0.08, 0.12);
+  [pgL, pgR].forEach((pg, idx) => {
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.024, 6, 10), bandMat);
+    tie.rotation.y = Math.PI / 2;
+    const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.26, 6, 8), hairMat);
+    tail.position.set(idx === 0 ? -0.06 : 0.06, -0.14, 0.04);
+    tail.rotation.z = idx === 0 ? 0.3 : -0.3;
+    pg.add(tie, tail);
+  });
+  hairPigtails.add(pgL, pgR);
+  hairPigtails.visible = false;
+  head.add(hairPigtails);
+
+  // Girl hairstyle: Sleek Starlet Bob + sparkling headband
+  const hairBob = new THREE.Group();
+  const bobL = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.22, 6, 8), hairMat);
+  bobL.position.set(-0.27, -0.04, 0.04);
+  const bobR = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.22, 6, 8), hairMat);
+  bobR.position.set(0.27, -0.04, 0.04);
+  const bobBack = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.18, 6, 8), hairMat);
+  bobBack.rotation.z = Math.PI / 2;
+  bobBack.position.set(0, -0.08, 0.21);
+  const bobBand = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.032, 6, 16), bandMat);
+  bobBand.rotation.x = Math.PI / 2 + 0.14;
+  bobBand.position.set(0, 0.15, 0);
+  hairBob.add(bobL, bobR, bobBack, bobBand);
+  hairBob.visible = false;
+  head.add(hairBob);
 
   const hairGroups = {
     spiky: hairSpiky,
     fade: hairFade,
     curly: hairCurly,
-    headband: hairHeadband
+    headband: hairHeadband,
+    ponytail: hairPonytail,
+    pigtails: hairPigtails,
+    bob: hairBob
   };
 
-  // Ears
-  const earGeo = new THREE.BoxGeometry(0.08, 0.13, 0.1);
-  const earL = new THREE.Mesh(earGeo, skinMat);
-  earL.position.set(-0.26, 0.0, 0.02);
-  const earR = new THREE.Mesh(earGeo, skinMat);
-  earR.position.set(0.26, 0.0, 0.02);
-  head.add(earL, earR);
+  // === STYLISH CARTOON CAP (forward / backwards / none) ===
+  const capGroup = new THREE.Group();
+  const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.325, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
+  capDome.scale.set(1.03, 0.96, 1.03);
+  capDome.position.set(0, 0.08, 0);
+  capGroup.add(capDome);
 
-  // Eyes & eyebrows (facing -Z forward)
-  const eyeWhiteMat = charMat('#ffffff', 0.3, 0);
-  const pupilMat = charMat('#1d1510', 0.2, 0);
-  [-0.1, 0.1].forEach((ex) => {
-    const ew = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.04), eyeWhiteMat);
-    ew.position.set(ex, 0.03, -0.22);
-    head.add(ew);
-    const ep = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.05), pupilMat);
-    ep.position.set(ex, 0.025, -0.23);
-    head.add(ep);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.035, 0.04), hairMat);
-    brow.position.set(ex, 0.11, -0.23);
-    head.add(brow);
-  });
+  const capBtn = new THREE.Mesh(new THREE.SphereGeometry(0.036, 6, 5), capBrimMat);
+  capBtn.position.set(0, 0.39, 0);
+  capGroup.add(capBtn);
 
-  const smile = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.03), eyeWhiteMat);
-  smile.position.set(0, -0.11, -0.22);
-  head.add(smile);
+  const capBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.042, 12, 1, false, -Math.PI * 0.42, Math.PI * 0.84), capBrimMat);
+  capBrim.position.set(0, 0.11, -0.2);
+  capBrim.rotation.y = Math.PI;
+  capBrim.rotation.x = 0.08;
+  capGroup.add(capBrim);
 
-  // Arms
+  const capBadge = new THREE.Mesh(new THREE.CircleGeometry(0.068, 10), capBrimMat);
+  capBadge.position.set(0, 0.21, -0.32);
+  capBadge.rotation.y = Math.PI;
+  capGroup.add(capBadge);
+  head.add(capGroup);
+
+  // === ROUNDED CARTOON ARMS ===
   const createArm = (side) => {
     const arm = new THREE.Group();
-    arm.position.set(side * 0.41, 0.27, 0);
-    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.34, 0.21), jacketMat);
-    sleeve.position.set(0, -0.14, 0);
+    arm.position.set(side * 0.34, 0.2, 0);
+
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.18, 6, 8), hoodiePlainMat);
+    sleeve.position.set(0, -0.1, 0);
     sleeve.castShadow = true;
     arm.add(sleeve);
-    const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.28, 0.17), skinMat);
-    forearm.position.set(0, -0.4, 0);
+
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.024, 6, 10), accentMat);
+    cuff.rotation.x = Math.PI / 2;
+    cuff.position.set(0, -0.22, 0);
+    arm.add(cuff);
+
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.18, 6, 8), skinMat);
+    forearm.position.set(0, -0.34, 0);
     forearm.castShadow = true;
     arm.add(forearm);
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.14, 0.17), skinMat);
-    hand.position.set(0, -0.56, 0);
+
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.082, 8, 6), skinMat);
+    hand.position.set(0, -0.49, 0);
     arm.add(hand);
     return arm;
   };
@@ -2252,221 +2659,302 @@ function createRunnerCharacter() {
   const rightArm = createArm(1);
   torso.add(leftArm, rightArm);
 
-  // Legs
+  // === ROUNDED CARTOON LEGS & CHUNKY SNEAKERS ===
   const createLeg = (side) => {
     const leg = new THREE.Group();
-    leg.position.set(side * 0.17, 0.94, 0);
-    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.25), jeansMat);
-    thigh.position.set(0, -0.22, 0);
+    leg.position.set(side * 0.145, 0.86, 0);
+
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.118, 0.24, 6, 8), pantsMat);
+    thigh.position.set(0, -0.18, 0);
     thigh.castShadow = true;
     leg.add(thigh);
-    const calf = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.4, 0.23), jeansMat);
-    calf.position.set(0, -0.61, 0);
+
+    const calf = new THREE.Mesh(new THREE.CapsuleGeometry(0.098, 0.24, 6, 8), pantsPlainMat);
+    calf.position.set(0, -0.48, 0);
     calf.castShadow = true;
     leg.add(calf);
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.38), shoeMat);
-    shoe.position.set(0, -0.84, -0.06);
-    shoe.castShadow = true;
-    leg.add(shoe);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.05, 0.22), shoeAccentMat);
-    stripe.position.set(0, -0.83, -0.02);
-    leg.add(stripe);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.05, 0.4), soleMat);
-    sole.position.set(0, -0.92, -0.06);
-    leg.add(sole);
+
+    const joggerCuff = new THREE.Mesh(new THREE.TorusGeometry(0.096, 0.026, 6, 10), accentMat);
+    joggerCuff.rotation.x = Math.PI / 2;
+    joggerCuff.position.set(0, -0.64, 0);
+    leg.add(joggerCuff);
+
+    // Chunky modern stylized sneaker!
+    const shoeGrp = new THREE.Group();
+    shoeGrp.position.set(0, -0.74, -0.05);
+
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.19, 6, 8), shoeMat);
+    upper.rotation.x = Math.PI / 2;
+    upper.scale.set(1.04, 1.0, 0.82);
+    upper.castShadow = true;
+    shoeGrp.add(upper);
+
+    const midsole = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.085, 0.4), shoeSoleMat);
+    midsole.position.set(0, -0.075, -0.01);
+    shoeGrp.add(midsole);
+
+    const tread = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.032, 0.39), shoeAccentMat);
+    tread.position.set(0, -0.12, -0.01);
+    shoeGrp.add(tread);
+
+    leg.add(shoeGrp);
     return leg;
   };
   const leftLeg = createLeg(-1);
   const rightLeg = createLeg(1);
   body.add(leftLeg, rightLeg);
 
-  // Blob shadow under runner
+  // Soft blob shadow under runner
   const blobShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.58, 14),
+    new THREE.CircleGeometry(0.58, 16),
     new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.34, depthWrite: false })
   );
   blobShadow.rotation.x = -Math.PI / 2;
   blobShadow.position.y = 0.03;
   root.add(blobShadow);
 
-  // Golden VIP Aura Ring
+  // Golden VIP aura ring
   const vipAura = new THREE.Mesh(
-    new THREE.TorusGeometry(0.88, 0.045, 8, 24),
-    new THREE.MeshBasicMaterial({ color: '#ffcb05', transparent: true, opacity: 0.72 })
+    new THREE.TorusGeometry(0.9, 0.045, 8, 24),
+    new THREE.MeshBasicMaterial({ color: '#ffcb05', transparent: true, opacity: 0.78 })
   );
   vipAura.rotation.x = Math.PI / 2;
   vipAura.position.y = 0.12;
   vipAura.visible = false;
   root.add(vipAura);
 
-  // Power-up Visual Effects
+  // Power-up VFX attached to runner
   const shieldMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(1.45, 16, 12),
-    new THREE.MeshBasicMaterial({
-      color: '#38bdf8', transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false
-    })
+    new THREE.SphereGeometry(1.42, 16, 12),
+    new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })
   );
-  shieldMesh.position.y = 1.2;
-  shieldMesh.visible = false;
-  root.add(shieldMesh);
+  shieldMesh.position.y = 1.15; shieldMesh.visible = false; root.add(shieldMesh);
 
   const shieldRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.48, 0.05, 8, 24),
+    new THREE.TorusGeometry(1.46, 0.05, 8, 24),
     new THREE.MeshBasicMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.85 })
   );
-  shieldRing.position.y = 1.2;
-  shieldRing.visible = false;
-  root.add(shieldRing);
+  shieldRing.position.y = 1.15; shieldRing.visible = false; root.add(shieldRing);
 
   const magnetRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.25, 0.05, 8, 20),
+    new THREE.TorusGeometry(1.22, 0.05, 8, 20),
     new THREE.MeshBasicMaterial({ color: '#ff4d6d', transparent: true, opacity: 0.8 })
   );
-  magnetRing.rotation.x = Math.PI / 2;
-  magnetRing.position.y = 1.1;
-  magnetRing.visible = false;
-  root.add(magnetRing);
+  magnetRing.rotation.x = Math.PI / 2; magnetRing.position.y = 1.05; magnetRing.visible = false; root.add(magnetRing);
 
   const speedAura = new THREE.Mesh(
-    new THREE.ConeGeometry(1.15, 2.7, 12, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: '#ffb703', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false
-    })
+    new THREE.ConeGeometry(1.12, 2.65, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color: '#ffb703', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false })
   );
-  speedAura.rotation.x = Math.PI / 2;
-  speedAura.position.set(0, 1.25, -0.35);
-  speedAura.visible = false;
-  root.add(speedAura);
+  speedAura.rotation.x = Math.PI / 2; speedAura.position.set(0, 1.2, -0.35); speedAura.visible = false; root.add(speedAura);
 
   const jumpGlow = new THREE.Mesh(
     new THREE.TorusGeometry(0.75, 0.06, 8, 18),
     new THREE.MeshBasicMaterial({ color: '#22c55e', transparent: true, opacity: 0.85 })
   );
-  jumpGlow.rotation.x = Math.PI / 2;
-  jumpGlow.position.y = 0.25;
-  jumpGlow.visible = false;
-  root.add(jumpGlow);
+  jumpGlow.rotation.x = Math.PI / 2; jumpGlow.position.y = 0.22; jumpGlow.visible = false; root.add(jumpGlow);
 
   return {
     root, body, torso, head, leftArm, rightArm, leftLeg, rightLeg,
-    scarfTail1, scarfTail2, blobShadow, vipAura,
-    shieldMesh, shieldRing, magnetRing, speedAura, jumpGlow,
+    scarfTail1, scarfTail2, ptPivot, pgL, pgR, eyelids,
+    blobShadow, vipAura, shieldMesh, shieldRing, magnetRing, speedAura, jumpGlow,
+
+    applyCharacter(ch) {
+      if (!ch) return;
+      skinMat.color.set(ch.skin);
+      lidMat.color.set(ch.skin);
+      irisMat.color.set(ch.eyeColor || '#4e2e16');
+      hairMat.color.set(ch.hairColor || '#1d1512');
+      if (ch.bandColor) bandMat.color.set(ch.bandColor);
+      capMat.color.set(ch.capColor || ch.hoodie);
+      capBrimMat.color.set(ch.capBrim || '#ffcb05');
+      capGroup.visible = ch.cap !== 'none';
+      capGroup.rotation.y = ch.cap === 'backwards' ? Math.PI : 0;
+
+      const isGirl = ch.gender === 'girl';
+      lashes.forEach((l) => { l.visible = isGirl; });
+
+      // Update textures cleanly
+      drawHoodieTexture(hoodieCanvas.canvas, ch.hoodie, ch.hoodieAccent, ch.tee, ch.emblem || 'star');
+      hoodieCanvas.tex.needsUpdate = true;
+      hoodiePlainMat.color.set(ch.hoodie);
+      hoodiePlainMat.metalness = ch.premium ? 0.42 : 0.05;
+      hoodiePlainMat.roughness = ch.premium ? 0.3 : 0.56;
+      accentMat.color.set(ch.hoodieAccent);
+      teeMat.color.set(ch.tee);
+      scarfMat.color.set(ch.scarf || ch.hoodieAccent);
+      bagMat.color.set(ch.bag || ch.hoodieAccent);
+
+      drawPantsTexture(pantsCanvas.canvas, ch.pants, ch.hoodieAccent);
+      pantsCanvas.tex.needsUpdate = true;
+      pantsPlainMat.color.set(ch.pants);
+
+      drawSneakerTexture(shoeCanvas.canvas, ch.shoe, ch.shoeAccent || ch.hoodie);
+      shoeCanvas.tex.needsUpdate = true;
+      shoeAccentMat.color.set(ch.shoeAccent || ch.hoodie);
+
+      Object.entries(hairGroups).forEach(([k, grp]) => {
+        grp.visible = k === (ch.hair || 'spiky');
+      });
+    },
+
     applyOutfit(outfit) {
       if (!outfit) return;
-      jacketMat.color.set(outfit.jacket);
-      jacketMat.metalness = outfit.vipOnly ? 0.55 : 0.08;
-      jacketMat.roughness = outfit.vipOnly ? 0.28 : 0.5;
-      innerTeeMat.color.set(outfit.tee);
-      tealTrimMat.color.set(outfit.trim);
+      drawHoodieTexture(hoodieCanvas.canvas, outfit.jacket, outfit.trim, outfit.tee, outfit.vipOnly ? 'crown' : 'star');
+      hoodieCanvas.tex.needsUpdate = true;
+      hoodiePlainMat.color.set(outfit.jacket);
+      hoodiePlainMat.metalness = outfit.vipOnly ? 0.5 : 0.05;
+      hoodiePlainMat.roughness = outfit.vipOnly ? 0.28 : 0.56;
+      accentMat.color.set(outfit.trim);
+      teeMat.color.set(outfit.tee);
       scarfMat.color.set(outfit.scarf);
-      jeansMat.color.set(outfit.jeans);
-      shoeMat.color.set(outfit.shoe);
+      drawPantsTexture(pantsCanvas.canvas, outfit.jeans, outfit.trim);
+      pantsCanvas.tex.needsUpdate = true;
+      pantsPlainMat.color.set(outfit.jeans);
+      drawSneakerTexture(shoeCanvas.canvas, outfit.shoe, outfit.jacket);
+      shoeCanvas.tex.needsUpdate = true;
       shoeAccentMat.color.set(outfit.jacket);
     },
+
     applyHairstyle(hair) {
       if (!hair) return;
       hairMat.color.set(hair.color);
-      if (hair.bandColor) headbandMat.color.set(hair.bandColor);
+      if (hair.bandColor) bandMat.color.set(hair.bandColor);
       Object.entries(hairGroups).forEach(([k, grp]) => {
         grp.visible = k === hair.id;
       });
+    },
+
+    dispose() {
+      hoodieCanvas.tex.dispose();
+      pantsCanvas.tex.dispose();
+      shoeCanvas.tex.dispose();
     }
   };
 }
 
 function animateRunner(char, state, time, speedRatio = 1) {
-  const { body, torso, head, leftArm, rightArm, leftLeg, rightLeg, scarfTail1, scarfTail2, blobShadow, vipAura } = char;
+  const {
+    body, torso, head, leftArm, rightArm, leftLeg, rightLeg,
+    scarfTail1, scarfTail2, ptPivot, pgL, pgR, eyelids, blobShadow, vipAura
+  } = char;
 
   body.rotation.set(0, 0, 0);
   body.position.set(0, 0, 0);
+  body.scale.set(1, 1, 1);
   head.rotation.set(0, 0, 0);
-  torso.position.set(0, 1.32, 0);
+  torso.position.set(0, 1.18, 0);
+  torso.rotation.set(0, 0, 0);
 
+  // Cute periodic eye blinking every ~3.4s
+  const blinkCycle = time % 3.4;
+  const isBlinking = blinkCycle > 3.24 && blinkCycle < 3.38;
+  eyelids.forEach((lid) => {
+    lid.visible = isBlinking || state.crashed;
+    lid.scale.y = state.crashed ? 0.95 : isBlinking ? 1.05 : 0.05;
+  });
+
+  // Dynamic scarf & hair physics
   const flutter = 12 + speedRatio * 9;
-  scarfTail1.rotation.x = 0.25 + Math.sin(time * flutter) * 0.24;
-  scarfTail1.rotation.y = Math.cos(time * flutter * 0.8) * 0.2;
-  scarfTail2.rotation.x = 0.32 + Math.cos(time * flutter * 1.1) * 0.22;
+  scarfTail1.rotation.x = 0.22 + Math.sin(time * flutter) * 0.22;
+  scarfTail1.rotation.y = Math.cos(time * flutter * 0.8) * 0.18;
+  scarfTail2.rotation.x = 0.28 + Math.cos(time * flutter * 1.1) * 0.2;
+  ptPivot.rotation.x = 0.12 + Math.sin(time * flutter) * 0.2;
+  ptPivot.rotation.z = Math.cos(time * flutter * 0.7) * 0.16;
+  pgL.rotation.z = 0.08 + Math.sin(time * flutter) * 0.14;
+  pgR.rotation.z = -0.08 - Math.sin(time * flutter) * 0.14;
 
   if (vipAura.visible) {
     vipAura.rotation.z = time * 2.4;
-    const s = 0.94 + Math.sin(time * 5) * 0.08;
-    vipAura.scale.setScalar(s);
+    vipAura.scale.setScalar(0.95 + Math.sin(time * 5) * 0.08);
   }
 
+  // 1. IDLE ANIMATION (Style Studio / Main Menu)
   if (state.mode === 'menu' || state.mode === 'customize') {
-    const t = time * 6.2;
-    torso.position.y = 1.32 + Math.abs(Math.sin(t)) * 0.09;
-    torso.rotation.x = 0.08;
-    leftLeg.rotation.x = Math.sin(t) * 0.5;
-    rightLeg.rotation.x = -Math.sin(t) * 0.5;
-    leftArm.rotation.x = -Math.sin(t) * 0.42;
-    rightArm.rotation.x = Math.sin(t) * 0.42;
-    head.rotation.y = Math.sin(time * 1.4) * 0.22;
+    const breath = Math.sin(time * 2.6);
+    torso.position.y = 1.18 + breath * 0.035;
+    torso.rotation.x = 0.03;
+    leftLeg.rotation.x = -0.06;
+    rightLeg.rotation.x = 0.06;
+    leftArm.rotation.x = Math.sin(time * 2.6) * 0.08;
+    leftArm.rotation.z = -0.14;
+    rightArm.rotation.x = -Math.sin(time * 2.6) * 0.08;
+    rightArm.rotation.z = 0.14;
+    head.rotation.y = Math.sin(time * 1.2) * 0.16;
+    head.rotation.z = Math.sin(time * 0.9) * 0.05;
     return;
   }
 
+  // 2. COLLISION / CRASH ANIMATION
   if (state.crashed) {
     const p = Math.min(state.crashTime / 0.45, 1);
     body.rotation.x = -p * 1.15;
-    body.position.y = Math.sin(p * Math.PI) * 0.65 - p * 0.25;
-    leftArm.rotation.x = -1.6;
-    rightArm.rotation.x = -1.4;
-    leftArm.rotation.z = -0.6;
-    rightArm.rotation.z = 0.6;
-    leftLeg.rotation.x = 0.7;
-    rightLeg.rotation.x = -0.4;
+    body.position.y = Math.sin(p * Math.PI) * 0.65 - p * 0.2;
+    leftArm.rotation.x = -1.6; rightArm.rotation.x = -1.4;
+    leftArm.rotation.z = -0.6; rightArm.rotation.z = 0.6;
+    leftLeg.rotation.x = 0.7; rightLeg.rotation.x = -0.4;
+    head.rotation.z = Math.sin(state.crashTime * 12) * 0.2;
     return;
   }
 
+  // 3. SLIDING ANIMATION
   if (state.isSliding) {
     body.rotation.x = -0.92;
-    body.position.y = -0.42;
-    torso.rotation.x = 0.35;
+    body.position.y = -0.36;
+    torso.rotation.x = 0.34;
     leftLeg.rotation.x = 1.15;
-    rightLeg.rotation.x = 0.65;
-    leftArm.rotation.x = -0.8;
-    rightArm.rotation.x = -1.0;
-    leftArm.rotation.z = -0.35;
-    rightArm.rotation.z = 0.35;
-    blobShadow.scale.set(1.25, 1.5, 1);
+    rightLeg.rotation.x = 0.6;
+    leftArm.rotation.x = -0.78; rightArm.rotation.x = -1.0;
+    leftArm.rotation.z = -0.35; rightArm.rotation.z = 0.35;
+    blobShadow.scale.set(1.25, 1.48, 1);
     return;
   }
 
+  // 4. JUMP ANIMATION (+ Super Jump Flip!)
   if (!state.isGrounded) {
     if (state.superJumping) {
       body.rotation.x = -state.airTime * 9.5;
     } else {
-      torso.rotation.x = state.vy > 0 ? -0.14 : 0.24;
+      torso.rotation.x = state.vy > 0 ? -0.14 : 0.22;
     }
-    leftLeg.rotation.x = 0.68;
-    rightLeg.rotation.x = -0.45;
-    leftArm.rotation.x = -1.1;
-    rightArm.rotation.x = -0.75;
-    leftArm.rotation.z = -0.22;
-    rightArm.rotation.z = 0.22;
+    leftLeg.rotation.x = 0.72;
+    rightLeg.rotation.x = -0.42;
+    leftArm.rotation.x = -1.15;
+    rightArm.rotation.x = -0.78;
+    leftArm.rotation.z = -0.25;
+    rightArm.rotation.z = 0.25;
     const hScale = Math.max(0.45, 1 - state.y * 0.11);
     blobShadow.scale.set(hScale, hScale, 1);
     blobShadow.material.opacity = 0.34 * hScale;
     return;
   }
 
-  const freq = 11.5 + speedRatio * 5.8;
+  // 5. LANDING SQUASH-AND-STRETCH ANIMATION
+  if (state.landTimer > 0) {
+    const t = state.landTimer / 0.2;
+    const sq = Math.sin(t * Math.PI);
+    body.scale.set(1 + sq * 0.14, 1 - sq * 0.18, 1 + sq * 0.12);
+    body.position.y = -sq * 0.1;
+  }
+
+  // 6. SMOOTH RUNNING ANIMATION + 7. LANE-SWITCH BANKING
+  const freq = 11.8 + speedRatio * 5.8;
   const phase = time * freq;
-  const swing = 0.82 + speedRatio * 0.22;
+  const swing = 0.85 + speedRatio * 0.22;
 
   leftLeg.rotation.x = Math.sin(phase) * swing;
   rightLeg.rotation.x = -Math.sin(phase) * swing;
-  leftArm.rotation.x = -Math.sin(phase) * (swing * 0.86);
-  rightArm.rotation.x = Math.sin(phase) * (swing * 0.86);
-  leftArm.rotation.z = -0.08;
-  rightArm.rotation.z = 0.08;
+  leftArm.rotation.x = -Math.sin(phase) * (swing * 0.88);
+  rightArm.rotation.x = Math.sin(phase) * (swing * 0.88);
+  leftArm.rotation.z = -0.14;
+  rightArm.rotation.z = 0.14;
 
-  torso.position.y = 1.32 + Math.abs(Math.sin(phase)) * 0.12;
+  torso.position.y = 1.18 + Math.abs(Math.sin(phase)) * 0.11;
   torso.rotation.x = 0.18 + (state.powerups.speed > 0 ? 0.18 : 0);
-  torso.rotation.y = Math.sin(phase) * 0.08;
+  torso.rotation.y = Math.sin(phase) * 0.1;
 
   body.rotation.z = THREE.MathUtils.clamp(-state.vx * 0.032, -0.35, 0.35);
-  body.rotation.y = THREE.MathUtils.clamp(-state.vx * 0.018, -0.2, 0.2);
+  body.rotation.y = THREE.MathUtils.clamp(-state.vx * 0.018, -0.22, 0.22);
 
   if (state.stumbleTimer > 0) {
     torso.rotation.z = Math.sin(time * 38) * 0.22;
@@ -2482,93 +2970,62 @@ function createPoliceOfficer() {
   const body = new THREE.Group();
   root.add(body);
 
-  const khakiMat = charMat('#b89a64', 0.72, 0.02);
-  const darkKhakiMat = charMat('#8f7240', 0.78, 0.02);
-  const skinMat = charMat('#b57548', 0.65, 0.02);
-  const beltMat = charMat('#3b2314', 0.55, 0.1);
-  const badgeMat = charMat('#ffd700', 0.3, 0.8);
-  const bootMat = charMat('#1a1a1d', 0.55, 0.12);
-  const hairMat = charMat('#1a1512', 0.85, 0);
-  const redCapMat = charMat('#d62828', 0.6, 0.05);
+  const khakiMat = cMat('#b89a64', 0.68, 0.03);
+  const darkKhakiMat = cMat('#8f7240', 0.72, 0.02);
+  const skinMat = cMat('#b57548', 0.6, 0.02);
+  const beltMat = cMat('#3b2314', 0.52, 0.12);
+  const badgeMat = cMat('#ffd700', 0.28, 0.85);
+  const bootMat = cMat('#1a1a1d', 0.5, 0.15);
+  const hairMat = cMat('#1a1512', 0.78, 0);
+  const redCapMat = cMat('#d62828', 0.55, 0.06);
 
   const torso = new THREE.Group();
-  torso.position.set(0, 1.36, 0);
+  torso.position.set(0, 1.3, 0);
   body.add(torso);
 
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.78, 0.42), khakiMat);
+  const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.29, 0.72, 10), khakiMat);
+  chest.scale.set(1.08, 1, 0.82);
   chest.castShadow = true;
   torso.add(chest);
 
-  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.1, 0.44), beltMat);
-  belt.position.set(0, -0.34, 0);
-  torso.add(belt);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.045, 6, 14), beltMat);
+  belt.rotation.x = Math.PI / 2; belt.position.set(0, -0.32, 0); torso.add(belt);
   const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.11, 0.06), badgeMat);
-  buckle.position.set(0, -0.34, -0.22);
-  torso.add(buckle);
-
-  [-0.28, 0.28].forEach((sx) => {
-    const ep = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.22), darkKhakiMat);
-    ep.position.set(sx, 0.4, 0);
-    torso.add(ep);
-  });
-
+  buckle.position.set(0, -0.32, -0.25); torso.add(buckle);
   const badge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.04), badgeMat);
-  badge.position.set(0.16, 0.16, -0.22);
-  torso.add(badge);
+  badge.position.set(0.16, 0.16, -0.26); torso.add(badge);
 
   const head = new THREE.Group();
-  head.position.set(0, 0.68, 0);
+  head.position.set(0, 0.64, 0);
   torso.add(head);
-
-  const face = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.44), skinMat);
-  face.castShadow = true;
-  head.add(face);
-
-  const stache = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.08), hairMat);
-  stache.position.set(0, -0.07, -0.23);
-  head.add(stache);
-
-  [-0.1, 0.1].forEach((ex) => {
-    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.04), hairMat);
-    eye.position.set(ex, 0.06, -0.22);
-    head.add(eye);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.05), hairMat);
-    brow.position.set(ex, 0.12, -0.23);
-    brow.rotation.z = ex < 0 ? -0.22 : 0.22;
-    head.add(brow);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10), skinMat);
+  face.castShadow = true; head.add(face);
+  const stache = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.18, 4, 6), hairMat);
+  stache.rotation.z = Math.PI / 2; stache.position.set(0, -0.07, -0.255); head.add(stache);
+  [-0.09, 0.09].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), hairMat);
+    eye.position.set(ex, 0.04, -0.245); head.add(eye);
   });
 
-  const capCrown = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.18, 0.54), khakiMat);
-  capCrown.position.set(0, 0.28, 0);
-  head.add(capCrown);
-  const capBand = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.07, 0.5), redCapMat);
-  capBand.position.set(0, 0.2, 0);
-  head.add(capBand);
-  const capVisor = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.24), bootMat);
-  capVisor.position.set(0, 0.18, -0.28);
-  capVisor.rotation.x = 0.15;
-  head.add(capVisor);
-  const capStar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.04), badgeMat);
-  capStar.position.set(0, 0.28, -0.28);
-  head.add(capStar);
+  const capCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.27, 0.16, 10), khakiMat);
+  capCrown.position.set(0, 0.22, 0); head.add(capCrown);
+  const capBand = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.03, 6, 12), redCapMat);
+  capBand.rotation.x = Math.PI / 2; capBand.position.set(0, 0.15, 0); head.add(capBand);
+  const capVisor = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.04, 0.22), bootMat);
+  capVisor.position.set(0, 0.14, -0.27); head.add(capVisor);
+  const capStar = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), badgeMat);
+  capStar.position.set(0, 0.22, -0.27); head.add(capStar);
 
   const createArm = (side) => {
     const arm = new THREE.Group();
-    arm.position.set(side * 0.45, 0.28, 0);
-    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.36, 0.22), khakiMat);
-    sleeve.position.set(0, -0.15, 0);
-    arm.add(sleeve);
-    const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.3, 0.18), skinMat);
-    forearm.position.set(0, -0.42, 0);
-    arm.add(forearm);
+    arm.position.set(side * 0.39, 0.24, 0);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.24, 5, 7), khakiMat);
+    sleeve.position.set(0, -0.14, 0); arm.add(sleeve);
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.2, 5, 7), skinMat);
+    forearm.position.set(0, -0.38, 0); arm.add(forearm);
     if (side === 1) {
-      const lathi = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.032, 0.036, 0.85, 7),
-        charMat('#704214', 0.75, 0)
-      );
-      lathi.position.set(0, -0.58, -0.32);
-      lathi.rotation.x = Math.PI / 2 - 0.3;
-      arm.add(lathi);
+      const lathi = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.034, 0.85, 7), cMat('#704214', 0.75, 0));
+      lathi.position.set(0, -0.52, -0.32); lathi.rotation.x = Math.PI / 2 - 0.3; arm.add(lathi);
     }
     return arm;
   };
@@ -2578,41 +3035,27 @@ function createPoliceOfficer() {
 
   const createLeg = (side) => {
     const leg = new THREE.Group();
-    leg.position.set(side * 0.18, 0.96, 0);
-    const trouser = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.82, 0.27), darkKhakiMat);
-    trouser.position.set(0, -0.4, 0);
-    trouser.castShadow = true;
-    leg.add(trouser);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.18, 0.39), bootMat);
-    boot.position.set(0, -0.87, -0.05);
-    leg.add(boot);
+    leg.position.set(side * 0.16, 0.9, 0);
+    const trouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.52, 5, 7), darkKhakiMat);
+    trouser.position.set(0, -0.36, 0); trouser.castShadow = true; leg.add(trouser);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.36), bootMat);
+    boot.position.set(0, -0.78, -0.05); leg.add(boot);
     return leg;
   };
   const leftLeg = createLeg(-1);
   const rightLeg = createLeg(1);
   body.add(leftLeg, rightLeg);
 
-  const sirenRed = new THREE.Mesh(
-    new THREE.SphereGeometry(0.18, 8, 8),
-    new THREE.MeshBasicMaterial({ color: '#ff2b2b', transparent: true, opacity: 0 })
-  );
-  sirenRed.position.set(-0.36, 2.5, 0);
-  root.add(sirenRed);
-
-  const sirenBlue = new THREE.Mesh(
-    new THREE.SphereGeometry(0.18, 8, 8),
-    new THREE.MeshBasicMaterial({ color: '#2b7fff', transparent: true, opacity: 0 })
-  );
-  sirenBlue.position.set(0.36, 2.5, 0);
-  root.add(sirenBlue);
+  const sirenRed = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: '#ff2b2b', transparent: true, opacity: 0 }));
+  sirenRed.position.set(-0.36, 2.45, 0); root.add(sirenRed);
+  const sirenBlue = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: '#2b7fff', transparent: true, opacity: 0 }));
+  sirenBlue.position.set(0.36, 2.45, 0); root.add(sirenBlue);
 
   const blobShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.6, 12),
+    new THREE.CircleGeometry(0.6, 14),
     new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.32, depthWrite: false })
   );
-  blobShadow.rotation.x = -Math.PI / 2;
-  blobShadow.position.y = 0.03;
-  root.add(blobShadow);
+  blobShadow.rotation.x = -Math.PI / 2; blobShadow.position.y = 0.03; root.add(blobShadow);
 
   return { root, body, torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue };
 }
@@ -2621,20 +3064,17 @@ function animatePolice(police, time, isClose, caught = false) {
   const { torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue } = police;
   if (caught) {
     torso.rotation.x = 0.05;
-    leftLeg.rotation.x = 0;
-    rightLeg.rotation.x = 0;
-    rightArm.rotation.x = -1.35;
-    leftArm.rotation.x = -0.3;
+    leftLeg.rotation.x = 0; rightLeg.rotation.x = 0;
+    rightArm.rotation.x = -1.35; leftArm.rotation.x = -0.3;
   } else {
     const p = time * (isClose ? 15.5 : 12.2);
     leftLeg.rotation.x = Math.sin(p) * 0.85;
     rightLeg.rotation.x = -Math.sin(p) * 0.85;
     leftArm.rotation.x = -Math.sin(p) * 0.72;
     rightArm.rotation.x = Math.sin(p) * 0.65 - 0.35;
-    torso.position.y = 1.36 + Math.abs(Math.sin(p)) * 0.13;
+    torso.position.y = 1.3 + Math.abs(Math.sin(p)) * 0.13;
     torso.rotation.x = isClose ? 0.28 : 0.18;
   }
-
   if (isClose || caught) {
     const blink = Math.sin(time * 18) > 0;
     sirenRed.material.opacity = blink ? 0.85 : 0.12;
@@ -4244,6 +4684,9 @@ class IndianCityRunnerEngine {
     this.menuSupercar = null;
     this.showroomMesh = null;
     this.showroomVehicleId = null;
+    this.previewAngle = Math.PI; // Facing camera front initially
+    this.previewVel = 0;
+    this.isDraggingPreview = false;
 
     this.state = {
       mode: 'menu', // 'menu' | 'customize' | 'showroom' | 'playing' | 'paused' | 'gameover'
@@ -4259,6 +4702,7 @@ class IndianCityRunnerEngine {
       isGrounded: true,
       isSliding: false,
       slideTimer: 0,
+      landTimer: 0,
       superJumping: false,
       airTime: 0,
       bufferedJump: 0,
@@ -4343,6 +4787,8 @@ class IndianCityRunnerEngine {
       ...loaded,
       upgrades: { ...DEFAULT_META.upgrades, ...(loaded.upgrades || {}) },
       missionStats: { ...DEFAULT_META.missionStats, ...(loaded.missionStats || {}) },
+      ownedCharacters: Array.isArray(loaded.ownedCharacters) ? loaded.ownedCharacters : ['rohan'],
+      activeCharacter: loaded.activeCharacter || 'rohan',
       ownedOutfits: Array.isArray(loaded.ownedOutfits) ? loaded.ownedOutfits : ['saffron'],
       ownedHair: Array.isArray(loaded.ownedHair) ? loaded.ownedHair : ['spiky'],
       ownedVehicles: Array.isArray(loaded.ownedVehicles) ? loaded.ownedVehicles : ['auto', 'bus'],
@@ -4368,14 +4814,36 @@ class IndianCityRunnerEngine {
   }
 
   _applyRunnerAppearance() {
-    const outfit = OUTFITS.find((o) => o.id === this.meta.activeOutfit) || OUTFITS[0];
-    const hair = HAIRSTYLES.find((h) => h.id === this.meta.activeHair) || HAIRSTYLES[0];
-    this.runner.applyOutfit(outfit);
-    this.runner.applyHairstyle(hair);
-    this.runner.vipAura.visible = !!this.meta.vipActive;
+    const ch = CHARACTERS.find((c) => c.id === this.meta.activeCharacter) || CHARACTERS[0];
+    this.runner.applyCharacter(ch);
+    this.runner.vipAura.visible = !!this.meta.vipActive || !!ch.premium;
   }
 
   // === REAL PLAYABLE ECONOMY / MENUS ===
+  buyOrEquipCharacter(id) {
+    const ch = CHARACTERS.find((c) => c.id === id);
+    if (!ch) return { ok: false, msg: 'Character not found' };
+    const isFreeForVip = ch.vipFree && this.meta.vipActive;
+    if (!this.meta.ownedCharacters.includes(id) && !isFreeForVip) {
+      if (this.storage.totalCoins < ch.price) {
+        return { ok: false, msg: `Need ${ch.price} coins!` };
+      }
+      this.storage.totalCoins -= ch.price;
+      this.meta.ownedCharacters.push(id);
+      this._saveProgress();
+      this._emitProgress();
+    } else if (isFreeForVip && !this.meta.ownedCharacters.includes(id)) {
+      this.meta.ownedCharacters.push(id);
+    }
+    this.meta.activeCharacter = id;
+    this.meta.activeHair = ch.hair;
+    this._saveMeta();
+    this._applyRunnerAppearance();
+    this._emitMeta();
+    this.audio.playPowerup();
+    return { ok: true, msg: `${ch.name} Selected!` };
+  }
+
   buyOrEquipOutfit(id) {
     const outfit = OUTFITS.find((o) => o.id === id);
     if (!outfit) return { ok: false, msg: 'Outfit not found' };
@@ -4393,7 +4861,7 @@ class IndianCityRunnerEngine {
     }
     this.meta.activeOutfit = id;
     this._saveMeta();
-    this._applyRunnerAppearance();
+    this.runner.applyOutfit(outfit);
     this._emitMeta();
     this.audio.playPowerup();
     return { ok: true, msg: `${outfit.name} Equipped!` };
@@ -4413,7 +4881,7 @@ class IndianCityRunnerEngine {
     }
     this.meta.activeHair = id;
     this._saveMeta();
-    this._applyRunnerAppearance();
+    this.runner.applyHairstyle(hair);
     this._emitMeta();
     this.audio.playCoin();
     return { ok: true, msg: `${hair.name} Equipped!` };
@@ -4543,6 +5011,8 @@ class IndianCityRunnerEngine {
   enterCustomize() {
     this.audio.playClick();
     this.state.mode = 'customize';
+    this.previewAngle = Math.PI; // Face camera directly!
+    this.previewVel = 0;
     this._clearShowroom();
     this.runner.root.visible = true;
     this.runner.root.position.set(0, 0, 0);
@@ -4729,6 +5199,7 @@ class IndianCityRunnerEngine {
       isGrounded: true,
       isSliding: false,
       slideTimer: 0,
+      landTimer: 0,
       superJumping: false,
       airTime: 0,
       bufferedJump: 0,
@@ -4890,15 +5361,31 @@ class IndianCityRunnerEngine {
     };
     window.addEventListener('keydown', this._onKeyDown);
 
-    let startX = 0, startY = 0, startTime = 0, activePointerId = null;
+    let startX = 0, startY = 0, lastDragX = 0, startTime = 0, activePointerId = null;
     this._onPointerDown = (e) => {
-      if (this.state.mode !== 'playing' || activePointerId !== null) return;
+      if (activePointerId !== null) return;
+      if (this.state.mode === 'customize' || this.state.mode === 'showroom') {
+        activePointerId = e.pointerId;
+        lastDragX = e.clientX;
+        this.isDraggingPreview = true;
+        this.previewVel = 0;
+        return;
+      }
+      if (this.state.mode !== 'playing') return;
       this.audio.unlock();
       activePointerId = e.pointerId;
       startX = e.clientX; startY = e.clientY; startTime = performance.now();
     };
     this._onPointerMove = (e) => {
-      if (activePointerId === null || e.pointerId !== activePointerId || this.state.mode !== 'playing') return;
+      if (activePointerId === null || e.pointerId !== activePointerId) return;
+      if (this.state.mode === 'customize' || this.state.mode === 'showroom') {
+        const dx = e.clientX - lastDragX;
+        lastDragX = e.clientX;
+        this.previewAngle += dx * 0.014;
+        this.previewVel = dx * 0.18;
+        return;
+      }
+      if (this.state.mode !== 'playing') return;
       const dx = e.clientX - startX, dy = e.clientY - startY;
       if (Math.abs(dx) > 24 || Math.abs(dy) > 24) {
         activePointerId = null;
@@ -4908,6 +5395,11 @@ class IndianCityRunnerEngine {
     };
     this._onPointerUp = (e) => {
       if (activePointerId === null || e.pointerId !== activePointerId) return;
+      if (this.isDraggingPreview) {
+        this.isDraggingPreview = false;
+        activePointerId = null;
+        return;
+      }
       const dt = performance.now() - startTime;
       const dx = e.clientX - startX, dy = e.clientY - startY;
       activePointerId = null;
@@ -4916,7 +5408,12 @@ class IndianCityRunnerEngine {
         else dy < 0 ? this.jump() : this.slide();
       }
     };
-    this._onPointerCancel = (e) => { if (activePointerId === e.pointerId) activePointerId = null; };
+    this._onPointerCancel = (e) => {
+      if (activePointerId === e.pointerId) {
+        activePointerId = null;
+        this.isDraggingPreview = false;
+      }
+    };
     this._onTouchMove = (e) => { if (this.state.mode === 'playing') e.preventDefault(); };
 
     this._onContextLost = (e) => {
@@ -5163,6 +5660,7 @@ class IndianCityRunnerEngine {
     });
     if (st.stumbleTimer > 0) st.stumbleTimer = Math.max(0, st.stumbleTimer - dt);
     if (st.invulnTimer > 0) st.invulnTimer = Math.max(0, st.invulnTimer - dt);
+    if (st.landTimer > 0) st.landTimer = Math.max(0, st.landTimer - dt);
     if (st.shakeIntensity > 0) st.shakeIntensity = Math.max(0, st.shakeIntensity - dt * 1.9);
     if (st.introTimer > 0) st.introTimer = Math.max(0, st.introTimer - dt);
 
@@ -5189,6 +5687,10 @@ class IndianCityRunnerEngine {
       st.y += st.vy * dt;
       if (st.y <= 0) {
         st.y = 0; st.vy = 0; st.isGrounded = true; st.superJumping = false; st.airTime = 0;
+        st.landTimer = 0.2;
+        if (this.quality.particles) {
+          this.particles.emit(new THREE.Vector3(st.x, 0.12, 0), '#ffe8b8', 5, 4);
+        }
         if (st.bufferedSlide > 0) this._executeSlide();
         else if (st.bufferedJump > 0) this._executeJump();
       }
@@ -5376,16 +5878,30 @@ class IndianCityRunnerEngine {
     const t = this.state.elapsed;
     this.weather.update(dt, 0, 12);
     animateRunner(this.runner, this.state, t, 0.1);
-    this.runner.root.rotation.y = Math.sin(t * 0.9) * 0.55 + Math.PI; // Facing camera!
-    this.camera.position.set(0, 2.1, 4.35);
-    this.camera.lookAt(0, 1.35, 0);
+    if (!this.isDraggingPreview) {
+      this.previewAngle += this.previewVel * dt;
+      this.previewVel *= Math.exp(-4.5 * dt);
+      if (Math.abs(this.previewVel) < 0.08) {
+        this.previewAngle += dt * 0.35; // gentle 360° turntable when idle
+      }
+    }
+    this.runner.root.rotation.y = this.previewAngle;
+    this.camera.position.set(0, 1.95, 3.85);
+    this.camera.lookAt(0, 1.28, 0);
   }
 
   _updateShowroom(dt) {
     this.state.elapsed += dt;
     this.weather.update(dt, 0, 12);
+    if (!this.isDraggingPreview) {
+      this.previewAngle += this.previewVel * dt;
+      this.previewVel *= Math.exp(-4.5 * dt);
+      if (Math.abs(this.previewVel) < 0.08) {
+        this.previewAngle += dt * 0.55;
+      }
+    }
     if (this.showroomMesh) {
-      this.showroomMesh.rotation.y += dt * 0.72;
+      this.showroomMesh.rotation.y = this.previewAngle;
     }
     const isBig = this.showroomVehicleId === 'train' || this.showroomVehicleId === 'bus' || this.showroomVehicleId === 'truck';
     this.camera.position.set(0, isBig ? 4.2 : 2.35, isBig ? 12.2 : 4.8);
@@ -5455,6 +5971,7 @@ class IndianCityRunnerEngine {
     document.removeEventListener('visibilitychange', this._onVisibility);
     this._clearEntities();
     this._clearShowroom();
+    this.runner.dispose?.();
     this.world.dispose();
     this.weather.dispose();
     this.obstacleFactory.dispose();
@@ -5524,7 +6041,7 @@ const optSfx = document.getElementById('opt-sfx');
 const btnPauseSound = document.getElementById('btn-pause-sound');
 const btnInstall = document.getElementById('btn-install');
 
-let activeCustomTab = 'outfits';
+let activeCustomTab = 'characters';
 let selectedVehicleId = 'supercar';
 
 function showPopup(text, color = '#ffd166') {
@@ -5565,10 +6082,32 @@ function renderCustomizeDrawer() {
   if (!engine) return;
   customizeCoins.textContent = engine.storage.totalCoins.toLocaleString();
   const container = document.getElementById('customize-grid');
+  document.getElementById('tab-characters').classList.toggle('active', activeCustomTab === 'characters');
   document.getElementById('tab-outfits').classList.toggle('active', activeCustomTab === 'outfits');
   document.getElementById('tab-hair').classList.toggle('active', activeCustomTab === 'hair');
 
-  if (activeCustomTab === 'outfits') {
+  if (activeCustomTab === 'characters') {
+    container.innerHTML = CHARACTERS.map((c) => {
+      const owned = engine.meta.ownedCharacters.includes(c.id) || (c.vipFree && engine.meta.vipActive);
+      const active = engine.meta.activeCharacter === c.id;
+      const gIcon = c.gender === 'girl' ? '👧' : '👦';
+      const label = active ? 'SELECTED' : owned ? 'SELECT' : c.vipFree ? `₹${c.price} / VIP` : `₹ ${c.price}`;
+      return `
+        <button class="item-card ${active ? 'selected' : ''}" data-char="${c.id}" type="button">
+          <div class="item-swatch" style="background:linear-gradient(110deg,${c.hoodie} 55%,${c.hoodieAccent} 55%)"></div>
+          <strong>${gIcon} ${c.name}</strong>
+          <small style="color:#7dd3fc">${c.premium ? '👑 ' : ''}${c.tag}</small>
+          <small>${label}</small>
+        </button>`;
+    }).join('');
+    container.querySelectorAll('[data-char]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = engine.buyOrEquipCharacter(btn.dataset.char);
+        showPopup(res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+        renderCustomizeDrawer();
+      });
+    });
+  } else if (activeCustomTab === 'outfits') {
     container.innerHTML = OUTFITS.map((o) => {
       const owned = engine.meta.ownedOutfits.includes(o.id);
       const active = engine.meta.activeOutfit === o.id;
@@ -5869,6 +6408,7 @@ document.getElementById('btn-how-to-play').addEventListener('click', () => {
 
 // Customize & Showroom back buttons / tabs
 document.getElementById('btn-customize-back').addEventListener('click', () => engine?.goToMenu());
+document.getElementById('tab-characters').addEventListener('click', () => { activeCustomTab = 'characters'; renderCustomizeDrawer(); });
 document.getElementById('tab-outfits').addEventListener('click', () => { activeCustomTab = 'outfits'; renderCustomizeDrawer(); });
 document.getElementById('tab-hair').addEventListener('click', () => { activeCustomTab = 'hair'; renderCustomizeDrawer(); });
 
