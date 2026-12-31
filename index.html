@@ -8,11 +8,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="City Runner 3D" />
-    <meta name="description" content="Indian City Runner 3D — Realistic 3D endless runner through modern Indian railway stations, moving Express & Metro trains, flyovers, and city skylines!" />
+    <meta name="description" content="Indian City Runner 3D — Premium realistic 3D Subway Runner with realistic Indian boy & girl heroes, modern railway stations, Express & Metro trains, coins, power-ups, sunset/night/rain weather, and smooth Android controls." />
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <title>Indian City Runner 3D — Realistic Edition</title>
+    <title>Indian City Runner 3D — Realistic Subway Runner</title>
     <style>
 :root {
   --saffron: #ff6b1a;
@@ -544,6 +544,28 @@ html, body {
   text-shadow: 0 2px 6px rgba(0,0,0,0.85);
   margin-bottom: 6px;
 }
+.snap-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.chip-pill {
+  border: 1px solid rgba(255,224,150,0.32);
+  background: rgba(255,255,255,0.08);
+  color: #ffe8c2;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip-pill.active {
+  background: #ffcb05;
+  color: #241000;
+  border-color: #fff3b0;
+}
 
     </style>
   </head>
@@ -663,11 +685,21 @@ html, body {
           <div class="stat-chip"><span class="coin-dot">₹</span><strong id="customize-coins">0</strong></div>
         </div>
         <div class="drawer-panel">
-          <div class="rotate-hint">↔ Drag character to rotate 360°</div>
+          <div class="rotate-hint">↔ Drag to rotate 360°</div>
+          <div class="snap-row">
+            <button id="snap-front" class="chip-pill" type="button">Front</button>
+            <button id="snap-side" class="chip-pill" type="button">Side</button>
+            <button id="snap-back" class="chip-pill" type="button">Back</button>
+          </div>
           <div class="tab-row">
             <button id="tab-characters" class="tab-btn active" type="button">Characters (8)</button>
             <button id="tab-outfits" class="tab-btn" type="button">Skins</button>
             <button id="tab-hair" class="tab-btn" type="button">Hair</button>
+          </div>
+          <div id="char-filter-row" class="snap-row">
+            <button id="filter-all" class="chip-pill active" type="button">All (8)</button>
+            <button id="filter-boy" class="chip-pill" type="button">👦 Boys (5)</button>
+            <button id="filter-girl" class="chip-pill" type="button">👧 Girls (3)</button>
           </div>
           <div id="customize-grid" class="card-strip"></div>
         </div>
@@ -2701,11 +2733,19 @@ function createRunnerCharacter() {
     fore.position.set(0, -0.13, 0);
     fore.castShadow = true;
     forearmGrp.add(fore);
+    // Realistic athletic smartwatch on left wrist
+    if (side === -1) {
+      const watch = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.01, 5, 10), capMat);
+      watch.rotation.x = Math.PI / 2;
+      watch.position.set(0, -0.21, 0);
+      forearmGrp.add(watch);
+    }
     const hand = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.095, 0.046), skinMat);
     hand.position.set(0, -0.28, -0.008);
     forearmGrp.add(hand);
-    forearmGrp.rotation.x = -0.58; // Natural athletic runner elbow bend!
+    forearmGrp.rotation.x = -0.58;
     arm.add(forearmGrp);
+    arm.userData.elbow = forearmGrp;
     return arm;
   };
   const leftArm = createArm(-1);
@@ -2914,10 +2954,12 @@ function animateRunner(char, state, time, speedRatio = 1) {
     torso.rotation.x = 0.025;
     leftLeg.rotation.x = -0.04;
     rightLeg.rotation.x = 0.04;
-    leftArm.rotation.x = 0.1 + Math.sin(time * 2.4) * 0.04;
+    leftArm.rotation.x = 0.08 + Math.sin(time * 2.4) * 0.04;
     leftArm.rotation.z = -0.08;
-    rightArm.rotation.x = 0.1 - Math.sin(time * 2.4) * 0.04;
+    rightArm.rotation.x = 0.08 - Math.sin(time * 2.4) * 0.04;
     rightArm.rotation.z = 0.08;
+    if (leftArm.userData.elbow) leftArm.userData.elbow.rotation.x = -0.22;
+    if (rightArm.userData.elbow) rightArm.userData.elbow.rotation.x = -0.22;
     head.rotation.y = Math.sin(time * 1.1) * 0.12;
     return;
   }
@@ -2929,6 +2971,8 @@ function animateRunner(char, state, time, speedRatio = 1) {
     body.position.y = Math.sin(p * Math.PI) * 0.55 - p * 0.16;
     leftArm.rotation.x = -1.45; rightArm.rotation.x = -1.25;
     leftArm.rotation.z = -0.5; rightArm.rotation.z = 0.5;
+    if (leftArm.userData.elbow) leftArm.userData.elbow.rotation.x = -0.35;
+    if (rightArm.userData.elbow) rightArm.userData.elbow.rotation.x = -0.35;
     leftLeg.rotation.x = 0.55; rightLeg.rotation.x = -0.35;
     leftLeg.userData.knee.rotation.x = 0.5;
     return;
@@ -2944,6 +2988,8 @@ function animateRunner(char, state, time, speedRatio = 1) {
     rightLeg.userData.knee.rotation.x = 0.85;
     leftArm.rotation.x = -0.7; rightArm.rotation.x = -0.92;
     leftArm.rotation.z = -0.3; rightArm.rotation.z = 0.3;
+    if (leftArm.userData.elbow) leftArm.userData.elbow.rotation.x = -0.4;
+    if (rightArm.userData.elbow) rightArm.userData.elbow.rotation.x = -0.5;
     blobShadow.scale.set(1.22, 1.5, 1);
     return;
   }
@@ -2957,6 +3003,8 @@ function animateRunner(char, state, time, speedRatio = 1) {
     rightLeg.rotation.x = -0.34;
     rightLeg.userData.knee.rotation.x = 0.42;
     leftArm.rotation.x = -1.05; rightArm.rotation.x = -0.68;
+    if (leftArm.userData.elbow) leftArm.userData.elbow.rotation.x = -0.85;
+    if (rightArm.userData.elbow) rightArm.userData.elbow.rotation.x = -0.75;
     const hScale = Math.max(0.45, 1 - state.y * 0.11);
     blobShadow.scale.set(hScale, hScale, 1);
     blobShadow.material.opacity = 0.36 * hScale;
@@ -2971,7 +3019,7 @@ function animateRunner(char, state, time, speedRatio = 1) {
     rightLeg.userData.knee.rotation.x = sq * 0.38;
   }
 
-  // Natural athletic human sprint cycle (bent knee on recovery swing!)
+  // Natural athletic human sprint cycle (bent knee & dynamic elbow pump!)
   const freq = 11.4 + speedRatio * 5.6;
   const phase = time * freq;
   const swing = 0.78 + speedRatio * 0.22;
@@ -2987,6 +3035,8 @@ function animateRunner(char, state, time, speedRatio = 1) {
   rightArm.rotation.x = -sR * (swing * 0.88);
   leftArm.rotation.z = -0.08;
   rightArm.rotation.z = 0.08;
+  if (leftArm.userData.elbow) leftArm.userData.elbow.rotation.x = -0.68 - Math.max(0, sL) * 0.48;
+  if (rightArm.userData.elbow) rightArm.userData.elbow.rotation.x = -0.68 - Math.max(0, sR) * 0.48;
 
   torso.position.y = 1.22 + Math.abs(Math.sin(phase)) * 0.085;
   torso.rotation.x = 0.2 + (state.powerups.speed > 0 ? 0.16 : 0);
@@ -3770,59 +3820,98 @@ const POWERUP_META = {
   shield: { label: 'Shield', color: '#38bdf8', icon: '🛡️' }
 };
 
+function createRupeeCoinTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  // Rich brushed gold radial metallic face
+  const grad = ctx.createRadialGradient(50, 44, 10, 64, 64, 64);
+  grad.addColorStop(0.0, '#fff7bd');
+  grad.addColorStop(0.45, '#ffd000');
+  grad.addColorStop(0.82, '#d98a00');
+  grad.addColorStop(1.0, '#9c5d00');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+
+  // Embossed inner coin rim
+  ctx.strokeStyle = '#fff0a3';
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(64, 64, 52, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#a66300';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(64, 64, 46, 0, Math.PI * 2); ctx.stroke();
+
+  // Crisp engraved ₹ symbol
+  ctx.fillStyle = '#784100';
+  ctx.font = 'bold 64px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('₹', 66, 68);
+  ctx.fillStyle = '#fff3b0';
+  ctx.fillText('₹', 63, 65);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 class ItemFactory {
   constructor() {
-    // Shared coin geometry & materials (zero per-coin GPU allocation)
-    this.coinGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.11, 12);
-    this.coinGeo.rotateX(Math.PI / 2);
-    this.coinMat = new THREE.MeshStandardMaterial({
-      color: '#ffd000',
-      emissive: '#e08e00',
-      emissiveIntensity: 0.35,
-      metalness: 0.85,
-      roughness: 0.18
-    });
-    this.coinRimGeo = new THREE.TorusGeometry(0.38, 0.055, 6, 12);
-    this.coinRimMat = new THREE.MeshStandardMaterial({
-      color: '#fff1a8',
-      metalness: 0.9,
-      roughness: 0.2
-    });
+    this.coinFaceTex = createRupeeCoinTexture();
 
-    // Shared power-up geometries & materials
-    this.bubbleGeo = new THREE.SphereGeometry(0.88, 12, 8);
+    // Shared coin geometry & gleaming engraved Rupee materials
+    this.coinGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.12, 16);
+    this.coinGeo.rotateX(Math.PI / 2);
+    this.coinEdgeMat = new THREE.MeshStandardMaterial({
+      color: '#f5b700', emissive: '#a66500', emissiveIntensity: 0.28, metalness: 0.88, roughness: 0.22
+    });
+    this.coinFaceMat = new THREE.MeshStandardMaterial({
+      map: this.coinFaceTex, emissive: '#b57100', emissiveIntensity: 0.22, metalness: 0.85, roughness: 0.18
+    });
+    this.coinMats = [this.coinEdgeMat, this.coinFaceMat, this.coinFaceMat];
+
+    this.coinRimGeo = new THREE.TorusGeometry(0.42, 0.04, 6, 16);
+    this.coinRimMat = new THREE.MeshStandardMaterial({ color: '#fff3b0', metalness: 0.92, roughness: 0.16 });
+
+    // Shared power-up geometries & glowing beacon materials
+    this.bubbleGeo = new THREE.SphereGeometry(0.92, 14, 10);
+    this.beaconGeo = new THREE.CylinderGeometry(0.18, 0.56, 7.5, 10, 1, true);
+    this.groundGlowGeo = new THREE.RingGeometry(0.55, 0.95, 18);
+    this.groundGlowGeo.rotateX(-Math.PI / 2);
+
     this.magnetArcGeo = new THREE.TorusGeometry(0.42, 0.14, 8, 14, Math.PI);
     this.magnetLegGeo = new THREE.BoxGeometry(0.28, 0.34, 0.28);
     this.magnetTipGeo = new THREE.BoxGeometry(0.29, 0.16, 0.29);
-    this.magnetTipMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.8, roughness: 0.2 });
+    this.magnetTipMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.85, roughness: 0.18 });
 
     this.speedCoreGeo = new THREE.OctahedronGeometry(0.54, 0);
-    this.speedRingGeo = new THREE.TorusGeometry(0.62, 0.06, 6, 16);
+    this.speedRingGeo = new THREE.TorusGeometry(0.64, 0.06, 6, 16);
     this.speedRingMat = new THREE.MeshBasicMaterial({ color: '#fff3b0' });
 
-    this.jumpArrowGeo = new THREE.ConeGeometry(0.44, 0.72, 6);
-    this.jumpCoilGeo = new THREE.TorusGeometry(0.36, 0.08, 6, 14);
+    this.jumpArrowGeo = new THREE.ConeGeometry(0.44, 0.74, 6);
+    this.jumpCoilGeo = new THREE.TorusGeometry(0.38, 0.08, 6, 14);
     this.jumpCoilMat = new THREE.MeshBasicMaterial({ color: '#bbf7d0' });
 
     this.shieldGeo = new THREE.IcosahedronGeometry(0.52, 0);
-    this.shieldHaloGeo = new THREE.TorusGeometry(0.68, 0.06, 6, 16);
+    this.shieldHaloGeo = new THREE.TorusGeometry(0.7, 0.06, 6, 16);
     this.shieldHaloMat = new THREE.MeshBasicMaterial({ color: '#bae6fd' });
 
     this.powerupMats = {};
     this.bubbleMats = {};
+    this.beaconMats = {};
+    this.groundGlowMats = {};
     Object.entries(POWERUP_META).forEach(([key, meta]) => {
       this.powerupMats[key] = new THREE.MeshStandardMaterial({
-        color: meta.color,
-        emissive: meta.color,
-        emissiveIntensity: 0.45,
-        roughness: 0.22,
-        metalness: 0.55
+        color: meta.color, emissive: meta.color, emissiveIntensity: 0.58, roughness: 0.18, metalness: 0.62
       });
       this.bubbleMats[key] = new THREE.MeshBasicMaterial({
-        color: meta.color,
-        transparent: true,
-        opacity: 0.22,
-        depthWrite: false
+        color: meta.color, transparent: true, opacity: 0.22, depthWrite: false
+      });
+      this.beaconMats[key] = new THREE.MeshBasicMaterial({
+        color: meta.color, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false
+      });
+      this.groundGlowMats[key] = new THREE.MeshBasicMaterial({
+        color: meta.color, transparent: true, opacity: 0.58, side: THREE.DoubleSide, depthWrite: false
       });
     });
 
@@ -3833,16 +3922,10 @@ class ItemFactory {
     let g = this.coinPool.pop();
     if (!g) {
       g = new THREE.Group();
-      const disc = new THREE.Mesh(this.coinGeo, this.coinMat);
+      const disc = new THREE.Mesh(this.coinGeo, this.coinMats);
       const rim = new THREE.Mesh(this.coinRimGeo, this.coinRimMat);
-      rim.position.z = 0.05;
       g.add(disc, rim);
-      g.userData = {
-        kind: 'coin',
-        baseY: y,
-        phase: Math.random() * Math.PI * 2,
-        collected: false
-      };
+      g.userData = { kind: 'coin', baseY: y, phase: Math.random() * Math.PI * 2, collected: false };
     } else {
       g.userData.baseY = y;
       g.userData.phase = Math.random() * Math.PI * 2;
@@ -3867,64 +3950,52 @@ class ItemFactory {
 
     if (safeType === 'magnet') {
       const arc = new THREE.Mesh(this.magnetArcGeo, mat);
-      arc.rotation.z = Math.PI;
-      iconGroup.add(arc);
+      arc.rotation.z = Math.PI; iconGroup.add(arc);
       [-0.42, 0.42].forEach((tx) => {
-        const leg = new THREE.Mesh(this.magnetLegGeo, mat);
-        leg.position.set(tx, 0.16, 0);
-        iconGroup.add(leg);
-        const tip = new THREE.Mesh(this.magnetTipGeo, this.magnetTipMat);
-        tip.position.set(tx, 0.36, 0);
-        iconGroup.add(tip);
+        const leg = new THREE.Mesh(this.magnetLegGeo, mat); leg.position.set(tx, 0.16, 0); iconGroup.add(leg);
+        const tip = new THREE.Mesh(this.magnetTipGeo, this.magnetTipMat); tip.position.set(tx, 0.36, 0); iconGroup.add(tip);
       });
     } else if (safeType === 'speed') {
-      const core = new THREE.Mesh(this.speedCoreGeo, mat);
-      core.scale.set(0.85, 1.25, 0.55);
-      iconGroup.add(core);
-      const ring = new THREE.Mesh(this.speedRingGeo, this.speedRingMat);
-      iconGroup.add(ring);
+      const core = new THREE.Mesh(this.speedCoreGeo, mat); core.scale.set(0.85, 1.25, 0.55); iconGroup.add(core);
+      iconGroup.add(new THREE.Mesh(this.speedRingGeo, this.speedRingMat));
     } else if (safeType === 'superJump') {
-      const arrow = new THREE.Mesh(this.jumpArrowGeo, mat);
-      arrow.position.y = 0.2;
-      iconGroup.add(arrow);
+      const arrow = new THREE.Mesh(this.jumpArrowGeo, mat); arrow.position.y = 0.2; iconGroup.add(arrow);
       const coil = new THREE.Mesh(this.jumpCoilGeo, this.jumpCoilMat);
-      coil.rotation.x = Math.PI / 2;
-      coil.position.y = -0.28;
-      iconGroup.add(coil);
+      coil.rotation.x = Math.PI / 2; coil.position.y = -0.28; iconGroup.add(coil);
     } else {
-      const shield = new THREE.Mesh(this.shieldGeo, mat);
-      shield.scale.set(0.95, 1.15, 0.45);
-      iconGroup.add(shield);
-      const halo = new THREE.Mesh(this.shieldHaloGeo, this.shieldHaloMat);
-      iconGroup.add(halo);
+      const shield = new THREE.Mesh(this.shieldGeo, mat); shield.scale.set(0.95, 1.15, 0.45); iconGroup.add(shield);
+      iconGroup.add(new THREE.Mesh(this.shieldHaloGeo, this.shieldHaloMat));
     }
 
     const bubble = new THREE.Mesh(this.bubbleGeo, this.bubbleMats[safeType]);
-    g.add(iconGroup, bubble);
+    // Tall soft visibility beacon so power-ups shine from far away in rain/night!
+    const beacon = new THREE.Mesh(this.beaconGeo, this.beaconMats[safeType]);
+    beacon.position.y = 2.6;
+    const glowRing = new THREE.Mesh(this.groundGlowGeo, this.groundGlowMats[safeType]);
+    glowRing.position.y = -y + 0.05;
+
+    g.add(iconGroup, bubble, beacon, glowRing);
     g.position.set(x, y, z);
-    g.userData = {
-      kind: 'powerup',
-      type: safeType,
-      baseY: y,
-      phase: Math.random() * Math.PI * 2,
-      collected: false
-    };
+    g.userData = { kind: 'powerup', type: safeType, baseY: y, phase: Math.random() * Math.PI * 2, collected: false };
     return g;
   }
 
   dispose() {
+    this.coinFaceTex.dispose();
     const geos = [
-      this.coinGeo, this.coinRimGeo, this.bubbleGeo,
+      this.coinGeo, this.coinRimGeo, this.bubbleGeo, this.beaconGeo, this.groundGlowGeo,
       this.magnetArcGeo, this.magnetLegGeo, this.magnetTipGeo,
       this.speedCoreGeo, this.speedRingGeo, this.jumpArrowGeo,
       this.jumpCoilGeo, this.shieldGeo, this.shieldHaloGeo
     ];
     geos.forEach((g) => g.dispose());
     const mats = [
-      this.coinMat, this.coinRimMat, this.magnetTipMat,
+      this.coinEdgeMat, this.coinFaceMat, this.coinRimMat, this.magnetTipMat,
       this.speedRingMat, this.jumpCoilMat, this.shieldHaloMat,
       ...Object.values(this.powerupMats),
-      ...Object.values(this.bubbleMats)
+      ...Object.values(this.bubbleMats),
+      ...Object.values(this.beaconMats),
+      ...Object.values(this.groundGlowMats)
     ];
     mats.forEach((m) => m.dispose());
     this.coinPool = [];
@@ -3932,21 +4003,18 @@ class ItemFactory {
 }
 
 class ParticleBurstSystem {
-  constructor(scene, maxParticles = 90) {
+  constructor(scene, maxParticles = 96) {
     this.scene = scene;
     this.particles = [];
     this.pool = [];
     this.maxParticles = maxParticles;
-    this.geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+    this.geo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
     this.matCache = new Map();
   }
 
   _getMat(color) {
     let m = this.matCache.get(color);
-    if (!m) {
-      m = new THREE.MeshBasicMaterial({ color });
-      this.matCache.set(color, m);
-    }
+    if (!m) { m = new THREE.MeshBasicMaterial({ color }); this.matCache.set(color, m); }
     return m;
   }
 
@@ -3955,25 +4023,16 @@ class ParticleBurstSystem {
     const allowed = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
     for (let i = 0; i < allowed; i++) {
       let m = this.pool.pop();
-      if (!m) {
-        m = new THREE.Mesh(this.geo, sharedMat);
-      } else {
-        m.material = sharedMat;
-      }
-      m.position.copy(pos);
-      m.scale.setScalar(1);
-      m.rotation.set(0, 0, 0);
+      if (!m) m = new THREE.Mesh(this.geo, sharedMat);
+      else m.material = sharedMat;
+      m.position.copy(pos); m.scale.setScalar(1); m.rotation.set(0, 0, 0);
       const a = Math.random() * Math.PI * 2;
       const elev = (Math.random() - 0.15) * 1.4;
       const sp = speed * (0.45 + Math.random() * 0.75);
       this.scene.add(m);
       this.particles.push({
-        mesh: m,
-        vx: Math.cos(a) * sp,
-        vy: Math.abs(Math.sin(elev)) * sp + 2.5,
-        vz: Math.sin(a) * sp,
-        life: 0.42 + Math.random() * 0.22,
-        maxLife: 0.62
+        mesh: m, vx: Math.cos(a) * sp, vy: Math.abs(Math.sin(elev)) * sp + 2.5, vz: Math.sin(a) * sp,
+        life: 0.42 + Math.random() * 0.22, maxLife: 0.62
       });
     }
   }
@@ -3983,36 +4042,26 @@ class ParticleBurstSystem {
       const p = this.particles[i];
       p.life -= dt;
       if (p.life <= 0) {
-        this.scene.remove(p.mesh);
-        this.pool.push(p.mesh);
-        this.particles.splice(i, 1);
-        continue;
+        this.scene.remove(p.mesh); this.pool.push(p.mesh); this.particles.splice(i, 1); continue;
       }
       p.vy -= 18 * dt;
       p.mesh.position.x += p.vx * dt;
       p.mesh.position.y += p.vy * dt;
       p.mesh.position.z += p.vz * dt;
-      p.mesh.rotation.x += dt * 8;
-      p.mesh.rotation.y += dt * 6;
-      const t = Math.max(0.01, p.life / p.maxLife);
-      p.mesh.scale.setScalar(t);
+      p.mesh.rotation.x += dt * 8; p.mesh.rotation.y += dt * 6;
+      p.mesh.scale.setScalar(Math.max(0.01, p.life / p.maxLife));
     }
   }
 
   clear() {
-    for (const p of this.particles) {
-      this.scene.remove(p.mesh);
-      this.pool.push(p.mesh);
-    }
+    for (const p of this.particles) { this.scene.remove(p.mesh); this.pool.push(p.mesh); }
     this.particles = [];
   }
 
   dispose() {
-    this.clear();
-    this.geo.dispose();
+    this.clear(); this.geo.dispose();
     this.matCache.forEach((m) => m.dispose());
-    this.matCache.clear();
-    this.pool = [];
+    this.matCache.clear(); this.pool = [];
   }
 }
 return { POWERUP_META, ItemFactory, ParticleBurstSystem };
@@ -4273,6 +4322,17 @@ class CityWorld {
     const ground = new THREE.Mesh(this.roadGeo, zone === 'railway' ? this.railMat : this.roadMat);
     ground.receiveShadow = true;
     group.add(ground);
+
+    // Clear 3-lane visual divider strips (between -1/0 and 0/+1) for instant Android readability
+    [-GAME_CONFIG.LANE_WIDTH / 2, GAME_CONFIG.LANE_WIDTH / 2].forEach((divX) => {
+      const strip = new THREE.Mesh(
+        this.unitBoxGeo,
+        zone === 'railway' ? this.concreteDeckMat : this.barrierRailMat
+      );
+      strip.scale.set(zone === 'railway' ? 0.22 : 0.1, 0.04, this.chunkLen);
+      strip.position.set(divX, 0.025, 0);
+      group.add(strip);
+    });
 
     [-1, 1].forEach((side) => {
       const sx = side * (this.roadWidth / 2 + this.sidewalkWidth / 2);
@@ -4810,6 +4870,11 @@ class IndianCityRunnerEngine {
     this.sunLight.shadow.bias = -0.0005;
     this.scene.add(this.sunLight);
 
+    // Subtle cool rim light separating character & trains sharply against dark/rainy skies
+    this.rimLight = new THREE.DirectionalLight('#7dd3fc', 0.65);
+    this.rimLight.position.set(-10, 12, -16);
+    this.scene.add(this.rimLight);
+
     // Textures, Factories, World & Weather
     this.textures = createTextures();
     this.obstacleFactory = new ObstacleFactory(this.textures);
@@ -5218,12 +5283,19 @@ class IndianCityRunnerEngine {
     this.callbacks.onSettingsChange?.(this.settings);
   }
 
+  snapPreviewAngle(rad) {
+    this.previewAngle = rad;
+    this.previewVel = 0;
+  }
+
   resetSavedData() {
     this.storage = { bestScore: 0, totalCoins: 0, bestRunCoins: 0 };
     this.meta = {
       ...DEFAULT_META,
       upgrades: { ...DEFAULT_META.upgrades },
       missionStats: { ...DEFAULT_META.missionStats },
+      ownedCharacters: ['rohan'],
+      activeCharacter: 'rohan',
       ownedOutfits: ['saffron'],
       ownedHair: ['spiky'],
       ownedVehicles: ['auto', 'bus'],
@@ -6004,6 +6076,8 @@ class IndianCityRunnerEngine {
     this.camera.position.x += (Math.random() - 0.5) * st.shakeIntensity;
     this.camera.position.y += (Math.random() - 0.5) * st.shakeIntensity;
     this.camera.lookAt(st.x * 0.35, 1.9 + st.y * 0.25, -10);
+    // Subtle dynamic chase-camera bank roll during snappy lane switches
+    this.camera.rotation.z += THREE.MathUtils.clamp(-st.vx * 0.0028, -0.045, 0.045);
 
     const baseAspect = window.innerWidth / Math.max(window.innerHeight, 1);
     const baseFov = baseAspect < 0.72 ? 74 : baseAspect < 1.0 ? 68 : 60;
@@ -6221,6 +6295,7 @@ const btnPauseSound = document.getElementById('btn-pause-sound');
 const btnInstall = document.getElementById('btn-install');
 
 let activeCustomTab = 'characters';
+let activeGenderFilter = 'all';
 let selectedVehicleId = 'supercar';
 
 function showPopup(text, color = '#ffd166') {
@@ -6261,12 +6336,19 @@ function renderCustomizeDrawer() {
   if (!engine) return;
   customizeCoins.textContent = engine.storage.totalCoins.toLocaleString();
   const container = document.getElementById('customize-grid');
+  const filterRow = document.getElementById('char-filter-row');
   document.getElementById('tab-characters').classList.toggle('active', activeCustomTab === 'characters');
   document.getElementById('tab-outfits').classList.toggle('active', activeCustomTab === 'outfits');
   document.getElementById('tab-hair').classList.toggle('active', activeCustomTab === 'hair');
+  if (filterRow) filterRow.classList.toggle('hidden', activeCustomTab !== 'characters');
 
   if (activeCustomTab === 'characters') {
-    container.innerHTML = CHARACTERS.map((c) => {
+    const list = CHARACTERS.filter((c) => activeGenderFilter === 'all' || c.gender === activeGenderFilter);
+    ['all', 'boy', 'girl'].forEach((g) => {
+      const b = document.getElementById(`filter-${g}`);
+      if (b) b.classList.toggle('active', activeGenderFilter === g);
+    });
+    container.innerHTML = list.map((c) => {
       const owned = engine.meta.ownedCharacters.includes(c.id) || (c.vipFree && engine.meta.vipActive);
       const active = engine.meta.activeCharacter === c.id;
       const gIcon = c.gender === 'girl' ? '👧' : '👦';
@@ -6590,6 +6672,18 @@ document.getElementById('btn-customize-back').addEventListener('click', () => en
 document.getElementById('tab-characters').addEventListener('click', () => { activeCustomTab = 'characters'; renderCustomizeDrawer(); });
 document.getElementById('tab-outfits').addEventListener('click', () => { activeCustomTab = 'outfits'; renderCustomizeDrawer(); });
 document.getElementById('tab-hair').addEventListener('click', () => { activeCustomTab = 'hair'; renderCustomizeDrawer(); });
+['all', 'boy', 'girl'].forEach((g) => {
+  const el = document.getElementById(`filter-${g}`);
+  if (el) el.addEventListener('click', () => { activeGenderFilter = g; renderCustomizeDrawer(); });
+});
+[
+  ['snap-front', Math.PI],
+  ['snap-side', Math.PI * 0.5],
+  ['snap-back', 0]
+].forEach(([id, rad]) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', () => { engine?.audio.playClick(); engine?.snapPreviewAngle(rad); });
+});
 
 document.getElementById('btn-showroom-back').addEventListener('click', () => engine?.goToMenu());
 document.getElementById('btn-veh-buy').addEventListener('click', () => {
