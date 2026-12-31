@@ -567,6 +567,40 @@ html, body {
   border-color: #fff3b0;
 }
 
+    
+.hoverboard-fab {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(108px + env(safe-area-inset-bottom));
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(34, 211, 238, 0.78);
+  background: rgba(8, 22, 42, 0.78);
+  backdrop-filter: blur(8px);
+  color: #e0f2fe;
+  font-weight: 800;
+  font-size: 0.92rem;
+  box-shadow: 0 4px 18px rgba(34, 211, 238, 0.35);
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+.hoverboard-fab.active {
+  background: linear-gradient(135deg, #0891b2, #22d3ee);
+  color: #082f49;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.85);
+}
+.hoverboard-fab.empty {
+  opacity: 0.52;
+  border-color: rgba(148, 163, 184, 0.5);
+  box-shadow: none;
+}
+.hoverboard-fab:active { transform: scale(0.94); }
+
     </style>
   </head>
   <body>
@@ -750,6 +784,8 @@ html, body {
 
         <div id="powerup-bar" class="powerup-bar" aria-live="polite"></div>
 
+        <button id="btn-hoverboard" class="hoverboard-fab" type="button" aria-label="Activate Hoverboard"><span>🛹</span><span id="hoverboard-count">3</span></button>
+
         <div id="touch-controls" class="touch-controls" aria-label="Mobile Touch Controls">
           <div class="touch-group touch-group-left">
             <button id="btn-left" class="touch-btn" type="button" aria-label="Move Left"><span>◀</span></button>
@@ -927,6 +963,7 @@ html, body {
               <li><strong>◀ Left / Right ▶</strong> — Switch lanes smoothly</li>
               <li><strong>▲ Jump</strong> — Leap over road barriers &amp; blocks</li>
               <li><strong>▼ Slide</strong> — Duck under overhead signs or fast-fall</li>
+              <li><strong>🛹 Double-Tap / H</strong> — Activate Hoverboard shield deck</li>
             </ul>
           </div>
           <div class="howto-section">
@@ -934,14 +971,16 @@ html, body {
             <div class="powerup-legend">
               <div>🧲 <strong>Coin Magnet</strong> — Pulls nearby coins</div>
               <div>⚡ <strong>Speed Boost</strong> — 2× score &amp; smash traffic</div>
-              <div>🚀 <strong>Super Jump</strong> — Soar over supercars, buses &amp; trains</div>
+              <div>🦘 <strong>Super Jump</strong> — Leap over supercars, buses &amp; trains</div>
+              <div>🚀 <strong>Jetpack</strong> — Fly high through sky coin ribbons!</div>
+              <div>🛹 <strong>Hoverboard</strong> — Surf &amp; absorb one crash safely</div>
               <div>🛡️ <strong>Shield</strong> — Blocks one crash safely</div>
             </div>
           </div>
           <div class="howto-section">
             <h3>Modern City Features</h3>
             <p class="howto-note">
-              Explore 5 seamless city zones — Glass Skyscraper Skyline, Highway Flyovers &amp; Parks, Colorful Bazaar, Indian Railways Station, and Metro Boulevard — with dynamic Lighting &amp; Weather in Settings!
+              Explore 6 seamless modern Indian city zones — Mumbai Metro Stations, Vaulted Rail Tunnels, Sea-Link Cable-Stayed Bridges, Glass Skyscraper Skyline, Bazaar Street, and Metro Boulevard — with clear Sunset, Night &amp; Rainy Weather in Settings!
             </p>
           </div>
           <button id="btn-howto-done" class="btn btn-primary" type="button">GOT IT — LET'S RUN!</button>
@@ -1025,8 +1064,12 @@ const GAME_CONFIG = {
     magnet: 10,
     speed: 6.5,
     superJump: 10,
-    shield: 12
+    shield: 12,
+    jetpack: 8.5,
+    hoverboard: 15.0
   },
+
+  JETPACK_CRUISE_Y: 5.4,
 
   MAGNET_RADIUS: 11.5,
   MAGNET_PULL_SPEED: 30,
@@ -1048,7 +1091,6 @@ const GAME_CONFIG = {
     META: 'icr3d_meta_v2'
   }
 };
-
 const DEFAULT_SETTINGS = {
   quality: 'auto',   // 'auto' | 'low' | 'medium' | 'high' | 'ultra'
   theme: 'golden',   // 'day' | 'golden' | 'sunset' | 'evening' | 'night'
@@ -1057,128 +1099,125 @@ const DEFAULT_SETTINGS = {
   sfx: true,
   controls: 'show'   // 'show' | 'auto' | 'hide'
 };
-
 const THEME_PALETTES = {
   day: {
     label: 'Morning Sunlight',
-    skyTop: '#2a6fb8',
-    skyMid: '#7cb5e8',
-    skyBottom: '#fae8c8',
-    fogColor: '#d9e3ec',
-    fogNear: 58,
-    fogFar: 185,
-    sunColor: '#fff1d1',
-    sunIntensity: 2.15,
-    hemiSky: '#b7d6f5',
-    hemiGround: '#665b4c',
-    hemiIntensity: 1.0,
+    skyTop: '#1d5fa8',
+    skyMid: '#5fa4e6',
+    skyBottom: '#f7e4be',
+    fogColor: '#98c2eb',
+    fogNear: 108,
+    fogFar: 265,
+    sunColor: '#fff2d6',
+    sunIntensity: 2.2,
+    hemiSky: '#b7d8fa',
+    hemiGround: '#63584a',
+    hemiIntensity: 1.02,
     ambientColor: '#eef4ff',
-    ambientIntensity: 0.3,
+    ambientIntensity: 0.34,
     lampGlow: 0.0,
-    neonGlow: 0.18,
-    windowGlow: 0.16,
-    exposure: 1.04,
-    roadRoughness: 0.78,
-    roadMetalness: 0.08
+    neonGlow: 0.22,
+    windowGlow: 0.18,
+    exposure: 1.05,
+    roadRoughness: 0.72,
+    roadMetalness: 0.12
   },
   golden: {
     label: 'Golden Sunset',
-    skyTop: '#2b4775',
-    skyMid: '#d97b4c',
-    skyBottom: '#ffd085',
-    fogColor: '#e6b27c',
-    fogNear: 52,
-    fogFar: 175,
+    skyTop: '#243f6e',
+    skyMid: '#d67442',
+    skyBottom: '#ffcf82',
+    fogColor: '#d99862',
+    fogNear: 96,
+    fogFar: 250,
     sunColor: '#ffbe6b',
-    sunIntensity: 2.35,
+    sunIntensity: 2.4,
     hemiSky: '#f7b483',
-    hemiGround: '#4a3a35',
-    hemiIntensity: 0.88,
+    hemiGround: '#4a3934',
+    hemiIntensity: 0.9,
     ambientColor: '#ffd9b0',
-    ambientIntensity: 0.28,
-    lampGlow: 0.85,
-    neonGlow: 0.6,
-    windowGlow: 0.6,
-    exposure: 1.02,
-    roadRoughness: 0.65,
-    roadMetalness: 0.16
+    ambientIntensity: 0.3,
+    lampGlow: 0.9,
+    neonGlow: 0.65,
+    windowGlow: 0.65,
+    exposure: 1.04,
+    roadRoughness: 0.62,
+    roadMetalness: 0.18
   },
   sunset: {
     label: 'Dusk Horizon',
-    skyTop: '#2b1d45',
-    skyMid: '#b04856',
-    skyBottom: '#f29f5e',
-    fogColor: '#b87662',
-    fogNear: 48,
-    fogFar: 168,
+    skyTop: '#261840',
+    skyMid: '#b54558',
+    skyBottom: '#f59e5a',
+    fogColor: '#995360',
+    fogNear: 90,
+    fogFar: 240,
     sunColor: '#ff9648',
-    sunIntensity: 2.0,
+    sunIntensity: 2.05,
     hemiSky: '#e08b7a',
     hemiGround: '#332838',
-    hemiIntensity: 0.82,
+    hemiIntensity: 0.84,
     ambientColor: '#f0b89e',
-    ambientIntensity: 0.26,
-    lampGlow: 1.5,
-    neonGlow: 1.15,
-    windowGlow: 1.0,
-    exposure: 1.0,
-    roadRoughness: 0.58,
-    roadMetalness: 0.22
+    ambientIntensity: 0.28,
+    lampGlow: 1.65,
+    neonGlow: 1.25,
+    windowGlow: 1.1,
+    exposure: 1.02,
+    roadRoughness: 0.56,
+    roadMetalness: 0.24
   },
   evening: {
     label: 'Blue Evening',
-    skyTop: '#0d1c38',
-    skyMid: '#1f3b66',
-    skyBottom: '#4b638c',
-    fogColor: '#243554',
-    fogNear: 46,
-    fogFar: 162,
+    skyTop: '#0b1830',
+    skyMid: '#1a3560',
+    skyBottom: '#435e8a',
+    fogColor: '#1d3254',
+    fogNear: 86,
+    fogFar: 230,
     sunColor: '#a8c6f0',
-    sunIntensity: 1.1,
+    sunIntensity: 1.18,
     hemiSky: '#587bb5',
     hemiGround: '#242530',
-    hemiIntensity: 0.78,
+    hemiIntensity: 0.82,
     ambientColor: '#7a94c4',
-    ambientIntensity: 0.32,
-    lampGlow: 2.1,
-    neonGlow: 1.65,
-    windowGlow: 1.35,
-    exposure: 1.06,
-    roadRoughness: 0.52,
-    roadMetalness: 0.26
+    ambientIntensity: 0.36,
+    lampGlow: 2.2,
+    neonGlow: 1.75,
+    windowGlow: 1.45,
+    exposure: 1.08,
+    roadRoughness: 0.5,
+    roadMetalness: 0.28
   },
   night: {
     label: 'Night City Lights',
-    skyTop: '#050814',
-    skyMid: '#0e162e',
-    skyBottom: '#232442',
-    fogColor: '#12182e',
-    fogNear: 44,
-    fogFar: 156,
+    skyTop: '#040712',
+    skyMid: '#0d1630',
+    skyBottom: '#1f2546',
+    fogColor: '#0e1730',
+    fogNear: 82,
+    fogFar: 220,
     sunColor: '#9ab4e8',
-    sunIntensity: 0.9,
-    hemiSky: '#43588f',
-    hemiGround: '#1a1924',
-    hemiIntensity: 0.75,
+    sunIntensity: 0.96,
+    hemiSky: '#47619c',
+    hemiGround: '#1a1b28',
+    hemiIntensity: 0.78,
     ambientColor: '#6675ad',
-    ambientIntensity: 0.34,
-    lampGlow: 2.8,
-    neonGlow: 2.2,
-    windowGlow: 1.75,
-    exposure: 1.12,
-    roadRoughness: 0.44,
-    roadMetalness: 0.34
+    ambientIntensity: 0.38,
+    lampGlow: 2.9,
+    neonGlow: 2.35,
+    windowGlow: 1.9,
+    exposure: 1.14,
+    roadRoughness: 0.4,
+    roadMetalness: 0.38
   }
 };
-
 const WEATHER_MODES = {
-  sunny:     { label: 'Clear / Sunny', rainCount: 0,    fogScale: 1.0,  wetRoad: false, forceNight: false, skyDim: 1.0 },
-  rain:      { label: 'Light Rain',    rainCount: 380,  fogScale: 0.82, wetRoad: true,  forceNight: false, skyDim: 0.88 },
-  heavyRain: { label: 'Heavy Monsoon', rainCount: 860,  fogScale: 0.66, wetRoad: true,  forceNight: false, skyDim: 0.78 },
-  fog:       { label: 'Morning Fog',   rainCount: 0,    fogScale: 0.44, wetRoad: false, forceNight: false, skyDim: 0.94 },
-  nightRain: { label: 'Neon Night Rain', rainCount: 720, fogScale: 0.68, wetRoad: true, forceNight: true,  skyDim: 0.95 }
+  sunny:     { label: 'Clear / Sunny',    rainCount: 0,    fogScale: 1.0,  wetRoad: false, forceNight: false, skyDim: 1.0 },
+  rain:      { label: 'Light Rain',       rainCount: 380,  fogScale: 0.92, wetRoad: true,  forceNight: false, skyDim: 0.9 },
+  heavyRain: { label: 'Heavy Monsoon',    rainCount: 840,  fogScale: 0.8,  wetRoad: true,  forceNight: false, skyDim: 0.82 },
+  fog:       { label: 'Soft Mist',        rainCount: 0,    fogScale: 0.72, wetRoad: false, forceNight: false, skyDim: 0.95 },
+  nightRain: { label: 'Neon Night Rain',  rainCount: 700,  fogScale: 0.82, wetRoad: true,  forceNight: true,  skyDim: 0.96 }
 };
-
 const QUALITY_PRESETS = {
   low: {
     pixelRatioCap: 1.0,
@@ -1188,8 +1227,8 @@ const QUALITY_PRESETS = {
     particles: false,
     rainScale: 0.3,
     visibleChunks: 5,
-    fogNear: 36,
-    fogFar: 120
+    fogNear: 78,
+    fogFar: 195
   },
   medium: {
     pixelRatioCap: 1.3,
@@ -1199,8 +1238,8 @@ const QUALITY_PRESETS = {
     particles: true,
     rainScale: 0.6,
     visibleChunks: 6,
-    fogNear: 44,
-    fogFar: 148
+    fogNear: 92,
+    fogFar: 225
   },
   high: {
     pixelRatioCap: 1.65,
@@ -1210,8 +1249,8 @@ const QUALITY_PRESETS = {
     particles: true,
     rainScale: 0.9,
     visibleChunks: 7,
-    fogNear: 52,
-    fogFar: 175
+    fogNear: 108,
+    fogFar: 260
   },
   ultra: {
     pixelRatioCap: 2.0,
@@ -1221,11 +1260,10 @@ const QUALITY_PRESETS = {
     particles: true,
     rainScale: 1.25,
     visibleChunks: 8,
-    fogNear: 60,
-    fogFar: 205
+    fogNear: 125,
+    fogFar: 290
   }
 };
-
 function detectAutoQuality() {
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const cores = navigator.hardwareConcurrency || 4;
@@ -1235,7 +1273,6 @@ function detectAutoQuality() {
   if (isMobile) return 'high';
   return 'high';
 }
-
 function resolveQuality(setting) {
   if (setting === 'low' || setting === 'medium' || setting === 'high' || setting === 'ultra') {
     return setting;
@@ -1314,7 +1351,6 @@ const OUTFITS = [
   { id: 'midnight', name: 'Midnight Racer',  price: 650,  jacket: '#18181b', tee: '#ef4444', trim: '#f59e0b', scarf: '#dc2626', jeans: '#27272a', shoe: '#ef4444', vipOnly: false },
   { id: 'royalgold', name: 'Royal Gold VIP', price: 0,    jacket: '#eab308', tee: '#1f2937', trim: '#fef08a', scarf: '#ff6b1a', jeans: '#1e293b', shoe: '#facc15', vipOnly: true }
 ];
-
 const HAIRSTYLES = [
   { id: 'spiky',    name: 'Modern Spiky',  price: 0,   color: '#1d1612' },
   { id: 'fade',     name: 'Sleek Fade',    price: 100, color: '#241c18' },
@@ -1340,11 +1376,13 @@ const VEHICLES_CATALOG = [
 
 // === SHOP UPGRADES ===
 const SHOP_ITEMS = [
-  { id: 'magnetLvl',   name: 'Magnet Upgrade',   icon: '🧲', maxLvl: 5, basePrice: 120, desc: '+2s Coin Magnet duration per level' },
-  { id: 'speedLvl',    name: 'Turbo Upgrade',    icon: '⚡', maxLvl: 5, basePrice: 140, desc: '+1.5s Speed Boost duration per level' },
-  { id: 'jumpLvl',     name: 'Super Jump+',      icon: '🚀', maxLvl: 5, basePrice: 120, desc: '+2s Super Jump duration per level' },
-  { id: 'shieldStock', name: 'Start Shield',     icon: '🛡️', maxLvl: 9, basePrice: 100, desc: 'Consumable: start your next run with Shield!' },
-  { id: 'boostStock',  name: 'Nitro Headstart',  icon: '🔥', maxLvl: 9, basePrice: 150, desc: 'Consumable: blast off at 2x speed & score!' }
+  { id: 'magnetLvl',       name: 'Magnet Upgrade',   icon: '🧲', maxLvl: 5,  basePrice: 120, desc: '+2s Coin Magnet duration per level' },
+  { id: 'speedLvl',        name: 'Turbo Upgrade',    icon: '⚡', maxLvl: 5,  basePrice: 140, desc: '+1.5s Speed Boost duration per level' },
+  { id: 'jumpLvl',         name: 'Super Jump+',      icon: '🦘', maxLvl: 5,  basePrice: 120, desc: '+2s Super Jump duration per level' },
+  { id: 'jetpackLvl',      name: 'Jetpack+',         icon: '🚀', maxLvl: 5,  basePrice: 150, desc: '+1.5s Sky Jetpack flight per level' },
+  { id: 'hoverboardStock', name: 'Hoverboard',       icon: '🛹', maxLvl: 20, basePrice: 110, desc: 'Double-tap or tap button to surf & block 1 crash!' },
+  { id: 'shieldStock',     name: 'Start Shield',     icon: '🛡️', maxLvl: 9,  basePrice: 100, desc: 'Consumable: start your next run with Shield!' },
+  { id: 'boostStock',      name: 'Nitro Headstart',  icon: '🔥', maxLvl: 9,  basePrice: 150, desc: 'Consumable: blast off at 2x speed & score!' }
 ];
 
 // === DAILY MISSIONS ===
@@ -1359,15 +1397,14 @@ const DAILY_MISSIONS = [
 
 // === 7-DAY GIFT REWARDS ===
 const GIFT_STREAK_REWARDS = [
-  { day: 1, coins: 80,  shield: 0, label: '80 Coins' },
-  { day: 2, coins: 120, shield: 0, label: '120 Coins' },
-  { day: 3, coins: 150, shield: 1, label: '150 + Shield' },
-  { day: 4, coins: 220, shield: 0, label: '220 Coins' },
-  { day: 5, coins: 280, shield: 1, label: '280 + Shield' },
-  { day: 6, coins: 360, shield: 0, label: '360 Coins' },
-  { day: 7, coins: 500, shield: 2, label: '500 + 2 Shields!' }
+  { day: 1, coins: 80,  shield: 0, hoverboard: 1, label: '80 + Board' },
+  { day: 2, coins: 120, shield: 0, hoverboard: 0, label: '120 Coins' },
+  { day: 3, coins: 150, shield: 1, hoverboard: 1, label: '150 + Shield + Board' },
+  { day: 4, coins: 220, shield: 0, hoverboard: 1, label: '220 + Board' },
+  { day: 5, coins: 280, shield: 1, hoverboard: 1, label: '280 + Shield + Board' },
+  { day: 6, coins: 360, shield: 0, hoverboard: 2, label: '360 + 2 Boards' },
+  { day: 7, coins: 500, shield: 2, hoverboard: 3, label: '500 + 2 Shields + 3 Boards!' }
 ];
-
 const DEFAULT_META = {
   ownedCharacters: ['rohan'],
   activeCharacter: 'rohan',
@@ -1381,6 +1418,8 @@ const DEFAULT_META = {
     magnetLvl: 0,
     speedLvl: 0,
     jumpLvl: 0,
+    jetpackLvl: 0,
+    hoverboardStock: 3,
     shieldStock: 0,
     boostStock: 0
   },
@@ -1393,11 +1432,13 @@ const DEFAULT_META = {
   missionStats: { coins: 0, distance: 0, jumps: 0, slides: 0, nearMiss: 0, powerups: 0 },
   claimedMissions: []
 };
+
 return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, GIFT_STREAK_REWARDS, DEFAULT_META };
 })();
 
 // === src/game/textures.js ===
 const { createTextures, drawHoodieTexture, drawPantsTexture, drawSneakerTexture } = (() => {
+
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -1414,7 +1455,6 @@ function toTexture(canvas, repeatX = 1, repeatY = 1, isColor = true) {
   tex.anisotropy = 2;
   return tex;
 }
-
 function createTextures() {
   // 1. Sleek 3-lane modern asphalt road with crisp markings & intersection details
   const road = makeCanvas(512, 512);
@@ -1899,7 +1939,6 @@ function drawHoodieTexture(canvas, hoodieHex, accentHex, teeHex, emblem = 'star'
   }
   ctx.restore();
 }
-
 function drawPantsTexture(canvas, pantsHex, accentHex) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
@@ -1925,7 +1964,6 @@ function drawPantsTexture(canvas, pantsHex, accentHex) {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, h - 22); ctx.lineTo(w, h - 22); ctx.stroke();
 }
-
 function drawSneakerTexture(canvas, shoeHex, accentHex) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
@@ -1949,6 +1987,7 @@ function drawSneakerTexture(canvas, shoeHex, accentHex) {
   ctx.closePath();
   ctx.fill();
 }
+
 return { createTextures, drawHoodieTexture, drawPantsTexture, drawSneakerTexture };
 })();
 
@@ -1956,7 +1995,6 @@ return { createTextures, drawHoodieTexture, drawPantsTexture, drawSneakerTexture
 const { GameAudio } = (() => {
 // Lightweight Web Audio API Synthesizer for Indian City Runner 3D
 // Zero external audio files — fast load, crisp SFX, rhythmic tabla + plucked melody loop
-
 class GameAudio {
   constructor() {
     this.ctx = null;
@@ -2403,11 +2441,14 @@ class GameAudio {
     osc.stop(now + 0.06);
   }
 }
+
 return { GameAudio };
 })();
 
 // === src/game/characters.js ===
 const { createRunnerCharacter, animateRunner, createPoliceOfficer, animatePolice } = (() => {
+
+
 function pbrMat(color, roughness = 0.62, metalness = 0.04) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
@@ -2621,11 +2662,27 @@ function createRunnerCharacter() {
     head.add(brow);
   });
 
+  // Subtle realistic cheek contour warmth
+  const cheekMat = new THREE.MeshBasicMaterial({ color: '#c46858', transparent: true, opacity: 0.14 });
+  [-0.06, 0.06].forEach((cx) => {
+    const ch = new THREE.Mesh(new THREE.CircleGeometry(0.022, 8), cheekMat);
+    ch.position.set(cx, -0.024, -0.098);
+    ch.rotation.y = cx < 0 ? 0.35 : -0.35;
+    head.add(ch);
+  });
+
   // === 7 NATURAL ATHLETIC HAIRSTYLES ===
   const hairBase = new THREE.Mesh(new THREE.SphereGeometry(0.128, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
   hairBase.scale.set(0.9, 1.04, 1.0);
   hairBase.position.set(0, 0.022, 0.01);
   head.add(hairBase);
+
+  // Natural temple sideburn locks framing the face
+  [-0.098, 0.098].forEach((tx) => {
+    const sideLock = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.075, 0.048), hairMat);
+    sideLock.position.set(tx, 0.018, -0.02);
+    head.add(sideLock);
+  });
 
   const hairSpiky = new THREE.Group();
   [[0, 0.142, -0.04, -0.45, 0], [-0.04, 0.138, -0.02, -0.35, 0.28], [0.04, 0.138, -0.02, -0.35, -0.28]].forEach(([x, y, z, rx, rz]) => {
@@ -2788,6 +2845,13 @@ function createRunnerCharacter() {
     const tread = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.018, 0.295), shoeAccentMat);
     tread.position.set(0, -0.062, 0);
     shoeGrp.add(tread);
+    const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.032, 0.095), shoeSoleMat);
+    tongue.position.set(0, 0.034, -0.02);
+    tongue.rotation.x = 0.22;
+    shoeGrp.add(tongue);
+    const heelCap = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.056, 0.055), shoeAccentMat);
+    heelCap.position.set(0, 0.008, 0.115);
+    shoeGrp.add(heelCap);
 
     kneeGrp.add(shoeGrp);
     leg.add(kneeGrp);
@@ -2841,10 +2905,65 @@ function createRunnerCharacter() {
   );
   jumpGlow.rotation.x = Math.PI / 2; jumpGlow.position.y = 0.2; jumpGlow.visible = false; root.add(jumpGlow);
 
+  // === 3D JETPACK THRUSTER RIG (visible during Jetpack flight) ===
+  const jetpackGroup = new THREE.Group();
+  jetpackGroup.position.set(0, 0.05, 0.29);
+  const jetMetalMat = pbrMat('#94a3b8', 0.26, 0.82);
+  const jetTrimMat = pbrMat('#ff6b1a', 0.4, 0.45);
+  const jetFlameMat = new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.92 });
+  const jetCoreMat = new THREE.MeshBasicMaterial({ color: '#ff6b1a', transparent: true, opacity: 0.82 });
+  const jetFlames = [];
+  [-0.125, 0.125].forEach((jx) => {
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.082, 0.46, 10), jetMetalMat);
+    tank.position.set(jx, 0, 0);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), jetTrimMat);
+    dome.position.set(jx, 0.23, 0);
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 0.1, 8), bagMat);
+    nozzle.position.set(jx, -0.25, 0);
+    const outerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.082, 0.56, 8), jetCoreMat);
+    outerFlame.rotation.x = Math.PI;
+    outerFlame.position.set(jx, -0.58, 0);
+    const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.34, 6), jetFlameMat);
+    innerFlame.rotation.x = Math.PI;
+    innerFlame.position.set(jx, -0.47, 0);
+    jetpackGroup.add(tank, dome, nozzle, outerFlame, innerFlame);
+    jetFlames.push(outerFlame, innerFlame);
+  });
+  const jetBridge = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.08), jetTrimMat);
+  jetBridge.position.set(0, 0.08, 0);
+  jetpackGroup.add(jetBridge);
+  jetpackGroup.visible = false;
+  torso.add(jetpackGroup);
+
+  // === 3D NEON HOVERBOARD RIG (visible while Hoverboard surfing) ===
+  const hoverboardGroup = new THREE.Group();
+  hoverboardGroup.position.set(0, 0.1, 0);
+  const hbDeckMat = pbrMat('#0f172a', 0.28, 0.65);
+  const hbGlowMat = new THREE.MeshBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0.92 });
+  const hbDeck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 1.32), hbDeckMat);
+  const hbNose = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 10), hbDeckMat);
+  hbNose.position.set(0, 0, -0.66);
+  const hbTail = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 10), hbDeckMat);
+  hbTail.position.set(0, 0, 0.66);
+  const hbStripe = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.025, 1.24), hbGlowMat);
+  hbStripe.position.set(0, -0.005, 0);
+  const hbRings = [];
+  [-0.42, 0.42].forEach((hz) => {
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.024, 6, 14), hbGlowMat);
+    r.rotation.x = Math.PI / 2;
+    r.position.set(0, -0.055, hz);
+    hoverboardGroup.add(r);
+    hbRings.push(r);
+  });
+  hoverboardGroup.add(hbDeck, hbNose, hbTail, hbStripe);
+  hoverboardGroup.visible = false;
+  body.add(hoverboardGroup);
+
   return {
     root, body, torso, head, leftArm, rightArm, leftLeg, rightLeg,
     scarfTail1, scarfTail2, ptPivot, pgL, pgR, eyelids,
     blobShadow, vipAura, shieldMesh, shieldRing, magnetRing, speedAura, jumpGlow,
+    jetpackGroup, jetFlames, hoverboardGroup, hbRings,
 
     applyCharacter(ch) {
       if (!ch) return;
@@ -2915,11 +3034,11 @@ function createRunnerCharacter() {
     }
   };
 }
-
 function animateRunner(char, state, time, speedRatio = 1) {
   const {
     body, torso, head, leftArm, rightArm, leftLeg, rightLeg,
-    scarfTail1, scarfTail2, ptPivot, pgL, pgR, eyelids, blobShadow, vipAura
+    scarfTail1, scarfTail2, ptPivot, pgL, pgR, eyelids, blobShadow, vipAura,
+    jetpackGroup, jetFlames, hoverboardGroup, hbRings
   } = char;
 
   body.rotation.set(0, 0, 0);
@@ -2930,6 +3049,25 @@ function animateRunner(char, state, time, speedRatio = 1) {
   torso.rotation.set(0, 0, 0);
   leftLeg.userData.knee.rotation.x = 0;
   rightLeg.userData.knee.rotation.x = 0;
+
+  // Toggle Jetpack & Hoverboard 3D rigs
+  const jetActive = Boolean(state.powerups?.jetpack > 0);
+  const boardActive = Boolean(state.powerups?.hoverboard > 0) && !jetActive && !state.crashed;
+  if (jetpackGroup) {
+    jetpackGroup.visible = jetActive;
+    if (jetActive && jetFlames) {
+      const flicker = 0.85 + Math.sin(time * 48) * 0.28 + Math.cos(time * 31) * 0.14;
+      jetFlames.forEach((f, idx) => { f.scale.set(1, idx % 2 === 0 ? flicker : flicker * 0.9, 1); });
+    }
+  }
+  if (hoverboardGroup) {
+    hoverboardGroup.visible = boardActive;
+    if (boardActive && hbRings) {
+      const pulse = 0.92 + Math.sin(time * 12) * 0.1;
+      hbRings.forEach((r) => r.scale.setScalar(pulse));
+      hoverboardGroup.position.y = 0.1 + Math.sin(time * 7) * 0.03;
+    }
+  }
 
   // Natural subtle eye blink every ~3.8s
   const blink = (time % 3.8) > 3.66;
@@ -2978,6 +3116,47 @@ function animateRunner(char, state, time, speedRatio = 1) {
     return;
   }
 
+  // Heroic Jetpack Sky Flight Pose
+  if (jetActive) {
+    body.rotation.x = 0.34;
+    body.rotation.z = THREE.MathUtils.clamp(-state.vx * 0.036, -0.38, 0.38);
+    torso.position.y = 1.24 + Math.sin(time * 6.5) * 0.05;
+    leftLeg.rotation.x = 0.16 + Math.sin(time * 7) * 0.06;
+    rightLeg.rotation.x = 0.28 - Math.sin(time * 7) * 0.06;
+    leftLeg.userData.knee.rotation.x = 0.34;
+    rightLeg.userData.knee.rotation.x = 0.44;
+    leftArm.rotation.x = -0.38; rightArm.rotation.x = -0.38;
+    leftArm.rotation.z = -0.45; rightArm.rotation.z = 0.45;
+    if (leftArm.userData.elbow) leftArm.userData.elbow.rotation.x = -0.42;
+    if (rightArm.userData.elbow) rightArm.userData.elbow.rotation.x = -0.42;
+    head.rotation.x = -0.25;
+    head.rotation.y = THREE.MathUtils.clamp(-state.vx * 0.025, -0.28, 0.28);
+    blobShadow.scale.set(0.35, 0.35, 1);
+    blobShadow.material.opacity = 0.14;
+    return;
+  }
+
+  // Hoverboard Carving Surf Pose
+  if (boardActive && !state.isSliding) {
+    body.position.y = 0.14 + Math.sin(time * 6.5) * 0.04;
+    body.rotation.y = -0.52 + THREE.MathUtils.clamp(-state.vx * 0.025, -0.25, 0.25);
+    body.rotation.z = THREE.MathUtils.clamp(-state.vx * 0.038, -0.4, 0.4);
+    torso.rotation.x = 0.14;
+    torso.rotation.y = 0.32;
+    head.rotation.y = 0.42 + THREE.MathUtils.clamp(-state.vx * 0.02, -0.24, 0.24);
+    leftLeg.rotation.x = -0.18; rightLeg.rotation.x = 0.2;
+    leftLeg.userData.knee.rotation.x = 0.35;
+    rightLeg.userData.knee.rotation.x = 0.38;
+    leftArm.rotation.x = -0.1; rightArm.rotation.x = 0.12;
+    leftArm.rotation.z = -0.62; rightArm.rotation.z = 0.58;
+    if (leftArm.userData.elbow) leftArm.userData.elbow.rotation.x = -0.35;
+    if (rightArm.userData.elbow) rightArm.userData.elbow.rotation.x = -0.3;
+    const hScale = Math.max(0.45, 1 - state.y * 0.11);
+    blobShadow.scale.set(1.18 * hScale, 1.45 * hScale, 1);
+    blobShadow.material.opacity = 0.38 * hScale;
+    return;
+  }
+
   // Low Athletic Slide
   if (state.isSliding) {
     body.rotation.x = -0.98;
@@ -3005,6 +3184,7 @@ function animateRunner(char, state, time, speedRatio = 1) {
     leftArm.rotation.x = -1.05; rightArm.rotation.x = -0.68;
     if (leftArm.userData.elbow) leftArm.userData.elbow.rotation.x = -0.85;
     if (rightArm.userData.elbow) rightArm.userData.elbow.rotation.x = -0.75;
+    body.rotation.z = THREE.MathUtils.clamp(-state.vx * 0.024, -0.25, 0.25);
     const hScale = Math.max(0.45, 1 - state.y * 0.11);
     blobShadow.scale.set(hScale, hScale, 1);
     blobShadow.material.opacity = 0.36 * hScale;
@@ -3042,8 +3222,10 @@ function animateRunner(char, state, time, speedRatio = 1) {
   torso.rotation.x = 0.2 + (state.powerups.speed > 0 ? 0.16 : 0);
   torso.rotation.y = Math.sin(phase) * 0.12;
 
-  body.rotation.z = THREE.MathUtils.clamp(-state.vx * 0.028, -0.32, 0.32);
-  body.rotation.y = THREE.MathUtils.clamp(-state.vx * 0.016, -0.2, 0.2);
+  // Dynamic turning lean, hip twist & head look-ahead during lane changes
+  body.rotation.z = THREE.MathUtils.clamp(-state.vx * 0.032, -0.34, 0.34);
+  body.rotation.y = THREE.MathUtils.clamp(-state.vx * 0.02, -0.24, 0.24);
+  head.rotation.y = THREE.MathUtils.clamp(-state.vx * 0.018, -0.22, 0.22);
 
   if (state.stumbleTimer > 0) {
     torso.rotation.z = Math.sin(time * 38) * 0.2;
@@ -3140,7 +3322,6 @@ function createPoliceOfficer() {
 
   return { root, body, torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue };
 }
-
 function animatePolice(police, time, isClose, caught = false) {
   const { torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue } = police;
   if (caught) {
@@ -3165,15 +3346,16 @@ function animatePolice(police, time, isClose, caught = false) {
     sirenBlue.material.opacity = 0;
   }
 }
+
 return { createRunnerCharacter, animateRunner, createPoliceOfficer, animatePolice };
 })();
 
 // === src/game/obstacles.js ===
 const { ObstacleFactory } = (() => {
+
 function stdMat(color, roughness = 0.45, metalness = 0.35) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
-
 class ObstacleFactory {
   constructor(textures) {
     this.textures = textures;
@@ -3808,6 +3990,7 @@ class ObstacleFactory {
     this.disposablesMat = [];
   }
 }
+
 return { ObstacleFactory };
 })();
 
@@ -3816,8 +3999,9 @@ const { POWERUP_META, ItemFactory, ParticleBurstSystem } = (() => {
 const POWERUP_META = {
   magnet: { label: 'Coin Magnet', color: '#ff4d6d', icon: '🧲' },
   speed: { label: 'Speed Boost', color: '#ffb703', icon: '⚡' },
-  superJump: { label: 'Super Jump', color: '#22c55e', icon: '🚀' },
-  shield: { label: 'Shield', color: '#38bdf8', icon: '🛡️' }
+  superJump: { label: 'Super Jump', color: '#22c55e', icon: '🦘' },
+  shield: { label: 'Shield', color: '#38bdf8', icon: '🛡️' },
+  jetpack: { label: 'Jetpack', color: '#ff7a00', icon: '🚀' }
 };
 
 function createRupeeCoinTexture() {
@@ -3854,7 +4038,6 @@ function createRupeeCoinTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
-
 class ItemFactory {
   constructor() {
     this.coinFaceTex = createRupeeCoinTexture();
@@ -3895,6 +4078,11 @@ class ItemFactory {
     this.shieldGeo = new THREE.IcosahedronGeometry(0.52, 0);
     this.shieldHaloGeo = new THREE.TorusGeometry(0.7, 0.06, 6, 16);
     this.shieldHaloMat = new THREE.MeshBasicMaterial({ color: '#bae6fd' });
+
+    this.jetTankGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.72, 10);
+    this.jetCapGeo = new THREE.SphereGeometry(0.18, 8, 6);
+    this.jetFlameGeo = new THREE.ConeGeometry(0.14, 0.38, 7);
+    this.jetFlameMat = new THREE.MeshBasicMaterial({ color: '#fde047' });
 
     this.powerupMats = {};
     this.bubbleMats = {};
@@ -3962,6 +4150,17 @@ class ItemFactory {
       const arrow = new THREE.Mesh(this.jumpArrowGeo, mat); arrow.position.y = 0.2; iconGroup.add(arrow);
       const coil = new THREE.Mesh(this.jumpCoilGeo, this.jumpCoilMat);
       coil.rotation.x = Math.PI / 2; coil.position.y = -0.28; iconGroup.add(coil);
+    } else if (safeType === 'jetpack') {
+      [-0.22, 0.22].forEach((tx) => {
+        const tank = new THREE.Mesh(this.jetTankGeo, mat);
+        tank.position.set(tx, 0.06, 0);
+        const cap = new THREE.Mesh(this.jetCapGeo, this.magnetTipMat);
+        cap.position.set(tx, 0.42, 0);
+        const flame = new THREE.Mesh(this.jetFlameGeo, this.jetFlameMat);
+        flame.rotation.x = Math.PI;
+        flame.position.set(tx, -0.44, 0);
+        iconGroup.add(tank, cap, flame);
+      });
     } else {
       const shield = new THREE.Mesh(this.shieldGeo, mat); shield.scale.set(0.95, 1.15, 0.45); iconGroup.add(shield);
       iconGroup.add(new THREE.Mesh(this.shieldHaloGeo, this.shieldHaloMat));
@@ -3986,12 +4185,13 @@ class ItemFactory {
       this.coinGeo, this.coinRimGeo, this.bubbleGeo, this.beaconGeo, this.groundGlowGeo,
       this.magnetArcGeo, this.magnetLegGeo, this.magnetTipGeo,
       this.speedCoreGeo, this.speedRingGeo, this.jumpArrowGeo,
-      this.jumpCoilGeo, this.shieldGeo, this.shieldHaloGeo
+      this.jumpCoilGeo, this.shieldGeo, this.shieldHaloGeo,
+      this.jetTankGeo, this.jetCapGeo, this.jetFlameGeo
     ];
     geos.forEach((g) => g.dispose());
     const mats = [
       this.coinEdgeMat, this.coinFaceMat, this.coinRimMat, this.magnetTipMat,
-      this.speedRingMat, this.jumpCoilMat, this.shieldHaloMat,
+      this.speedRingMat, this.jumpCoilMat, this.shieldHaloMat, this.jetFlameMat,
       ...Object.values(this.powerupMats),
       ...Object.values(this.bubbleMats),
       ...Object.values(this.beaconMats),
@@ -4001,7 +4201,6 @@ class ItemFactory {
     this.coinPool = [];
   }
 }
-
 class ParticleBurstSystem {
   constructor(scene, maxParticles = 96) {
     this.scene = scene;
@@ -4064,15 +4263,17 @@ class ParticleBurstSystem {
     this.matCache.clear(); this.pool = [];
   }
 }
+
 return { POWERUP_META, ItemFactory, ParticleBurstSystem };
 })();
 
 // === src/game/world.js ===
 const { CityWorld, WeatherSystem } = (() => {
+
+
 function mat(color, roughness = 0.72, metalness = 0.05) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
-
 class CityWorld {
   constructor(scene, textures) {
     this.scene = scene;
@@ -4104,6 +4305,20 @@ class CityWorld {
     this.grassMat = tMat(mat('#227841', 0.9, 0.02));
     this.concreteDeckMat = tMat(mat('#949ba3', 0.78, 0.1));
     this.barrierRailMat = tMat(mat('#cbd5e1', 0.4, 0.65));
+    this.steelMat = tMat(mat('#cbd5e1', 0.28, 0.72));
+    this.metroBlueMat = tMat(mat('#0284c7', 0.35, 0.42));
+    this.tactileYellowMat = tMat(mat('#facc15', 0.65, 0.08));
+    this.glassPanelMat = tMat(new THREE.MeshStandardMaterial({
+      color: '#bae6fd', transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.6, side: THREE.DoubleSide
+    }));
+    this.tunnelWallMat = tMat(new THREE.MeshStandardMaterial({
+      color: '#3b4656', roughness: 0.82, metalness: 0.08, side: THREE.DoubleSide
+    }));
+    this.tunnelRibMat = tMat(mat('#64748b', 0.62, 0.25));
+    this.tunnelLedMat = tMat(new THREE.MeshStandardMaterial({
+      color: '#e0f2fe', emissive: '#7dd3fc', emissiveIntensity: 0.95, roughness: 0.2
+    }));
+    this.chajjaMat = tMat(mat('#e2d9c8', 0.82, 0.04));
 
     this.foliageMats = [
       tMat(mat('#2d8a4e', 0.82)),
@@ -4118,8 +4333,8 @@ class CityWorld {
     );
     this.roofTrimMat = tMat(mat('#fff1d6', 0.8));
     this.platMat = tMat(new THREE.MeshStandardMaterial({ map: textures.platform, roughness: 0.76, metalness: 0.08 }));
-    this.roofMat = tMat(mat('#253b52', 0.55, 0.32));
-    this.archMat = tMat(mat('#0f766e', 0.4, 0.4));
+    this.roofMat = tMat(mat('#1e3a5f', 0.38, 0.5));
+    this.archMat = tMat(mat('#0f766e', 0.35, 0.45));
     this.stripeMat = tMat(mat('#ff9933', 0.45));
 
     // Glowing Street Lamps & Neon Skyscraper Accent Strips
@@ -4134,11 +4349,11 @@ class CityWorld {
     this.signalAmberMat = tMat(new THREE.MeshBasicMaterial({ color: '#facc15' }));
 
     this.facadeMats = textures.buildingFacades.map((tex) =>
-      tMat(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82 }))
+      tMat(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }))
     );
     this.glassTowerMats = textures.glassTowers.map((tex) =>
       tMat(new THREE.MeshStandardMaterial({
-        map: tex, roughness: 0.22, metalness: 0.62, emissive: '#1e3a5f', emissiveIntensity: 0.22
+        map: tex, roughness: 0.2, metalness: 0.66, emissive: '#1e3a5f', emissiveIntensity: 0.24
       }))
     );
     this.awningMats = textures.awnings.map((tex) =>
@@ -4168,16 +4383,30 @@ class CityWorld {
     this.benchGeo = tGeo(new THREE.BoxGeometry(0.7, 0.45, 1.8));
     this.guardRailGeo = tGeo(new THREE.BoxGeometry(0.18, 0.75, this.chunkLen));
     this.crateGeo = tGeo(new THREE.BoxGeometry(1.15, 0.95, 1.9));
-    this.platGeo = tGeo(new THREE.BoxGeometry(5.6, 1.1, this.chunkLen));
-    this.canopyGeo = tGeo(new THREE.BoxGeometry(4.6, 0.25, this.chunkLen - 4));
-    this.pillarGeo = tGeo(new THREE.CylinderGeometry(0.18, 0.22, 4.4, 7));
+    this.platGeo = tGeo(new THREE.BoxGeometry(5.8, 1.1, this.chunkLen));
+    this.tactileStripGeo = tGeo(new THREE.BoxGeometry(0.32, 0.06, this.chunkLen));
+    this.canopyGeo = tGeo(new THREE.BoxGeometry(5.2, 0.24, this.chunkLen - 2));
+    this.canopyTrimGeo = tGeo(new THREE.BoxGeometry(0.28, 0.38, this.chunkLen - 2));
+    this.glassScreenGeo = tGeo(new THREE.PlaneGeometry(7.2, 1.9));
+    this.pillarGeo = tGeo(new THREE.CylinderGeometry(0.2, 0.26, 4.4, 8));
     this.stationBoardGeo = tGeo(new THREE.BoxGeometry(0.24, 1.45, 4.8));
-    this.catBeamGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 2.4, 0.22, 0.22));
-    this.catMastGeo = tGeo(new THREE.BoxGeometry(0.25, 6.3, 0.25));
-    this.bridgeGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 6.5, 1.45, 3.2));
-    this.bridgeStripeGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 6.6, 0.28, 3.26));
+    this.skywalkDeckGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 11.2, 0.65, 3.0));
+    this.skywalkRailGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 11.2, 1.4, 0.14));
+    this.bridgeGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 8.5, 1.5, 3.6));
+    this.bridgeStripeGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 8.6, 0.28, 3.66));
     this.flyoverDeckGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 14, 1.9, 6.5));
     this.flyoverPillarGeo = tGeo(new THREE.CylinderGeometry(0.95, 1.15, 9.2, 8));
+    this.seaLinkPylonGeo = tGeo(new THREE.CylinderGeometry(0.42, 0.88, 22, 6));
+    this.cableGeo = tGeo(new THREE.CylinderGeometry(0.055, 0.055, 18, 5));
+
+    // Grand vaulted Mumbai Metro Tunnel geometry (generous 11.4m headroom for Jetpack!)
+    this.tunnelWallGeo = tGeo(new THREE.BoxGeometry(1.1, 8.8, this.chunkLen));
+    this.tunnelArchGeo = tGeo(new THREE.TorusGeometry(8.1, 0.52, 7, 18, Math.PI));
+    this.tunnelRoofShellGeo = tGeo(new THREE.CylinderGeometry(8.35, 8.35, this.chunkLen, 16, 1, true, 0, Math.PI));
+    this.tunnelRoofShellGeo.rotateZ(Math.PI / 2);
+    this.tunnelRoofShellGeo.rotateY(Math.PI / 2);
+    this.tunnelWalkGeo = tGeo(new THREE.BoxGeometry(1.6, 0.52, this.chunkLen));
+    this.waterTankGeo = tGeo(new THREE.CylinderGeometry(0.9, 0.9, 1.6, 8));
 
     this.trunkGeo = tGeo(new THREE.CylinderGeometry(0.24, 0.36, 3.4, 6));
     this.crown1Geo = tGeo(new THREE.DodecahedronGeometry(1.65, 0));
@@ -4264,6 +4493,7 @@ class CityWorld {
     );
 
     this.lampBulbMat.emissiveIntensity = palette.lampGlow;
+    this.tunnelLedMat.emissiveIntensity = 0.75 + palette.lampGlow * 0.45;
     this.neonMats.forEach((m) => {
       m.emissiveIntensity = palette.neonGlow;
     });
@@ -4308,7 +4538,7 @@ class CityWorld {
   _nextZone() {
     this.zoneCounter++;
     if (this.zoneCounter % 3 === 0) {
-      const zones = ['skyline', 'flyover', 'bazaar', 'metro', 'railway'];
+      const zones = ['skyline', 'flyover', 'bazaar', 'metro', 'railway', 'tunnel'];
       const choices = zones.filter((z) => z !== this.currentZone);
       this.currentZone = choices[Math.floor(Math.random() * choices.length)];
     }
@@ -4319,7 +4549,8 @@ class CityWorld {
     const group = new THREE.Group();
     group.position.z = centerZ;
 
-    const ground = new THREE.Mesh(this.roadGeo, zone === 'railway' ? this.railMat : this.roadMat);
+    const isRailZone = zone === 'railway' || zone === 'tunnel';
+    const ground = new THREE.Mesh(this.roadGeo, isRailZone ? this.railMat : this.roadMat);
     ground.receiveShadow = true;
     group.add(ground);
 
@@ -4327,32 +4558,35 @@ class CityWorld {
     [-GAME_CONFIG.LANE_WIDTH / 2, GAME_CONFIG.LANE_WIDTH / 2].forEach((divX) => {
       const strip = new THREE.Mesh(
         this.unitBoxGeo,
-        zone === 'railway' ? this.concreteDeckMat : this.barrierRailMat
+        isRailZone ? this.concreteDeckMat : this.barrierRailMat
       );
-      strip.scale.set(zone === 'railway' ? 0.22 : 0.1, 0.04, this.chunkLen);
+      strip.scale.set(isRailZone ? 0.22 : 0.1, 0.04, this.chunkLen);
       strip.position.set(divX, 0.025, 0);
       group.add(strip);
     });
 
-    [-1, 1].forEach((side) => {
-      const sx = side * (this.roadWidth / 2 + this.sidewalkWidth / 2);
-      const sw = new THREE.Mesh(this.sidewalkGeo, this.sidewalkMat);
-      sw.position.set(sx, 0.14, 0);
-      sw.receiveShadow = true;
-      group.add(sw);
+    if (zone !== 'tunnel') {
+      [-1, 1].forEach((side) => {
+        const sx = side * (this.roadWidth / 2 + this.sidewalkWidth / 2);
+        const sw = new THREE.Mesh(this.sidewalkGeo, this.sidewalkMat);
+        sw.position.set(sx, 0.14, 0);
+        sw.receiveShadow = true;
+        group.add(sw);
 
-      const curb = new THREE.Mesh(this.curbGeo, this.curbMat);
-      curb.position.set(side * (this.roadWidth / 2 + 0.14), 0.16, 0);
-      group.add(curb);
-    });
+        const curb = new THREE.Mesh(this.curbGeo, this.curbMat);
+        curb.position.set(side * (this.roadWidth / 2 + 0.14), 0.16, 0);
+        group.add(curb);
+      });
+    }
 
     if (zone === 'skyline') this._populateSkyline(group);
     else if (zone === 'flyover') this._populateFlyoverPark(group);
     else if (zone === 'bazaar') this._populateBazaar(group);
     else if (zone === 'railway') this._populateRailway(group);
+    else if (zone === 'tunnel') this._populateTunnel(group);
     else this._populateMetroBoulevard(group);
 
-    if (zone !== 'railway') {
+    if (!isRailZone) {
       [-1, 1].forEach((side) => {
         const lx = side * (this.roadWidth / 2 + 0.9);
         this._addStreetLight(group, lx, -this.chunkLen * 0.32, side);
@@ -4361,7 +4595,7 @@ class CityWorld {
     }
 
     const chunkFlags = [];
-    if (zone === 'bazaar' || zone === 'skyline' || Math.random() > 0.45) {
+    if (zone !== 'tunnel' && (zone === 'bazaar' || zone === 'skyline' || Math.random() > 0.45)) {
       const side = Math.random() > 0.5 ? 1 : -1;
       chunkFlags.push(this._addIndianFlag(group, side * (this.roadWidth / 2 + 1.3), 0));
     }
@@ -4372,10 +4606,56 @@ class CityWorld {
     return chunkObj;
   }
 
-  // ZONE 1: GTA-Style Modern Indian Metropolitan Skyline (Glass Towers + Malls + Billboards + Signals)
+  // Helper: Multi-tier modern Indian skyscraper (podium + glass tower + setback crown + spire)
+  _addModernTower(group, bx, tz, d, w, h, side, towerMat, neonMat) {
+    // Retail ground podium
+    const podiumH = 4.6;
+    const podium = new THREE.Mesh(this.unitBoxGeo, this.concreteDeckMat);
+    podium.scale.set(d + 0.8, podiumH, w + 0.8);
+    podium.position.set(bx, podiumH / 2, tz);
+    group.add(podium);
+
+    // Main reflective glass shaft
+    const shaft = new THREE.Mesh(this.unitBoxGeo, towerMat);
+    shaft.scale.set(d, h, w);
+    shaft.position.set(bx, h / 2, tz);
+    group.add(shaft);
+
+    // Architectural balcony/floor cornice bands for realistic depth
+    for (let fy = 9; fy < h - 4; fy += 9) {
+      const band = new THREE.Mesh(this.unitBoxGeo, this.steelMat);
+      band.scale.set(d + 0.28, 0.32, w + 0.28);
+      band.position.set(bx, fy, tz);
+      group.add(band);
+    }
+
+    // Setback penthouse tier + glowing neon crown
+    const pentH = 4.2;
+    const pent = new THREE.Mesh(this.unitBoxGeo, towerMat);
+    pent.scale.set(d * 0.72, pentH, w * 0.72);
+    pent.position.set(bx, h + pentH / 2, tz);
+    group.add(pent);
+
+    const crown = new THREE.Mesh(this.unitBoxGeo, neonMat);
+    crown.scale.set(d + 0.35, 0.45, w + 0.35);
+    crown.position.set(bx, h - 0.3, tz);
+    group.add(crown);
+
+    const accentStrip = new THREE.Mesh(this.unitBoxGeo, neonMat);
+    accentStrip.scale.set(0.28, h * 0.74, 0.28);
+    accentStrip.position.set(bx - side * (d / 2 + 0.1), h * 0.37, tz - w / 2 + 0.45);
+    group.add(accentStrip);
+
+    if (h > 30) {
+      const ant = new THREE.Mesh(this.antennaGeo, this.steelMat);
+      ant.position.set(bx, h + pentH + 3.6, tz);
+      group.add(ant);
+    }
+  }
+
+  // ZONE 1: Modern Mumbai / Indian Metropolitan Skyline
   _populateSkyline(group) {
     [-1, 1].forEach((side) => {
-      // Highway guardrail divider
       const rail = new THREE.Mesh(this.guardRailGeo, this.barrierRailMat);
       rail.position.set(side * (this.roadWidth / 2 + 0.55), 0.55, 0);
       group.add(rail);
@@ -4383,75 +4663,60 @@ class CityWorld {
       for (let i = 0; i < 3; i++) {
         const tz = -12 + i * 12;
         const h = 24 + Math.random() * 28;
-        const w = 9.2;
-        const d = 9.5;
         const towerMat = this.glassTowerMats[Math.floor(Math.random() * this.glassTowerMats.length)];
-        const bx = side * (this.roadWidth / 2 + this.sidewalkWidth + 3.2);
-
-        const tower = new THREE.Mesh(this.unitBoxGeo, towerMat);
-        tower.scale.set(d, h, w);
-        tower.position.set(bx, h / 2, tz);
-        group.add(tower);
-
-        // Glowing neon crown strip at top of skyscraper
         const neonMat = this.neonMats[Math.floor(Math.random() * this.neonMats.length)];
-        const crown = new THREE.Mesh(this.unitBoxGeo, neonMat);
-        crown.scale.set(d + 0.35, 0.55, w + 0.35);
-        crown.position.set(bx, h - 0.6, tz);
-        group.add(crown);
+        const bx = side * (this.roadWidth / 2 + this.sidewalkWidth + 3.2);
+        this._addModernTower(group, bx, tz, 9.2, 9.5, h, side, towerMat, neonMat);
 
-        // Ground-level modern vertical neon strip on corner
-        const accentStrip = new THREE.Mesh(this.unitBoxGeo, neonMat);
-        accentStrip.scale.set(0.32, h * 0.72, 0.32);
-        accentStrip.position.set(bx - side * (d / 2 + 0.08), h * 0.36, tz - w / 2 + 0.4);
-        group.add(accentStrip);
-
-        // Tall telecom spire on tallest towers
-        if (h > 36) {
-          const ant = new THREE.Mesh(this.antennaGeo, this.poleMat);
-          ant.position.set(bx, h + 3.6, tz);
-          group.add(ant);
-        }
-
-        // Sleek street-side palm/neem planter
         if (i === 1) {
           this._addTree(group, side * (this.roadWidth / 2 + 2.6), tz);
         }
       }
 
-      // Traffic signal mast near front of chunk
       this._addTrafficSignal(group, side * (this.roadWidth / 2 + 1.05), 14, side);
     });
 
-    // Overhead digital highway billboard spanning the street!
-    if (Math.random() > 0.22) {
+    // Sleek overhead digital billboard supported by brushed steel piers
+    if (Math.random() > 0.25) {
       const bbMat = this.billboardMats[Math.floor(Math.random() * this.billboardMats.length)];
       const bb = new THREE.Mesh(this.billboardGeo, bbMat);
-      bb.position.set(0, 8.8, -6);
+      bb.position.set(0, 9.4, -6);
       group.add(bb);
       [-1, 1].forEach((side) => {
-        const mast = new THREE.Mesh(this.catMastGeo, this.poleMat);
-        mast.scale.y = 1.4;
-        mast.position.set(side * 5.6, 4.4, -6);
+        const mast = new THREE.Mesh(this.pillarGeo, this.steelMat);
+        mast.scale.set(1.2, 2.2, 1.2);
+        mast.position.set(side * 5.8, 4.7, -6);
         group.add(mast);
       });
     }
   }
 
-  // ZONE 2: Modern Highway Flyover Bridge & Green Park Boulevard
+  // ZONE 2: Mumbai Sea-Link Inspired Cable-Stayed Railway Bridge & Green Park
   _populateFlyoverPark(group) {
-    // Dramatic overhead highway flyover crossing high above the lanes
     const deck = new THREE.Mesh(this.flyoverDeckGeo, this.concreteDeckMat);
-    deck.position.set(0, 9.6, 0);
+    deck.position.set(0, 10.0, 0);
     group.add(deck);
-    const glowTrim = new THREE.Mesh(this.bridgeStripeGeo, this.neonMats[1]);
-    glowTrim.position.set(0, 8.72, 3.2);
+    const glowTrim = new THREE.Mesh(this.bridgeStripeGeo, this.neonMats[0]);
+    glowTrim.position.set(0, 9.12, 3.2);
     group.add(glowTrim);
 
     [-1, 1].forEach((side) => {
       const pillar = new THREE.Mesh(this.flyoverPillarGeo, this.concreteDeckMat);
-      pillar.position.set(side * (this.roadWidth / 2 + 3.1), 4.6, 0);
+      pillar.position.set(side * (this.roadWidth / 2 + 3.4), 4.8, 0);
       group.add(pillar);
+
+      // Tall sculpted cable-stayed pylon soaring above the flyover bridge
+      const pylon = new THREE.Mesh(this.seaLinkPylonGeo, this.steelMat);
+      pylon.position.set(side * (this.roadWidth / 2 + 3.8), 18.5, 0);
+      group.add(pylon);
+
+      [-1, 1].forEach((cz) => {
+        const cable = new THREE.Mesh(this.cableGeo, this.steelMat);
+        cable.position.set(side * (this.roadWidth / 2 + 1.8), 17.5, cz * 5.2);
+        cable.rotation.x = cz * 0.56;
+        cable.rotation.z = side * 0.16;
+        group.add(cable);
+      });
 
       // Landscaped green park strip with trees & benches
       const lawn = new THREE.Mesh(this.grassStripGeo, this.grassMat);
@@ -4468,25 +4733,22 @@ class CityWorld {
         }
       });
 
-      // Distant high-rise apartment towers framing the park
       for (let i = 0; i < 2; i++) {
-        const h = 18 + Math.random() * 20;
+        const h = 20 + Math.random() * 20;
         const bMat = this.glassTowerMats[Math.floor(Math.random() * this.glassTowerMats.length)];
-        const bldg = new THREE.Mesh(this.unitBoxGeo, bMat);
-        bldg.scale.set(9.2, h, 12.5);
-        bldg.position.set(side * (this.roadWidth / 2 + 11.2), h / 2, -9 + i * 18);
-        group.add(bldg);
+        const nMat = this.neonMats[(i + (side > 0 ? 0 : 2)) % this.neonMats.length];
+        this._addModernTower(group, side * (this.roadWidth / 2 + 11.8), -9 + i * 18, 9.0, 11.5, h, side, bMat, nMat);
       }
     });
   }
 
-  // ZONE 3: Colorful Indian Bazaar Street
+  // ZONE 3: Detailed Indian Bazaar Street with balconies, chajjas, rooftop water tanks & shopfronts
   _populateBazaar(group) {
     [-1, 1].forEach((side) => {
       let zCursor = -this.chunkLen / 2 + 4.2;
       while (zCursor < this.chunkLen / 2 - 2) {
         const w = 6.2 + Math.random() * 2.2;
-        const h = 8.5 + Math.random() * 10.5;
+        const h = 9.5 + Math.random() * 11;
         const d = 6.8 + Math.random() * 1.5;
 
         const bMat = this.facadeMats[Math.floor(Math.random() * this.facadeMats.length)];
@@ -4497,10 +4759,25 @@ class CityWorld {
         building.receiveShadow = true;
         group.add(building);
 
+        // Authentic Indian projecting balcony/sunshade ledges (chajjas)
+        for (let by = 6.2; by < h - 1.5; by += 3.6) {
+          const chajja = new THREE.Mesh(this.unitBoxGeo, this.chajjaMat);
+          chajja.scale.set(0.75, 0.22, w - 0.6);
+          chajja.position.set(bx - side * (d / 2 + 0.22), by, zCursor);
+          group.add(chajja);
+        }
+
         const roofTrim = new THREE.Mesh(this.unitBoxGeo, this.roofTrimMat);
-        roofTrim.scale.set(d + 0.3, 0.55, w + 0.3);
+        roofTrim.scale.set(d + 0.35, 0.58, w + 0.35);
         roofTrim.position.set(bx, h + 0.45, zCursor);
         group.add(roofTrim);
+
+        // Rooftop water tank detail on half of buildings
+        if (Math.random() > 0.45) {
+          const tank = new THREE.Mesh(this.waterTankGeo, this.poleMat);
+          tank.position.set(bx + side * 1.1, h + 1.5, zCursor - 0.8);
+          group.add(tank);
+        }
 
         const awningMat = this.awningMats[Math.floor(Math.random() * this.awningMats.length)];
         const awning = new THREE.Mesh(this.unitBoxGeo, awningMat);
@@ -4528,12 +4805,12 @@ class CityWorld {
       }
     });
 
-    if (Math.random() > 0.28) {
+    if (Math.random() > 0.3) {
       this._addFestiveBunting(group, -this.chunkLen * 0.22);
     }
   }
 
-  // ZONE 4: Modern Indian Railways Station (with skyscrapers behind platforms & overhead catenary wires)
+  // ZONE 4: Clean Mumbai-Style Metro Station (NO ugly black overhead wires!)
   _populateRailway(group) {
     [-1, 1].forEach((side) => {
       const px = side * (this.roadWidth / 2 + 3.2);
@@ -4542,62 +4819,114 @@ class CityWorld {
       plat.receiveShadow = true;
       group.add(plat);
 
+      // Bright yellow tactile safety edge strip along platform track border
+      const tactile = new THREE.Mesh(this.tactileStripGeo, this.tactileYellowMat);
+      tactile.position.set(side * (this.roadWidth / 2 + 0.56), 1.11, 0);
+      group.add(tactile);
+
+      // Modern sloped wing-profile Metro roof canopy with blue fascia trim
       const canopy = new THREE.Mesh(this.canopyGeo, this.roofMat);
-      canopy.position.set(px, 5.2, 0);
+      canopy.position.set(px, 5.28, 0);
+      canopy.rotation.z = side * 0.08;
       group.add(canopy);
 
-      // Platform fluorescent LED strip lights glowing on underside of canopy
-      const strip = new THREE.Mesh(this.unitBoxGeo, this.lampBulbMat);
-      strip.scale.set(0.32, 0.1, this.chunkLen - 8);
-      strip.position.set(px - side * 1.1, 5.02, 0);
+      const fascia = new THREE.Mesh(this.canopyTrimGeo, this.metroBlueMat);
+      fascia.position.set(px - side * 2.55, 5.1, 0);
+      group.add(fascia);
+
+      // Bright continuous recessed LED lighting strips on canopy underside
+      const strip = new THREE.Mesh(this.unitBoxGeo, this.tunnelLedMat);
+      strip.scale.set(0.32, 0.1, this.chunkLen - 4);
+      strip.position.set(px - side * 1.1, 5.05, 0);
       group.add(strip);
 
+      // Glass passenger windbreak screens behind pillars
+      [-9, 9].forEach((gz) => {
+        const glass = new THREE.Mesh(this.glassScreenGeo, this.glassPanelMat);
+        glass.rotation.y = Math.PI / 2;
+        glass.position.set(px + side * 2.1, 2.25, gz);
+        group.add(glass);
+      });
+
       [-12, 0, 12].forEach((pz) => {
-        const pillar = new THREE.Mesh(this.pillarGeo, this.poleMat);
+        const pillar = new THREE.Mesh(this.pillarGeo, this.steelMat);
         pillar.position.set(px - side * 1.1, 3.0, pz);
         group.add(pillar);
         if (pz !== 0) {
-          const bench = new THREE.Mesh(this.benchGeo, this.steelMat || this.poleMat);
-          bench.position.set(px + side * 0.4, 1.32, pz);
+          const bench = new THREE.Mesh(this.benchGeo, this.steelMat);
+          bench.position.set(px + side * 0.45, 1.32, pz);
           group.add(bench);
         }
       });
 
       const signMat = this.stationSignMats[Math.floor(Math.random() * this.stationSignMats.length)];
       const board = new THREE.Mesh(this.stationBoardGeo, signMat);
-      board.position.set(px - side * 1.35, 3.55, 0);
+      board.position.set(px - side * 1.35, 3.65, 0);
       group.add(board);
 
-      // Modern city glass skyscrapers rising behind the station platforms
+      // Sleek modern glass skyscrapers rising cleanly behind Mumbai Metro platforms
       const h = 24 + Math.random() * 24;
       const towerMat = this.glassTowerMats[Math.floor(Math.random() * this.glassTowerMats.length)];
-      const tower = new THREE.Mesh(this.unitBoxGeo, towerMat);
-      tower.scale.set(9.5, h, 16);
-      tower.position.set(side * (this.roadWidth / 2 + 11.4), h / 2, 0);
-      group.add(tower);
+      const neonMat = this.neonMats[side > 0 ? 0 : 1];
+      this._addModernTower(group, side * (this.roadWidth / 2 + 12.2), 0, 9.2, 15, h, side, towerMat, neonMat);
     });
 
-    // Overhead electric catenary arches & twin contact wires above all 3 lanes
-    [-10, 10].forEach((az) => {
-      const beam = new THREE.Mesh(this.catBeamGeo, this.poleMat);
-      beam.position.set(0, 6.2, az);
-      group.add(beam);
-      [-1, 1].forEach((side) => {
-        const mast = new THREE.Mesh(this.catMastGeo, this.poleMat);
-        mast.position.set(side * (this.roadWidth / 2 + 1.0), 3.15, az);
-        group.add(mast);
+    // Clean elevated glass-railed skywalk foot-over-bridge high above the tracks (keeps sky open & zero black lines!)
+    if (Math.random() > 0.35) {
+      const deck = new THREE.Mesh(this.skywalkDeckGeo, this.steelMat);
+      deck.position.set(0, 9.5, -10);
+      group.add(deck);
+      [-1.45, 1.45].forEach((rz) => {
+        const rail = new THREE.Mesh(this.skywalkRailGeo, this.glassPanelMat);
+        rail.position.set(0, 10.5, -10 + rz);
+        group.add(rail);
       });
+    }
+  }
+
+  // ZONE 5 (NEW): Spacious Vaulted Mumbai Metro Rail Tunnel (tall 11.4m headroom for Jetpack flight!)
+  _populateTunnel(group) {
+    // Vaulted outer shell (open ends, bright inside)
+    const shell = new THREE.Mesh(this.tunnelRoofShellGeo, this.tunnelWallMat);
+    shell.position.set(0, 3.2, 0);
+    group.add(shell);
+
+    [-1, 1].forEach((side) => {
+      // Side concrete tunnel walls
+      const wall = new THREE.Mesh(this.tunnelWallGeo, this.tunnelWallMat);
+      wall.position.set(side * (this.roadWidth / 2 + 2.85), 4.4, 0);
+      group.add(wall);
+
+      // Elevated emergency maintenance walkway with yellow safety edge
+      const walk = new THREE.Mesh(this.tunnelWalkGeo, this.concreteDeckMat);
+      walk.position.set(side * (this.roadWidth / 2 + 1.15), 0.26, 0);
+      group.add(walk);
+
+      const safety = new THREE.Mesh(this.tactileStripGeo, this.tactileYellowMat);
+      safety.position.set(side * (this.roadWidth / 2 + 0.42), 0.54, 0);
+      group.add(safety);
+
+      // Side-wall horizontal glowing cyan accent light strip for exhilarating speed sense!
+      const sideLed = new THREE.Mesh(this.unitBoxGeo, this.tunnelLedMat);
+      sideLed.scale.set(0.14, 0.26, this.chunkLen - 1);
+      sideLed.position.set(side * (this.roadWidth / 2 + 2.2), 3.3, 0);
+      group.add(sideLed);
     });
 
-    GAME_CONFIG.LANES.forEach((lx) => {
-      const wire = new THREE.Mesh(this.unitBoxGeo, this.poleMat);
-      wire.scale.set(0.05, 0.05, this.chunkLen);
-      wire.position.set(lx, 5.75, 0);
-      group.add(wire);
+    // Rhythmic vaulted concrete ribs + warm/cyan crown LED strips
+    [-12, 0, 12].forEach((rz) => {
+      const rib = new THREE.Mesh(this.tunnelArchGeo, this.tunnelRibMat);
+      rib.position.set(0, 3.2, rz);
+      group.add(rib);
+
+      const topLight = new THREE.Mesh(this.unitBoxGeo, this.lampBulbMat);
+      topLight.scale.set(2.4, 0.22, 0.65);
+      topLight.position.set(0, 10.6, rz);
+      group.add(topLight);
     });
   }
 
-  // ZONE 5: Modern Metro Boulevard
+  // ZONE 6: Modern Metro Boulevard
   _populateMetroBoulevard(group) {
     [-1, 1].forEach((side) => {
       [-12, 0, 12].forEach((tz) => {
@@ -4605,22 +4934,20 @@ class CityWorld {
       });
       for (let i = 0; i < 3; i++) {
         const wz = -12 + i * 12;
-        const h = 14 + Math.random() * 18;
+        const h = 16 + Math.random() * 20;
         const bMat = i % 2 === 0
           ? this.glassTowerMats[Math.floor(Math.random() * this.glassTowerMats.length)]
           : this.facadeMats[Math.floor(Math.random() * this.facadeMats.length)];
-        const bldg = new THREE.Mesh(this.unitBoxGeo, bMat);
-        bldg.scale.set(7.6, h, 8.8);
-        bldg.position.set(side * (this.roadWidth / 2 + 8.6), h / 2, wz);
-        group.add(bldg);
+        const nMat = this.neonMats[i % this.neonMats.length];
+        this._addModernTower(group, side * (this.roadWidth / 2 + 9.2), wz, 7.6, 8.8, h, side, bMat, nMat);
       }
     });
 
     const bridge = new THREE.Mesh(this.bridgeGeo, this.archMat);
-    bridge.position.set(0, 8.6, 0);
+    bridge.position.set(0, 9.6, 0);
     group.add(bridge);
     const stripe = new THREE.Mesh(this.bridgeStripeGeo, this.stripeMat);
-    stripe.position.set(0, 8.15, 0);
+    stripe.position.set(0, 9.0, 0);
     group.add(stripe);
   }
 
@@ -4801,16 +5128,24 @@ class WeatherSystem {
     this.mat.dispose();
   }
 }
+
 return { CityWorld, WeatherSystem };
 })();
 
 // === src/game/engine.js ===
 const { IndianCityRunnerEngine } = (() => {
+
+
+
+
+
+
+
+
 function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-
 class IndianCityRunnerEngine {
   constructor(canvas, callbacks = {}) {
     this.canvas = canvas;
@@ -4929,12 +5264,21 @@ class IndianCityRunnerEngine {
       crashReason: '',
       shakeIntensity: 0,
       introTimer: 0,
-      powerups: { magnet: 0, speed: 0, superJump: 0, shield: 0 },
+      powerups: { magnet: 0, speed: 0, superJump: 0, shield: 0, jetpack: 0, hoverboard: 0 },
+      nearMissStreak: 0,
+      nearMissTimer: 0,
+      nearMissFovPunch: 0,
       spawnDistanceAccum: 0,
       nextSpawnGap: 24,
       lastPowerupDist: 0,
       elapsed: 0
     };
+
+    // Auto FPS monitor for budget Android phones (only active when quality === 'auto')
+    this._fpsAccum = 0;
+    this._fpsFrames = 0;
+    this._lowFpsTimer = 0;
+    this._lastTapTime = 0;
 
     // Track per-run mission progress deltas cleanly
     this._runMissionBaseDist = 0;
@@ -5124,7 +5468,7 @@ class IndianCityRunnerEngine {
     if (!item) return { ok: false, msg: 'Item not found' };
     const lvl = this.meta.upgrades[id] || 0;
     if (lvl >= item.maxLvl) return { ok: false, msg: 'Already Max Level!' };
-    const isConsumable = id === 'shieldStock' || id === 'boostStock';
+    const isConsumable = id === 'shieldStock' || id === 'boostStock' || id === 'hoverboardStock';
     const price = isConsumable ? item.basePrice : item.basePrice + lvl * 80;
     if (this.storage.totalCoins < price) {
       return { ok: false, msg: `Need ${price} coins!` };
@@ -5172,6 +5516,9 @@ class IndianCityRunnerEngine {
     if (reward.shield > 0) {
       this.meta.upgrades.shieldStock = Math.min(9, (this.meta.upgrades.shieldStock || 0) + reward.shield);
     }
+    if (reward.hoverboard > 0) {
+      this.meta.upgrades.hoverboardStock = Math.min(20, (this.meta.upgrades.hoverboardStock || 0) + reward.hoverboard);
+    }
     this.meta.giftStreak = nextStreak;
     this.meta.lastGiftDate = today;
     this._saveProgress();
@@ -5179,7 +5526,10 @@ class IndianCityRunnerEngine {
     this._emitProgress();
     this._emitMeta();
     this.audio.playPowerup();
-    return { ok: true, msg: `Day ${nextStreak}: +${coins} Coins${reward.shield ? ' & Shield!' : '!'}` };
+    const extras = [];
+    if (reward.shield > 0) extras.push('Shield');
+    if (reward.hoverboard > 0) extras.push(`${reward.hoverboard} Board`);
+    return { ok: true, msg: `Day ${nextStreak}: +${coins} Coins${extras.length ? ' & ' + extras.join(' + ') + '!' : '!'}` };
   }
 
   buyVip() {
@@ -5315,12 +5665,12 @@ class IndianCityRunnerEngine {
     const palette = THEME_PALETTES[effectiveTheme] || THEME_PALETTES.golden;
 
     this.scene.fog.color.set(
-      this.settings.weather === 'fog' ? '#cbd5e1' : palette.fogColor
+      this.settings.weather === 'fog' ? '#a6bfd9' : palette.fogColor
     );
     const near = Math.min(palette.fogNear, this.quality.fogNear) * weather.fogScale;
     const far = Math.min(palette.fogFar, this.quality.fogFar) * weather.fogScale;
-    this.scene.fog.near = Math.max(14, near);
-    this.scene.fog.far = Math.max(58, far);
+    this.scene.fog.near = Math.max(54, near);
+    this.scene.fog.far = Math.max(155, far);
 
     this.sunLight.color.set(palette.sunColor);
     this.sunLight.intensity = palette.sunIntensity * weather.skyDim;
@@ -5466,13 +5816,22 @@ class IndianCityRunnerEngine {
         magnet: 0,
         speed: startBoost ? GAME_CONFIG.POWERUP_DURATIONS.speed + this.meta.upgrades.speedLvl * 1.5 : 0,
         superJump: 0,
-        shield: startShield ? GAME_CONFIG.POWERUP_DURATIONS.shield : 0
+        shield: startShield ? GAME_CONFIG.POWERUP_DURATIONS.shield : 0,
+        jetpack: 0,
+        hoverboard: 0
       },
+      nearMissStreak: 0,
+      nearMissTimer: 0,
+      nearMissFovPunch: 0,
       spawnDistanceAccum: 0,
       nextSpawnGap: 22,
       lastPowerupDist: 0,
       elapsed: 0
     };
+
+    this._fpsAccum = 0;
+    this._fpsFrames = 0;
+    this._lowFpsTimer = 0;
 
     this._runMissionBaseDist = this.meta.missionStats.distance || 0;
     this.menuSupercar = null;
@@ -5492,6 +5851,26 @@ class IndianCityRunnerEngine {
 
     this._emitState();
     this._emitHud();
+  }
+
+  activateHoverboard() {
+    if (this.state.mode !== 'playing' || this.state.crashed) return { ok: false, msg: 'Start a run first' };
+    if (this.state.powerups.hoverboard > 0) return { ok: false, msg: 'Hoverboard already active!' };
+    if (this.state.powerups.jetpack > 0) return { ok: false, msg: 'Land from Jetpack first!' };
+    const stock = this.meta.upgrades.hoverboardStock || 0;
+    if (stock <= 0) return { ok: false, msg: 'Buy Hoverboards in Shop!' };
+    this.meta.upgrades.hoverboardStock = stock - 1;
+    this.state.powerups.hoverboard = GAME_CONFIG.POWERUP_DURATIONS.hoverboard;
+    this._saveMeta();
+    this._emitMeta();
+    this.audio.unlock();
+    this.audio.playPowerup();
+    this.callbacks.onPopup?.('🛹 HOVERBOARD ACTIVE!', '#22d3ee');
+    if (this.quality.particles) {
+      this.particles.emit(new THREE.Vector3(this.state.x, 0.35, 0), '#22d3ee', 16, 8);
+    }
+    this._emitHud();
+    return { ok: true, msg: 'Hoverboard Activated!' };
   }
 
   pauseGame() {
@@ -5517,7 +5896,10 @@ class IndianCityRunnerEngine {
     this.audio.stopMusic();
     this.state.mode = 'menu';
     this.state.crashed = false;
-    this.state.powerups = { magnet: 0, speed: 0, superJump: 0, shield: 0 };
+    this.state.powerups = { magnet: 0, speed: 0, superJump: 0, shield: 0, jetpack: 0, hoverboard: 0 };
+    this.state.nearMissStreak = 0;
+    this.state.nearMissTimer = 0;
+    this.state.nearMissFovPunch = 0;
     this._resetSceneObjects();
     this.handleResize();
     this._emitState();
@@ -5544,7 +5926,7 @@ class IndianCityRunnerEngine {
   }
 
   jump() {
-    if (this.state.mode !== 'playing' || this.state.crashed) return;
+    if (this.state.mode !== 'playing' || this.state.crashed || this.state.powerups.jetpack > 0) return;
     this.audio.unlock();
     if (this.state.isGrounded || this.state.coyoteTimer > 0) this._executeJump();
     else this.state.bufferedJump = 0.16;
@@ -5568,7 +5950,7 @@ class IndianCityRunnerEngine {
   }
 
   slide() {
-    if (this.state.mode !== 'playing' || this.state.crashed) return;
+    if (this.state.mode !== 'playing' || this.state.crashed || this.state.powerups.jetpack > 0) return;
     this.audio.unlock();
     if (!this.state.isGrounded) {
       this.state.vy = Math.min(this.state.vy, -24);
@@ -5605,6 +5987,7 @@ class IndianCityRunnerEngine {
         case 'ArrowRight': case 'KeyD': e.preventDefault(); this.moveRight(); break;
         case 'ArrowUp': case 'KeyW': case 'Space': e.preventDefault(); this.jump(); break;
         case 'ArrowDown': case 'KeyS': e.preventDefault(); this.slide(); break;
+        case 'KeyH': case 'ShiftLeft': case 'ShiftRight': e.preventDefault(); this.activateHoverboard(); break;
       }
     };
     window.addEventListener('keydown', this._onKeyDown);
@@ -5648,12 +6031,23 @@ class IndianCityRunnerEngine {
         activePointerId = null;
         return;
       }
-      const dt = performance.now() - startTime;
+      const now = performance.now();
+      const dt = now - startTime;
       const dx = e.clientX - startX, dy = e.clientY - startY;
       activePointerId = null;
-      if (this.state.mode === 'playing' && dt < 280 && (Math.abs(dx) > 18 || Math.abs(dy) > 18)) {
-        if (Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.moveLeft() : this.moveRight();
-        else dy < 0 ? this.jump() : this.slide();
+      if (this.state.mode === 'playing' && dt < 280) {
+        if (Math.abs(dx) > 18 || Math.abs(dy) > 18) {
+          if (Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.moveLeft() : this.moveRight();
+          else dy < 0 ? this.jump() : this.slide();
+        } else {
+          // Quick double-tap activates Hoverboard (Subway Surfers style!)
+          if (now - this._lastTapTime < 300) {
+            this.activateHoverboard();
+            this._lastTapTime = 0;
+          } else {
+            this._lastTapTime = now;
+          }
+        }
       }
     };
     this._onPointerCancel = (e) => {
@@ -5720,8 +6114,8 @@ class IndianCityRunnerEngine {
     chosenLanes.forEach((laneIdx, i) => {
       const r = Math.random();
       let type = 'barrier';
-      if (zone === 'railway') {
-        type = r < 0.28 ? 'train' : r < 0.54 ? 'metrotrain' : r < 0.78 ? 'barrier' : 'overhead';
+      if (zone === 'railway' || zone === 'tunnel') {
+        type = r < 0.3 ? 'train' : r < 0.62 ? 'metrotrain' : r < 0.8 ? 'barrier' : 'overhead';
       } else if (zone === 'skyline' || zone === 'flyover') {
         if (r < 0.16) type = 'supercar';
         else if (r < 0.3) type = 'gtcar';
@@ -5765,9 +6159,19 @@ class IndianCityRunnerEngine {
     });
 
     const ox = GAME_CONFIG.LANES[openLane];
-    const shouldSpawnPowerup = this.state.distance - this.state.lastPowerupDist > 120 && Math.random() < 0.35;
+    // Exciting high-altitude coin trails while soaring on the Jetpack!
+    if (this.state.powerups.jetpack > 0) {
+      const skyLane = GAME_CONFIG.LANES[Math.floor(Math.random() * 3)];
+      for (let i = 0; i < 6; i++) {
+        const coin = this.itemFactory.createCoin(skyLane, GAME_CONFIG.JETPACK_CRUISE_Y + 0.5, z + 6 - i * 3.1);
+        this.scene.add(coin); this.items.push(coin);
+      }
+      return;
+    }
+
+    const shouldSpawnPowerup = this.state.distance - this.state.lastPowerupDist > 110 && Math.random() < 0.4;
     if (shouldSpawnPowerup) {
-      const types = ['magnet', 'speed', 'superJump', 'shield'];
+      const types = ['magnet', 'speed', 'superJump', 'shield', 'jetpack'];
       const pItem = this.itemFactory.createPowerup(types[Math.floor(Math.random() * types.length)], ox, 1.35, z);
       this.scene.add(pItem); this.items.push(pItem);
       this.state.lastPowerupDist = this.state.distance;
@@ -5786,6 +6190,18 @@ class IndianCityRunnerEngine {
     if (type === 'magnet') dur += this.meta.upgrades.magnetLvl * 2;
     if (type === 'speed') dur += this.meta.upgrades.speedLvl * 1.5;
     if (type === 'superJump') dur += this.meta.upgrades.jumpLvl * 2;
+    if (type === 'jetpack') {
+      dur += (this.meta.upgrades.jetpackLvl || 0) * 1.5;
+      this.state.isGrounded = false;
+      this.state.isSliding = false;
+      this.state.slideTimer = 0;
+      this.state.superJumping = false;
+      // Spawn immediate sky coin ribbon right ahead so flight feels rewarding from frame 1!
+      for (let i = 0; i < 8; i++) {
+        const c = this.itemFactory.createCoin(this.state.x, GAME_CONFIG.JETPACK_CRUISE_Y + 0.5, -20 - i * 3.4);
+        this.scene.add(c); this.items.push(c);
+      }
+    }
 
     this.state.powerups[type] = dur;
     this._addMissionStat('powerups', 1);
@@ -5805,6 +6221,21 @@ class IndianCityRunnerEngine {
       this.callbacks.onPopup?.('🛡️ SHIELD SAVED!', '#38bdf8');
       if (this.quality.particles) {
         this.particles.emit(new THREE.Vector3(this.state.x, this.state.y + 1.2, 0), '#38bdf8', 22, 10);
+      }
+      this.scene.remove(obs);
+      const idx = this.obstacles.indexOf(obs);
+      if (idx !== -1) this.obstacles.splice(idx, 1);
+      return;
+    }
+
+    if (this.state.powerups.hoverboard > 0) {
+      this.state.powerups.hoverboard = 0;
+      this.state.invulnTimer = 1.8;
+      this.state.shakeIntensity = 0.52;
+      this.audio.playShieldBreak();
+      this.callbacks.onPopup?.('🛹 BOARD SAVED!', '#22d3ee');
+      if (this.quality.particles) {
+        this.particles.emit(new THREE.Vector3(this.state.x, this.state.y + 0.9, 0), '#22d3ee', 24, 12);
       }
       this.scene.remove(obs);
       const idx = this.obstacles.indexOf(obs);
@@ -5896,22 +6327,35 @@ class IndianCityRunnerEngine {
     st.elapsed += dt;
 
     const vipMult = this.meta.vipActive ? 2 : 1;
-    const boostMult = st.powerups.speed > 0 ? 1.48 : 1.0;
+    const boostMult = st.powerups.jetpack > 0 ? 1.56 : st.powerups.speed > 0 ? 1.48 : 1.0;
     st.speed = Math.min(GAME_CONFIG.MAX_SPEED, st.speed + GAME_CONFIG.SPEED_ACCEL * dt);
     const effectiveSpeed = st.speed * boostMult;
     const dz = effectiveSpeed * dt;
 
     st.distance += dz;
-    st.score += dz * GAME_CONFIG.SCORE_PER_METER * (st.powerups.speed > 0 ? 2 : 1) * vipMult;
+    st.score += dz * GAME_CONFIG.SCORE_PER_METER * (st.powerups.speed > 0 || st.powerups.jetpack > 0 ? 2 : 1) * vipMult;
 
+    const hadJetpack = st.powerups.jetpack > 0;
     Object.keys(st.powerups).forEach((k) => {
       if (st.powerups[k] > 0) st.powerups[k] = Math.max(0, st.powerups[k] - dt);
     });
+    const jetActive = st.powerups.jetpack > 0;
+    // Grant safe landing grace when Jetpack fuel finishes
+    if (hadJetpack && !jetActive) {
+      st.invulnTimer = Math.max(st.invulnTimer, 1.5);
+      st.vy = -2;
+    }
+
     if (st.stumbleTimer > 0) st.stumbleTimer = Math.max(0, st.stumbleTimer - dt);
     if (st.invulnTimer > 0) st.invulnTimer = Math.max(0, st.invulnTimer - dt);
     if (st.landTimer > 0) st.landTimer = Math.max(0, st.landTimer - dt);
     if (st.shakeIntensity > 0) st.shakeIntensity = Math.max(0, st.shakeIntensity - dt * 1.9);
     if (st.introTimer > 0) st.introTimer = Math.max(0, st.introTimer - dt);
+    if (st.nearMissFovPunch > 0) st.nearMissFovPunch = Math.max(0, st.nearMissFovPunch - dt * 18);
+    if (st.nearMissTimer > 0) {
+      st.nearMissTimer = Math.max(0, st.nearMissTimer - dt);
+      if (st.nearMissTimer === 0) st.nearMissStreak = 0;
+    }
 
     if (st.policeCloseTimer > 0) {
       st.policeCloseTimer = Math.max(0, st.policeCloseTimer - dt);
@@ -5929,7 +6373,16 @@ class IndianCityRunnerEngine {
     if (st.bufferedSlide > 0) st.bufferedSlide = Math.max(0, st.bufferedSlide - dt);
     if (!st.isGrounded && st.coyoteTimer > 0) st.coyoteTimer = Math.max(0, st.coyoteTimer - dt);
 
-    if (!st.isGrounded) {
+    if (jetActive) {
+      // Smoothly lift and cruise above trains, cars & bridges
+      st.y += (GAME_CONFIG.JETPACK_CRUISE_Y - st.y) * (1 - Math.exp(-6.5 * dt));
+      st.vy = 0;
+      st.isGrounded = false;
+      st.isSliding = false;
+      if (this.quality.particles && Math.random() < dt * 28) {
+        this.particles.emit(new THREE.Vector3(st.x + (Math.random() - 0.5) * 0.25, st.y + 0.65, 0.4), '#ffbe0b', 1, 2.8);
+      }
+    } else if (!st.isGrounded) {
       st.airTime += dt;
       const g = st.bufferedSlide > 0 ? GAME_CONFIG.FAST_FALL_GRAVITY : GAME_CONFIG.GRAVITY;
       st.vy -= g * dt;
@@ -5979,7 +6432,7 @@ class IndianCityRunnerEngine {
       if (obs.position.z > GAME_CONFIG.DESPAWN_Z) {
         this.scene.remove(obs); this.obstacles.splice(i, 1); continue;
       }
-      if (st.invulnTimer > 0) continue;
+      if (st.invulnTimer > 0 || jetActive) continue;
 
       const dx = Math.abs(obs.position.x - st.x);
       const dzAbs = Math.abs(obs.position.z);
@@ -5999,17 +6452,25 @@ class IndianCityRunnerEngine {
           }
           if (st.crashed) return;
         }
-      } else if (!data.nearMissed && obs.position.z > 1.8 && obs.position.z < 5.5 && dx < data.halfW + 1.45 && data.kind === 'solid') {
+      } else if (!data.nearMissed && obs.position.z > 1.8 && obs.position.z < 5.5 && dx < data.halfW + 2.25 && data.kind === 'solid') {
         data.nearMissed = true;
-        const nmBonus = GAME_CONFIG.NEAR_MISS_BONUS * vipMult;
+        st.nearMissStreak = Math.min(5, (st.nearMissStreak || 0) + 1);
+        st.nearMissTimer = 6.0;
+        st.nearMissFovPunch = 6.0;
+        st.shakeIntensity = Math.max(st.shakeIntensity, 0.14);
+        const nmBonus = GAME_CONFIG.NEAR_MISS_BONUS * st.nearMissStreak * vipMult;
         st.score += nmBonus;
         this._addMissionStat('nearMiss', 1);
         this.audio.playNearMiss();
-        this.callbacks.onPopup?.(`NEAR MISS +${nmBonus}`, '#ffd166');
+        if (this.quality.particles) {
+          this.particles.emit(new THREE.Vector3(st.x, st.y + 1.1, 0), '#ffd166', 10, 8.5);
+        }
+        const streakLabel = st.nearMissStreak > 1 ? ` ×${st.nearMissStreak}` : '';
+        this.callbacks.onPopup?.(`⚡ NEAR MISS${streakLabel} +${nmBonus}`, '#ffd166');
       }
     }
 
-    const magnetOn = st.powerups.magnet > 0;
+    const magnetOn = st.powerups.magnet > 0 || jetActive;
     for (let i = this.items.length - 1; i >= 0; i--) {
       const item = this.items[i];
       item.position.z += dz;
@@ -6026,7 +6487,7 @@ class IndianCityRunnerEngine {
         const pull = 1 - Math.exp(-11 * dt);
         item.position.x += dx * pull; item.position.y += dy * pull; item.position.z += dzItem * pull;
       }
-      if (dist < (item.userData.kind === 'powerup' ? 1.55 : 1.32)) {
+      if (dist < (item.userData.kind === 'powerup' ? 1.55 : 1.38)) {
         if (item.userData.kind === 'coin') {
           st.runCoins += vipMult;
           st.score += GAME_CONFIG.COIN_SCORE_BONUS * vipMult;
@@ -6054,7 +6515,7 @@ class IndianCityRunnerEngine {
       this.runner.magnetRing.scale.setScalar(mScale);
       this.runner.magnetRing.material.opacity = 1 - ((st.elapsed * 2.2) % 1);
     }
-    this.runner.speedAura.visible = st.powerups.speed > 0;
+    this.runner.speedAura.visible = st.powerups.speed > 0 || jetActive;
     this.runner.jumpGlow.visible = st.powerups.superJump > 0;
     if (st.powerups.superJump > 0) this.runner.jumpGlow.rotation.z += dt * 5;
 
@@ -6068,22 +6529,22 @@ class IndianCityRunnerEngine {
     // Cinematic intro swoosh transitioning into smooth third-person chase camera
     const introEase = st.introTimer > 0 ? Math.pow(st.introTimer / 1.05, 2) : 0;
     const targetCamX = st.x * 0.62 + introEase * 2.6;
-    const targetCamY = 5.15 + st.y * 0.42 - introEase * 1.4;
-    const targetCamZ = 9.4 + (st.powerups.speed > 0 ? 1.15 : 0) - introEase * 2.2;
+    const targetCamY = 5.15 + st.y * (jetActive ? 0.82 : 0.42) - introEase * 1.4;
+    const targetCamZ = 9.4 + (st.powerups.speed > 0 || jetActive ? 1.35 : 0) - introEase * 2.2;
     this.camera.position.x += (targetCamX - this.camera.position.x) * (1 - Math.exp(-8 * dt));
     this.camera.position.y += (targetCamY - this.camera.position.y) * (1 - Math.exp(-6 * dt));
     this.camera.position.z += (targetCamZ - this.camera.position.z) * (1 - Math.exp(-6 * dt));
     this.camera.position.x += (Math.random() - 0.5) * st.shakeIntensity;
     this.camera.position.y += (Math.random() - 0.5) * st.shakeIntensity;
-    this.camera.lookAt(st.x * 0.35, 1.9 + st.y * 0.25, -10);
+    this.camera.lookAt(st.x * 0.35, 1.9 + st.y * (jetActive ? 0.72 : 0.25), -10);
     // Subtle dynamic chase-camera bank roll during snappy lane switches
     this.camera.rotation.z += THREE.MathUtils.clamp(-st.vx * 0.0028, -0.045, 0.045);
 
     const baseAspect = window.innerWidth / Math.max(window.innerHeight, 1);
     const baseFov = baseAspect < 0.72 ? 74 : baseAspect < 1.0 ? 68 : 60;
-    const targetFov = baseFov + (st.powerups.speed > 0 ? 9 : 0);
+    const targetFov = baseFov + (st.powerups.speed > 0 ? 9 : 0) + (jetActive ? 10 : 0) + (st.nearMissFovPunch || 0);
     if (Math.abs(this.camera.fov - targetFov) > 0.05) {
-      this.camera.fov += (targetFov - this.camera.fov) * (1 - Math.exp(-6 * dt));
+      this.camera.fov += (targetFov - this.camera.fov) * (1 - Math.exp(-7 * dt));
       this.camera.updateProjectionMatrix();
     }
 
@@ -6177,13 +6638,55 @@ class IndianCityRunnerEngine {
     this.camera.lookAt(this.state.x, 1.3, 0.4);
   }
 
+  _stepDownAutoQuality() {
+    const order = ['ultra', 'high', 'medium', 'low'];
+    const idx = order.indexOf(this.qualityKey);
+    if (idx < 0 || idx >= order.length - 1) return;
+    const next = order[idx + 1];
+    this.qualityKey = next;
+    this.quality = QUALITY_PRESETS[next];
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality.pixelRatioCap));
+    this.renderer.shadowMap.enabled = this.quality.shadows;
+    this.sunLight.castShadow = this.quality.shadows;
+    if (!this.quality.shadows && this.sunLight.shadow.map) {
+      this.sunLight.shadow.map.dispose();
+      this.sunLight.shadow.map = null;
+    }
+    this.applyEnvironment();
+    this.callbacks.onPopup?.(`Auto Graphics → ${next.toUpperCase()}`, '#7dd3fc');
+  }
+
   _loop(now) {
     this.rafId = requestAnimationFrame((t) => this._loop(t));
     if (this._contextLost) return;
-    const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+    const rawDt = Math.max(0.001, (now - this.lastTime) / 1000);
+    const dt = Math.min(rawDt, 0.05);
     this.lastTime = now;
 
-    if (this.state.mode === 'playing') { this._updatePlaying(dt); this.particles.update(dt); }
+    if (this.state.mode === 'playing') {
+      this._updatePlaying(dt);
+      this.particles.update(dt);
+
+      // Automatic quality guard keeps gameplay smooth on budget Android Chrome
+      if (this.settings.quality === 'auto' && this.qualityKey !== 'low' && rawDt < 0.25) {
+        this._fpsAccum += rawDt;
+        this._fpsFrames++;
+        if (this._fpsAccum >= 1.0) {
+          const fps = this._fpsFrames / this._fpsAccum;
+          this._fpsAccum = 0;
+          this._fpsFrames = 0;
+          if (fps < 34) {
+            this._lowFpsTimer += 1;
+            if (this._lowFpsTimer >= 2.5) {
+              this._lowFpsTimer = 0;
+              this._stepDownAutoQuality();
+            }
+          } else {
+            this._lowFpsTimer = Math.max(0, this._lowFpsTimer - 1);
+          }
+        }
+      }
+    }
     else if (this.state.mode === 'menu') { this._updateMenu(dt); this.particles.update(dt); }
     else if (this.state.mode === 'customize') { this._updateCustomize(dt); }
     else if (this.state.mode === 'showroom') { this._updateShowroom(dt); }
@@ -6200,6 +6703,8 @@ class IndianCityRunnerEngine {
       speed: Math.floor(this.state.speed),
       vip: this.meta.vipActive,
       policeClose: this.state.policeCloseTimer > 0,
+      hoverboards: this.meta.upgrades.hoverboardStock || 0,
+      nearMissStreak: this.state.nearMissStreak || 0,
       powerups: { ...this.state.powerups }
     });
   }
@@ -6233,11 +6738,14 @@ class IndianCityRunnerEngine {
     this.renderer.dispose();
   }
 }
+
 return { IndianCityRunnerEngine };
 })();
 
-
 // === src/main.js ===
+
+
+
 // DOM Elements
 const canvas = document.getElementById('game-canvas');
 const webglError = document.getElementById('webgl-error');
@@ -6565,20 +7073,28 @@ try {
       updateBadges();
     },
 
-    onHudUpdate({ score, coins, distance, policeClose, powerups }) {
+    onHudUpdate({ score, coins, distance, policeClose, hoverboards = 0, powerups }) {
       hudScore.textContent = score.toLocaleString();
       hudCoins.textContent = coins.toLocaleString();
       hudDistance.textContent = `${distance.toLocaleString()} m`;
       policeVignette.classList.toggle('hidden', !policeClose);
       policeBadge.classList.toggle('hidden', !policeClose);
+      const hbCount = document.getElementById('hoverboard-count');
+      if (hbCount) hbCount.textContent = String(hoverboards);
+      const hbBtn = document.getElementById('btn-hoverboard');
+      if (hbBtn) {
+        hbBtn.classList.toggle('active', (powerups.hoverboard || 0) > 0);
+        hbBtn.classList.toggle('empty', hoverboards <= 0 && (powerups.hoverboard || 0) <= 0);
+      }
 
       const activeKeys = Object.keys(powerups).filter((k) => powerups[k] > 0);
       powerupBar.innerHTML = activeKeys.length === 0 ? '' : activeKeys.map((k) => {
-        const meta = POWERUP_META[k];
+        const meta = POWERUP_META[k] || (k === 'hoverboard' ? { icon: '🛹', color: '#22d3ee', label: 'Hoverboard' } : { icon: '⚡', color: '#ffcb05', label: k });
         const maxDur = (GAME_CONFIG.POWERUP_DURATIONS[k] || 10) +
           (k === 'magnet' ? engine.meta.upgrades.magnetLvl * 2 :
            k === 'speed' ? engine.meta.upgrades.speedLvl * 1.5 :
-           k === 'superJump' ? engine.meta.upgrades.jumpLvl * 2 : 0);
+           k === 'superJump' ? engine.meta.upgrades.jumpLvl * 2 :
+           k === 'jetpack' ? (engine.meta.upgrades.jetpackLvl || 0) * 1.5 : 0);
         const pct = Math.max(0, Math.min(100, (powerups[k] / maxDur) * 100));
         return `
           <div class="pu-chip">
@@ -6779,6 +7295,15 @@ bindTouchAction('btn-left', () => engine?.moveLeft());
 bindTouchAction('btn-right', () => engine?.moveRight());
 bindTouchAction('btn-jump', () => engine?.jump());
 bindTouchAction('btn-slide', () => engine?.slide());
+const btnHoverboard = document.getElementById('btn-hoverboard');
+if (btnHoverboard) {
+  btnHoverboard.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const res = engine?.activateHoverboard();
+    if (res && !res.ok) showPopup(res.msg, '#ff6b6b');
+  });
+  btnHoverboard.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+}
 
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('contextmenu', (e) => { if (e.target === canvas) e.preventDefault(); });
@@ -6801,6 +7326,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 window.addEventListener('beforeunload', () => engine?.dispose());
+
       }
 
       bootGame();
