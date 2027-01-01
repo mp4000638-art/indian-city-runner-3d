@@ -1975,61 +1975,120 @@ function toTexture(canvas, repeatX = 1, repeatY = 1, isColor = true) {
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
   if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 2;
+  tex.anisotropy = 4;
   return tex;
 }
 
 function createTextures() {
-  // 1. Sleek 3-lane modern asphalt road with crisp markings & intersection details
+  // 1. Photorealistic 3-lane modern asphalt road + PBR bump & roughness maps
   const road = makeCanvas(512, 512);
   const rc = road.ctx;
-  rc.fillStyle = '#2d3138';
-  rc.fillRect(0, 0, 512, 512);
+  const roadBumpC = makeCanvas(256, 256);
+  const rbc = roadBumpC.ctx;
+  const roadRoughC = makeCanvas(256, 256);
+  const rrc = roadRoughC.ctx;
 
-  for (let i = 0; i < 4200; i++) {
+  rc.fillStyle = '#2a2e35';
+  rc.fillRect(0, 0, 512, 512);
+  rbc.fillStyle = '#808080';
+  rbc.fillRect(0, 0, 256, 256);
+  rrc.fillStyle = '#c8c8c8'; // High roughness matte asphalt base
+  rrc.fillRect(0, 0, 256, 256);
+
+  // Fine mineral aggregate micro-grit across color, bump, and roughness
+  for (let i = 0; i < 6500; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
-    const v = 34 + Math.floor(Math.random() * 26);
-    rc.fillStyle = `rgb(${v},${v + 2},${v + 7})`;
+    const v = 30 + Math.floor(Math.random() * 32);
+    rc.fillStyle = `rgb(${v},${v + 2},${v + 6})`;
     rc.fillRect(x, y, 2, 2);
+    if (i < 4200) {
+      const bx = x * 0.5, by = y * 0.5;
+      const bv = 96 + Math.floor(Math.random() * 68);
+      rbc.fillStyle = `rgb(${bv},${bv},${bv})`;
+      rbc.fillRect(bx, by, 2, 2);
+    }
   }
 
+  // Realistic subtle damp/oil sheen patches so sunlight & neon lamps shimmer organically
+  for (let i = 0; i < 14; i++) {
+    const px = Math.random() * 256;
+    const py = Math.random() * 256;
+    const rad = 14 + Math.random() * 26;
+    const pg = rrc.createRadialGradient(px, py, 2, px, py, rad);
+    pg.addColorStop(0, 'rgba(65,65,65,0.8)');
+    pg.addColorStop(1, 'rgba(200,200,200,0)');
+    rrc.fillStyle = pg;
+    rrc.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+  }
+
+  // Subtle dark worn tire tracks + smoother roughness grooves
   const laneCenters = [85, 256, 427];
   laneCenters.forEach((cx) => {
-    rc.fillStyle = 'rgba(12, 14, 18, 0.28)';
+    rc.fillStyle = 'rgba(10, 12, 16, 0.30)';
     rc.fillRect(cx - 42, 0, 22, 512);
     rc.fillRect(cx + 20, 0, 22, 512);
+    rrc.fillStyle = 'rgba(110, 110, 110, 0.45)';
+    rrc.fillRect((cx - 42) * 0.5, 0, 11, 256);
+    rrc.fillRect((cx + 20) * 0.5, 0, 11, 256);
   });
 
-  // Outer golden highway shoulder lines
-  rc.fillStyle = '#f5c542';
+  // Subtle cast-iron municipal manhole cover & crack line for urban realism
+  rc.fillStyle = '#3a3f47';
+  rc.beginPath(); rc.arc(135, 195, 15, 0, Math.PI * 2); rc.fill();
+  rc.strokeStyle = '#181c22'; rc.lineWidth = 3; rc.stroke();
+  rc.beginPath(); rc.arc(135, 195, 10, 0, Math.PI * 2); rc.stroke();
+  rbc.fillStyle = '#404040';
+  rbc.beginPath(); rbc.arc(67.5, 97.5, 7.5, 0, Math.PI * 2); rbc.fill();
+  rrc.fillStyle = '#555555';
+  rrc.beginPath(); rrc.arc(67.5, 97.5, 7.5, 0, Math.PI * 2); rrc.fill();
+
+  // Outer golden highway shoulder lines (weathered)
+  rc.fillStyle = '#f0bc38';
   rc.fillRect(8, 0, 12, 512);
   rc.fillRect(492, 0, 12, 512);
+  // Crisp reflective edge sheen
+  rrc.fillStyle = '#707070';
+  rrc.fillRect(4, 0, 6, 256);
+  rrc.fillRect(246, 0, 6, 256);
 
   // Reflective dashed white lane dividers
-  rc.fillStyle = '#f3f6fa';
+  rc.fillStyle = '#eef2f7';
   [171, 341].forEach((dx) => {
     for (let y = 20; y < 512; y += 128) {
       rc.fillRect(dx - 5, y, 10, 72);
+      rrc.fillStyle = '#686868';
+      rrc.fillRect((dx - 5) * 0.5, y * 0.5, 5, 36);
     }
   });
 
   // Subtle modern crosswalk zebra stripe near bottom edge of every chunk
-  rc.fillStyle = 'rgba(240,245,252,0.52)';
+  rc.fillStyle = 'rgba(238,242,248,0.58)';
   for (let x = 28; x < 486; x += 42) {
     rc.fillRect(x, 468, 22, 34);
   }
 
-  // 2. Modern granite/terracotta sidewalk
+  // 2. Modern granite/terracotta sidewalk + mortar bump map
   const sidewalk = makeCanvas(256, 256);
   const sc = sidewalk.ctx;
-  sc.fillStyle = '#bdb4a8';
+  const swBumpC = makeCanvas(256, 256);
+  const sbc = swBumpC.ctx;
+  sc.fillStyle = '#a89f92';
   sc.fillRect(0, 0, 256, 256);
+  sbc.fillStyle = '#383838'; // Deep recessed mortar seams
+  sbc.fillRect(0, 0, 256, 256);
   for (let y = 0; y < 256; y += 64) {
     for (let x = 0; x < 256; x += 64) {
-      sc.fillStyle = (x / 64 + y / 64) % 2 === 0 ? '#cbc1b4' : '#b2a89b';
+      sc.fillStyle = (x / 64 + y / 64) % 2 === 0 ? '#ccc2b5' : '#b6aca0';
       sc.fillRect(x + 2, y + 2, 60, 60);
+      sbc.fillStyle = '#dcdcdc';
+      sbc.fillRect(x + 3, y + 3, 58, 58);
     }
+  }
+  for (let i = 0; i < 1200; i++) {
+    const shade = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.07)';
+    sc.fillStyle = shade;
+    sc.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
   }
 
   // 3. Painted Indian black & yellow curb
@@ -2040,33 +2099,49 @@ function createTextures() {
     cc.fillRect(x, 0, 64, 64);
   }
 
-  // 4. Railway track bed with gravel & sleepers
+  // 4. Railway track bed with crushed granite ballast, wooden sleepers & steel rails + bump map
   const rail = makeCanvas(512, 512);
   const rlc = rail.ctx;
-  rlc.fillStyle = '#6b6256';
+  const railBumpC = makeCanvas(256, 256);
+  const rlbc = railBumpC.ctx;
+  rlc.fillStyle = '#62584d';
   rlc.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 4200; i++) {
+  rlbc.fillStyle = '#555555';
+  rlbc.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 5600; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
-    const shade = 74 + Math.floor(Math.random() * 68);
-    rlc.fillStyle = `rgb(${shade},${shade - 6},${shade - 14})`;
+    const shade = 68 + Math.floor(Math.random() * 76);
+    rlc.fillStyle = `rgb(${shade},${shade - 6},${shade - 13})`;
     rlc.fillRect(x, y, 3, 3);
+    if (i < 3200) {
+      const bv = 70 + Math.floor(Math.random() * 140);
+      rlbc.fillStyle = `rgb(${bv},${bv},${bv})`;
+      rlbc.fillRect(x * 0.5, y * 0.5, 2, 2);
+    }
   }
   laneCenters.forEach((cx) => {
-    rlc.fillStyle = 'rgba(42, 34, 28, 0.35)';
+    rlc.fillStyle = 'rgba(38, 30, 24, 0.38)';
     rlc.fillRect(cx - 56, 0, 112, 512);
     for (let y = 0; y < 512; y += 42.66) {
       rlc.fillStyle = '#4e3927';
       rlc.fillRect(cx - 52, y + 4, 104, 16);
-      rlc.fillStyle = '#664c35';
+      rlc.fillStyle = '#6b5038';
       rlc.fillRect(cx - 50, y + 6, 100, 5);
+      // Raised sleeper bump profile
+      rlbc.fillStyle = '#cfcfcf';
+      rlbc.fillRect((cx - 52) * 0.5, (y + 4) * 0.5, 52, 8);
     }
-    rlc.fillStyle = '#b9c0c7';
+    rlc.fillStyle = '#adb6c0';
     rlc.fillRect(cx - 34, 0, 9, 512);
     rlc.fillRect(cx + 25, 0, 9, 512);
-    rlc.fillStyle = '#e6edf2';
+    rlc.fillStyle = '#eef4f8';
     rlc.fillRect(cx - 32, 0, 3, 512);
     rlc.fillRect(cx + 27, 0, 3, 512);
+    // Smooth crisp raised steel rail crowns in bump map
+    rlbc.fillStyle = '#ffffff';
+    rlbc.fillRect((cx - 34) * 0.5, 0, 4.5, 256);
+    rlbc.fillRect((cx + 25) * 0.5, 0, 4.5, 256);
   });
 
   // 5. Hazard stripes (yellow/black & red/white)
@@ -2339,11 +2414,55 @@ function createTextures() {
   }
   const platformTex = toTexture(platC.canvas, 1, 2);
 
+  // 18. Procedural architectural PBR bump maps (recessed windows, concrete ledges & tactile studs)
+  const facadeBumpC = makeCanvas(256, 512);
+  const fbc = facadeBumpC.ctx;
+  fbc.fillStyle = '#c8c8c8'; fbc.fillRect(0, 0, 256, 512);
+  for (let y = 0; y < 512; y += 128) {
+    fbc.fillStyle = '#f2f2f2'; fbc.fillRect(0, y, 256, 14);
+  }
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 3; col++) {
+      const wx = 26 + col * 78;
+      const wy = 34 + row * 128;
+      fbc.fillStyle = '#e8e8e8'; fbc.fillRect(wx - 5, wy - 5, 58, 76);
+      fbc.fillStyle = '#404040'; fbc.fillRect(wx, wy, 48, 66);
+      fbc.fillStyle = '#d8d8d8';
+      fbc.fillRect(wx + 22, wy, 4, 66); fbc.fillRect(wx, wy + 30, 48, 4);
+    }
+  }
+  const facadeBump = toTexture(facadeBumpC.canvas, 1, 1, false);
+
+  const glassBumpC = makeCanvas(256, 512);
+  const gbc = glassBumpC.ctx;
+  gbc.fillStyle = '#686868'; gbc.fillRect(0, 0, 256, 512);
+  for (let y = 10; y < 512; y += 28) {
+    gbc.fillStyle = '#e6e6e6'; gbc.fillRect(0, y + 20, 256, 5);
+    for (let x = 8; x < 248; x += 30) {
+      gbc.fillStyle = '#d4d4d4'; gbc.fillRect(x - 2, y, 2, 20);
+    }
+  }
+  const glassTowerBump = toTexture(glassBumpC.canvas, 1, 1, false);
+
+  const platBumpC = makeCanvas(256, 256);
+  const pbc = platBumpC.ctx;
+  pbc.fillStyle = '#bdbdbd'; pbc.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 64) { pbc.fillStyle = '#555555'; pbc.fillRect(0, y, 256, 2); }
+  for (let y = 0; y < 256; y += 16) {
+    pbc.fillStyle = '#f5f5f5';
+    pbc.fillRect(14, y + 4, 14, 4); pbc.fillRect(228, y + 4, 14, 4);
+  }
+  const platformBump = toTexture(platBumpC.canvas, 1, 2, false);
+
   return {
     road: toTexture(road.canvas, 1, 2),
+    roadBump: toTexture(roadBumpC.canvas, 1, 2, false),
+    roadRoughness: toTexture(roadRoughC.canvas, 1, 2, false),
     sidewalk: toTexture(sidewalk.canvas, 2, 10),
+    sidewalkBump: toTexture(swBumpC.canvas, 2, 10, false),
     curb: toTexture(curb.canvas, 16, 1),
     rail: toTexture(rail.canvas, 1, 2),
+    railBump: toTexture(railBumpC.canvas, 1, 2, false),
     hazard,
     hazardRed,
     flag: toTexture(flag.canvas, 1, 1),
@@ -2351,13 +2470,16 @@ function createTextures() {
     billboards,
     stationSigns,
     buildingFacades,
+    facadeBump,
     glassTowers,
+    glassTowerBump,
     awnings,
     busBoard: busBoardTex,
     trainSide: trainSideTex,
     metroSide: metroSideTex,
     metroBoard: metroBoardTex,
-    platform: platformTex
+    platform: platformTex,
+    platformBump
   };
 }
 
@@ -3161,14 +3283,14 @@ function createRunnerCharacter() {
   const scarfMat = pbrMat('#c1292e', 0.82, 0.0);
   const pantsMat = new THREE.MeshStandardMaterial({ map: pantsCanvas.tex, roughness: 0.84, metalness: 0.02 });
   const pantsPlainMat = pbrMat('#254a78', 0.84, 0.02);
-  const shoeMat = new THREE.MeshStandardMaterial({ map: shoeCanvas.tex, roughness: 0.55, metalness: 0.06 });
-  const shoeSoleMat = pbrMat('#e5e7eb', 0.62, 0.04);
-  const shoeAccentMat = pbrMat('#ff6b1a', 0.52, 0.08);
-  const bagMat = pbrMat('#2b3440', 0.82, 0.05);
-  const capMat = pbrMat('#1e293b', 0.76, 0.04);
-  const capBrimMat = pbrMat('#ff6b1a', 0.72, 0.05);
-  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: '#f1f3f5', roughness: 0.18, metalness: 0.02 });
-  const irisMat = pbrMat('#3d2314', 0.2, 0.08);
+  const shoeMat = new THREE.MeshStandardMaterial({ map: shoeCanvas.tex, roughness: 0.38, metalness: 0.12, envMapIntensity: 1.25 });
+  const shoeSoleMat = pbrMat('#e5e7eb', 0.56, 0.05);
+  const shoeAccentMat = pbrMat('#ff6b1a', 0.42, 0.1);
+  const bagMat = pbrMat('#2b3440', 0.78, 0.06);
+  const capMat = pbrMat('#1e293b', 0.72, 0.05);
+  const capBrimMat = pbrMat('#ff6b1a', 0.65, 0.06);
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: '#f1f3f5', roughness: 0.12, metalness: 0.04, envMapIntensity: 1.3 });
+  const irisMat = pbrMat('#3d2314', 0.14, 0.12);
   const pupilMat = new THREE.MeshBasicMaterial({ color: '#0d0d10' });
   const glintMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   const lidMat = pbrMat('#c28252', 0.68, 0.01);
@@ -4147,6 +4269,11 @@ return { createRunnerCharacter, animateRunner, createPoliceOfficer, animatePolic
 const { ObstacleFactory } = (() => {
 
 function stdMat(color, roughness = 0.45, metalness = 0.35) {
+  if (roughness <= 0.35 && typeof THREE.MeshPhysicalMaterial === 'function') {
+    return new THREE.MeshPhysicalMaterial({
+      color, roughness, metalness, clearcoat: 0.92, clearcoatRoughness: 0.14, envMapIntensity: 1.35
+    });
+  }
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
 
@@ -5109,23 +5236,42 @@ function createRupeeCoinTexture() {
   return tex;
 }
 
+function createRupeeCoinBump() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(64, 64, 52, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#383838'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(64, 64, 46, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 64px Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('₹', 64, 66);
+  return new THREE.CanvasTexture(c);
+}
+
 class ItemFactory {
   constructor() {
     this.coinFaceTex = createRupeeCoinTexture();
+    this.coinBumpTex = createRupeeCoinBump();
 
-    // Shared coin geometry & gleaming engraved Rupee materials
-    this.coinGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.12, 16);
+    // Shared coin geometry & gleaming embossed minted-gold Rupee materials
+    this.coinGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.12, 20);
     this.coinGeo.rotateX(Math.PI / 2);
     this.coinEdgeMat = new THREE.MeshStandardMaterial({
-      color: '#f5b700', emissive: '#a66500', emissiveIntensity: 0.28, metalness: 0.88, roughness: 0.22
+      color: '#f5b700', emissive: '#995800', emissiveIntensity: 0.24, metalness: 0.94, roughness: 0.18, envMapIntensity: 1.5
     });
     this.coinFaceMat = new THREE.MeshStandardMaterial({
-      map: this.coinFaceTex, emissive: '#b57100', emissiveIntensity: 0.22, metalness: 0.85, roughness: 0.18
+      map: this.coinFaceTex, bumpMap: this.coinBumpTex, bumpScale: 0.04,
+      emissive: '#a86500', emissiveIntensity: 0.2, metalness: 0.94, roughness: 0.14, envMapIntensity: 1.55
     });
     this.coinMats = [this.coinEdgeMat, this.coinFaceMat, this.coinFaceMat];
 
-    this.coinRimGeo = new THREE.TorusGeometry(0.42, 0.04, 6, 16);
-    this.coinRimMat = new THREE.MeshStandardMaterial({ color: '#fff3b0', metalness: 0.92, roughness: 0.16 });
+    this.coinRimGeo = new THREE.TorusGeometry(0.42, 0.04, 8, 20);
+    this.coinRimMat = new THREE.MeshStandardMaterial({ color: '#fff3b0', metalness: 0.96, roughness: 0.12, envMapIntensity: 1.6 });
 
     // Shared power-up geometries & glowing beacon materials
     this.bubbleGeo = new THREE.SphereGeometry(0.92, 14, 10);
@@ -5252,6 +5398,7 @@ class ItemFactory {
 
   dispose() {
     this.coinFaceTex.dispose();
+    if (this.coinBumpTex) this.coinBumpTex.dispose();
     const geos = [
       this.coinGeo, this.coinRimGeo, this.bubbleGeo, this.beaconGeo, this.groundGlowGeo,
       this.magnetArcGeo, this.magnetLegGeo, this.magnetTipGeo,
@@ -5364,11 +5511,32 @@ class CityWorld {
     const tGeo = (g) => { this._disposablesGeo.push(g); return g; };
     const tMat = (m) => { this._disposablesMat.push(m); return m; };
 
-    // Shared materials (zero per-chunk GPU allocations!)
-    this.roadMat = tMat(new THREE.MeshStandardMaterial({ map: textures.road, roughness: 0.72, metalness: 0.14 }));
-    this.railMat = tMat(new THREE.MeshStandardMaterial({ map: textures.rail, roughness: 0.78, metalness: 0.24 }));
-    this.sidewalkMat = tMat(new THREE.MeshStandardMaterial({ map: textures.sidewalk, roughness: 0.85, metalness: 0.05 }));
-    this.curbMat = tMat(new THREE.MeshStandardMaterial({ map: textures.curb, roughness: 0.78 }));
+    // Shared PBR materials (zero per-chunk GPU allocations!)
+    this.roadMat = tMat(new THREE.MeshStandardMaterial({
+      map: textures.road,
+      bumpMap: textures.roadBump,
+      bumpScale: 0.045,
+      roughnessMap: textures.roadRoughness,
+      roughness: 0.85,
+      metalness: 0.16,
+      envMapIntensity: 1.15
+    }));
+    this.railMat = tMat(new THREE.MeshStandardMaterial({
+      map: textures.rail,
+      bumpMap: textures.railBump,
+      bumpScale: 0.085,
+      roughness: 0.72,
+      metalness: 0.28,
+      envMapIntensity: 1.1
+    }));
+    this.sidewalkMat = tMat(new THREE.MeshStandardMaterial({
+      map: textures.sidewalk,
+      bumpMap: textures.sidewalkBump,
+      bumpScale: 0.04,
+      roughness: 0.86,
+      metalness: 0.05
+    }));
+    this.curbMat = tMat(new THREE.MeshStandardMaterial({ map: textures.curb, roughness: 0.74, metalness: 0.06 }));
     this.flagMat = tMat(new THREE.MeshStandardMaterial({ map: textures.flag, side: THREE.DoubleSide, roughness: 0.65 }));
 
     this.poleMat = tMat(mat('#323842', 0.45, 0.6));
@@ -5393,7 +5561,7 @@ class CityWorld {
     }));
     this.chajjaMat = tMat(mat('#e2d9c8', 0.82, 0.04));
     this.seaWaterMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#0c4a6e', emissive: '#082f49', emissiveIntensity: 0.25, roughness: 0.14, metalness: 0.78
+      color: '#0c4a6e', emissive: '#082f49', emissiveIntensity: 0.22, roughness: 0.1, metalness: 0.86, envMapIntensity: 1.45
     }));
     this.sandstoneMat = tMat(mat('#c89c6c', 0.84, 0.04));
     this.sandstoneTrimMat = tMat(mat('#e6c9a2', 0.78, 0.04));
@@ -5403,7 +5571,7 @@ class CityWorld {
     }));
     this.sandMat = tMat(mat('#efd29a', 0.92, 0.02));
     this.turquoiseSeaMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#0891b2', emissive: '#0e7490', emissiveIntensity: 0.24, roughness: 0.14, metalness: 0.72
+      color: '#0891b2', emissive: '#0e7490', emissiveIntensity: 0.22, roughness: 0.1, metalness: 0.82, envMapIntensity: 1.4
     }));
     this.terracottaMat = tMat(mat('#b45339', 0.84, 0.04));
     this.snowMat = tMat(mat('#f1f5f9', 0.76, 0.06));
@@ -5425,7 +5593,9 @@ class CityWorld {
       tMat(mat(c, 0.75))
     );
     this.roofTrimMat = tMat(mat('#fff1d6', 0.8));
-    this.platMat = tMat(new THREE.MeshStandardMaterial({ map: textures.platform, roughness: 0.76, metalness: 0.08 }));
+    this.platMat = tMat(new THREE.MeshStandardMaterial({
+      map: textures.platform, bumpMap: textures.platformBump, bumpScale: 0.04, roughness: 0.78, metalness: 0.08
+    }));
     this.roofMat = tMat(mat('#1e3a5f', 0.38, 0.5));
     this.archMat = tMat(mat('#0f766e', 0.35, 0.45));
     this.stripeMat = tMat(mat('#ff9933', 0.45));
@@ -5442,11 +5612,14 @@ class CityWorld {
     this.signalAmberMat = tMat(new THREE.MeshBasicMaterial({ color: '#facc15' }));
 
     this.facadeMats = textures.buildingFacades.map((tex) =>
-      tMat(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }))
+      tMat(new THREE.MeshStandardMaterial({
+        map: tex, bumpMap: textures.facadeBump, bumpScale: 0.06, roughness: 0.82, metalness: 0.04
+      }))
     );
     this.glassTowerMats = textures.glassTowers.map((tex) =>
       tMat(new THREE.MeshStandardMaterial({
-        map: tex, roughness: 0.2, metalness: 0.66, emissive: '#1e3a5f', emissiveIntensity: 0.24
+        map: tex, bumpMap: textures.glassTowerBump, bumpScale: 0.045,
+        roughness: 0.14, metalness: 0.74, emissive: '#1e3a5f', emissiveIntensity: 0.24, envMapIntensity: 1.45
       }))
     );
     this.awningMats = textures.awnings.map((tex) =>
@@ -5515,9 +5688,9 @@ class CityWorld {
     this.shackRoofGeo = tGeo(new THREE.ConeGeometry(4.4, 1.8, 4));
     this.colonnadeColGeo = tGeo(new THREE.CylinderGeometry(0.42, 0.48, 6.4, 8));
 
-    this.trunkGeo = tGeo(new THREE.CylinderGeometry(0.24, 0.36, 3.4, 6));
-    this.crown1Geo = tGeo(new THREE.DodecahedronGeometry(1.65, 0));
-    this.crown2Geo = tGeo(new THREE.DodecahedronGeometry(1.15, 0));
+    this.trunkGeo = tGeo(new THREE.CylinderGeometry(0.24, 0.36, 3.4, 8));
+    this.crown1Geo = tGeo(new THREE.IcosahedronGeometry(1.65, 1));
+    this.crown2Geo = tGeo(new THREE.IcosahedronGeometry(1.18, 1));
     this.antennaGeo = tGeo(new THREE.CylinderGeometry(0.08, 0.14, 7.5, 5));
 
     this.lampPoleGeo = tGeo(new THREE.CylinderGeometry(0.08, 0.12, 5.4, 6));
@@ -5530,27 +5703,36 @@ class CityWorld {
     this.finialGeo = tGeo(new THREE.SphereGeometry(0.14, 7, 6));
     this.pennantGeo = tGeo(new THREE.ConeGeometry(0.32, 0.62, 3));
 
-    // Sky dome gradient
+    // High-resolution atmospheric sky dome (gradient + clouds + night stars)
     this.skyCanvas = document.createElement('canvas');
-    this.skyCanvas.width = 4;
+    this.skyCanvas.width = 512;
     this.skyCanvas.height = 256;
     this.skyTexture = new THREE.CanvasTexture(this.skyCanvas);
     this.skyTexture.colorSpace = THREE.SRGBColorSpace;
     this.skyDome = new THREE.Mesh(
-      tGeo(new THREE.SphereGeometry(235, 14, 10)),
+      tGeo(new THREE.SphereGeometry(235, 22, 14)),
       tMat(new THREE.MeshBasicMaterial({ map: this.skyTexture, side: THREE.BackSide, fog: false }))
     );
     this.scene.add(this.skyDome);
 
-    // Sun / Moon disc
+    // Sun / Moon disc + soft atmospheric scattering halo
     this.sunDisc = new THREE.Mesh(
-      tGeo(new THREE.CircleGeometry(18, 20)),
+      tGeo(new THREE.CircleGeometry(15, 24)),
       tMat(new THREE.MeshBasicMaterial({ color: '#ffcf7d', fog: false }))
     );
     this.sunDisc.position.set(22, 54, -180);
     this.scene.add(this.sunDisc);
 
-    // Distant GTA-style Metropolitan Skyscraper Skyline Ring
+    this.sunHalo = new THREE.Mesh(
+      tGeo(new THREE.CircleGeometry(36, 24)),
+      tMat(new THREE.MeshBasicMaterial({
+        color: '#ffcf7d', transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      }))
+    );
+    this.sunHalo.position.set(22, 54, -182);
+    this.scene.add(this.sunHalo);
+
+    // Distant Metropolitan Skyscraper Skyline Ring
     this.skylineMat = tMat(new THREE.MeshBasicMaterial({ color: '#453e59', transparent: true, opacity: 0.48 }));
     this.backdrop = this._createDistantSkyline(tGeo);
     this.scene.add(this.backdrop);
@@ -5578,22 +5760,57 @@ class CityWorld {
 
   applyTheme(palette, themeName, wetRoad = false) {
     const ctx = this.skyCanvas.getContext('2d');
+    const isNight = themeName === 'night' || themeName === 'evening';
     if (ctx) {
-      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      const w = this.skyCanvas.width, h = this.skyCanvas.height;
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0.0, palette.skyTop);
-      grad.addColorStop(0.52, palette.skyMid);
+      grad.addColorStop(0.46, palette.skyMid);
+      grad.addColorStop(0.84, palette.skyBottom);
       grad.addColorStop(1.0, palette.skyBottom);
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 4, 256);
+      ctx.fillRect(0, 0, w, h);
+
+      if (isNight) {
+        // Crisp twinkling night starfield
+        for (let i = 0; i < 160; i++) {
+          const sx = (i * 97 + 19) % w;
+          const sy = (i * 53 + 11) % Math.floor(h * 0.56);
+          const alpha = 0.3 + ((i * 17) % 70) / 100;
+          ctx.fillStyle = `rgba(235,244,255,${alpha.toFixed(2)})`;
+          const sz = i % 7 === 0 ? 2 : 1.2;
+          ctx.fillRect(sx, sy, sz, sz);
+        }
+      } else {
+        // Soft sunlit cumulus cloud wisps drifting across upper horizon
+        const cloudTint = themeName === 'sunset' ? 'rgba(255,196,158,0.28)'
+          : themeName === 'golden' ? 'rgba(255,228,184,0.34)'
+          : 'rgba(255,255,255,0.38)';
+        for (let i = 0; i < 18; i++) {
+          const cx = (i * 71 + 24) % w;
+          const cy = 62 + ((i * 31) % 62);
+          const rw = 26 + ((i * 13) % 34);
+          const rh = 7 + (i % 5) * 2.5;
+          const cg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rw);
+          cg.addColorStop(0, cloudTint);
+          cg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = cg;
+          ctx.fillRect(cx - rw, cy - rh * 1.4, rw * 2, rh * 2.8);
+        }
+      }
       this.skyTexture.needsUpdate = true;
     }
 
-    this.sunDisc.material.color.set(themeName === 'night' || themeName === 'evening' ? '#eef4ff' : palette.sunColor);
-    this.sunDisc.position.set(
-      themeName === 'sunset' ? -6 : themeName === 'golden' ? 14 : 28,
-      themeName === 'sunset' ? 24 : themeName === 'golden' ? 34 : 66,
-      -185
-    );
+    const sunX = themeName === 'sunset' ? -6 : themeName === 'golden' ? 14 : 28;
+    const sunY = themeName === 'sunset' ? 24 : themeName === 'golden' ? 34 : 66;
+    const sunCol = isNight ? '#eef4ff' : palette.sunColor;
+    this.sunDisc.material.color.set(sunCol);
+    this.sunDisc.position.set(sunX, sunY, -185);
+    if (this.sunHalo) {
+      this.sunHalo.material.color.set(sunCol);
+      this.sunHalo.material.opacity = isNight ? 0.14 : 0.28;
+      this.sunHalo.position.set(sunX, sunY, -187);
+    }
 
     this.skylineMat.color.set(
       themeName === 'night' ? '#0e1326' : themeName === 'evening' ? '#1e3052' : themeName === 'sunset' ? '#5e2c4a' : '#6c8aa3'
@@ -6836,6 +7053,7 @@ class IndianCityRunnerEngine {
     this.sunLight.shadow.camera.top = 24;
     this.sunLight.shadow.camera.bottom = -20;
     this.sunLight.shadow.bias = -0.0005;
+    this.sunLight.shadow.normalBias = 0.025;
     this.scene.add(this.sunLight);
 
     // Subtle cool rim light separating character & trains sharply against dark/rainy skies
@@ -7765,7 +7983,18 @@ class IndianCityRunnerEngine {
       effectiveTheme === 'night' || effectiveTheme === 'evening'
     );
 
-    // Lightweight procedural sky reflection map for steel rails, glass towers, trains & wet roads!
+    // Dynamic anisotropic filtering keeps roads & railway tracks razor-sharp into the horizon
+    const maxAniso = this.qualityKey === 'low' ? 1
+      : this.qualityKey === 'medium' ? 2
+      : Math.min(8, this.renderer.capabilities?.getMaxAnisotropy?.() || 4);
+    ['road', 'roadBump', 'roadRoughness', 'rail', 'railBump', 'sidewalk', 'sidewalkBump', 'platform', 'platformBump'].forEach((k) => {
+      if (this.textures[k]) {
+        this.textures[k].anisotropy = maxAniso;
+        this.textures[k].needsUpdate = true;
+      }
+    });
+
+    // 3-stop photographic procedural reflection dome (zenith + glowing horizon + asphalt bounce + sun glint card)
     if (this.qualityKey === 'low') {
       this.scene.environment = null;
     } else if (typeof THREE.PMREMGenerator === 'function') {
@@ -7778,17 +8007,27 @@ class IndianCityRunnerEngine {
           new THREE.MeshBasicMaterial({ color: palette.skyTop, side: THREE.DoubleSide })
         );
         envTop.position.y = 12; envTop.rotation.x = Math.PI / 2;
+        const envHorizon = new THREE.Mesh(
+          new THREE.CylinderGeometry(18, 18, 7, 16, 1, true),
+          new THREE.MeshBasicMaterial({ color: palette.skyBottom, side: THREE.BackSide })
+        );
+        envHorizon.position.y = 1.5;
+        const envSun = new THREE.Mesh(
+          new THREE.CircleGeometry(4.5, 12),
+          new THREE.MeshBasicMaterial({ color: palette.sunColor, side: THREE.DoubleSide })
+        );
+        envSun.position.set(6, 7.5, -14);
+        envSun.lookAt(0, 0, 0);
         const envBot = new THREE.Mesh(
           new THREE.PlaneGeometry(40, 40),
           new THREE.MeshBasicMaterial({ color: palette.hemiGround, side: THREE.DoubleSide })
         );
         envBot.position.y = -12; envBot.rotation.x = Math.PI / 2;
-        envScene.add(envTop, envBot);
+        envScene.add(envTop, envHorizon, envSun, envBot);
         if (this._envRT) this._envRT.dispose();
-        this._envRT = this._pmrem.fromScene(envScene, 0.04);
+        this._envRT = this._pmrem.fromScene(envScene, 0.035);
         this.scene.environment = this._envRT.texture;
-        envTop.geometry.dispose(); envTop.material.dispose();
-        envBot.geometry.dispose(); envBot.material.dispose();
+        [envTop, envHorizon, envSun, envBot].forEach((m) => { m.geometry.dispose(); m.material.dispose(); });
       } catch {
         this.scene.environment = null;
       }
