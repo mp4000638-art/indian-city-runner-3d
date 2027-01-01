@@ -1371,64 +1371,64 @@ const DEFAULT_SETTINGS = {
 const THEME_PALETTES = {
   day: {
     label: 'Morning Sunlight',
-    skyTop: '#1d5fa8',
-    skyMid: '#5fa4e6',
-    skyBottom: '#f7e4be',
-    fogColor: '#98c2eb',
+    skyTop: '#2a5a8c',
+    skyMid: '#7aa5c9',
+    skyBottom: '#e8dcc8',
+    fogColor: '#b5c4d1',
     fogNear: 108,
     fogFar: 265,
-    sunColor: '#fff2d6',
-    sunIntensity: 2.2,
-    hemiSky: '#b7d8fa',
-    hemiGround: '#63584a',
-    hemiIntensity: 1.02,
-    ambientColor: '#eef4ff',
-    ambientIntensity: 0.34,
+    sunColor: '#ffefd2',
+    sunIntensity: 2.05,
+    hemiSky: '#bfd5eb',
+    hemiGround: '#594f43',
+    hemiIntensity: 0.94,
+    ambientColor: '#eaeff5',
+    ambientIntensity: 0.32,
     lampGlow: 0.0,
-    neonGlow: 0.22,
-    windowGlow: 0.18,
-    exposure: 1.05,
-    roadRoughness: 0.72,
-    roadMetalness: 0.12
+    neonGlow: 0.2,
+    windowGlow: 0.16,
+    exposure: 0.98,
+    roadRoughness: 0.78,
+    roadMetalness: 0.1
   },
   golden: {
     label: 'Golden Sunset',
-    skyTop: '#243f6e',
-    skyMid: '#d67442',
-    skyBottom: '#ffcf82',
-    fogColor: '#d99862',
+    skyTop: '#293e61',
+    skyMid: '#bd6d46',
+    skyBottom: '#e8bc80',
+    fogColor: '#c49068',
     fogNear: 96,
     fogFar: 250,
-    sunColor: '#ffbe6b',
-    sunIntensity: 2.4,
-    hemiSky: '#f7b483',
-    hemiGround: '#4a3934',
-    hemiIntensity: 0.9,
-    ambientColor: '#ffd9b0',
-    ambientIntensity: 0.3,
-    lampGlow: 0.9,
-    neonGlow: 0.65,
-    windowGlow: 0.65,
-    exposure: 1.04,
-    roadRoughness: 0.62,
-    roadMetalness: 0.18
+    sunColor: '#ffc27a',
+    sunIntensity: 2.25,
+    hemiSky: '#e8af87',
+    hemiGround: '#453833',
+    hemiIntensity: 0.86,
+    ambientColor: '#f5d4b2',
+    ambientIntensity: 0.28,
+    lampGlow: 0.82,
+    neonGlow: 0.58,
+    windowGlow: 0.58,
+    exposure: 0.99,
+    roadRoughness: 0.68,
+    roadMetalness: 0.16
   },
   sunset: {
     label: 'Dusk Horizon',
-    skyTop: '#261840',
-    skyMid: '#b54558',
-    skyBottom: '#f59e5a',
-    fogColor: '#995360',
+    skyTop: '#231b38',
+    skyMid: '#9c4b59',
+    skyBottom: '#de9562',
+    fogColor: '#8a525c',
     fogNear: 90,
     fogFar: 240,
-    sunColor: '#ff9648',
-    sunIntensity: 2.05,
-    hemiSky: '#e08b7a',
-    hemiGround: '#332838',
-    hemiIntensity: 0.84,
-    ambientColor: '#f0b89e',
-    ambientIntensity: 0.28,
-    lampGlow: 1.65,
+    sunColor: '#f59656',
+    sunIntensity: 1.95,
+    hemiSky: '#cf897c',
+    hemiGround: '#302733',
+    hemiIntensity: 0.82,
+    ambientColor: '#e6b8a2',
+    ambientIntensity: 0.26,
+    lampGlow: 1.45,
     neonGlow: 1.25,
     windowGlow: 1.1,
     exposure: 1.02,
@@ -4149,10 +4149,14 @@ function animateRunner(char, state, time, speedRatio = 1) {
     return;
   }
 
-  // Jump (+ Super Jump acrobatic tuck)
+  // Jump (+ Super Jump acrobatic tuck that never clips into the road!)
   if (!state.isGrounded) {
-    if (state.superJumping) body.rotation.x = -state.airTime * 9.5;
-    else torso.rotation.x = state.vy > 0 ? -0.1 : 0.2;
+    if (state.superJumping && state.y > 0.72) {
+      body.rotation.x = -state.airTime * 9.5;
+      body.position.y = Math.sin(Math.min(1, (state.y - 0.72) / 1.1) * Math.PI * 0.5) * 0.52;
+    } else {
+      torso.rotation.x = state.vy > 0 ? -0.1 : 0.2;
+    }
     leftLeg.rotation.x = 0.66;
     leftLeg.userData.knee.rotation.x = 0.72;
     rightLeg.rotation.x = -0.34;
@@ -4309,7 +4313,21 @@ function createPoliceOfficer() {
   );
   blobShadow.rotation.x = -Math.PI / 2; blobShadow.position.y = 0.03; root.add(blobShadow);
 
-  return { root, body, torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue };
+  const dispose = () => {
+    const geos = new Set();
+    const mats = new Set();
+    root.traverse((obj) => {
+      if (obj.geometry) geos.add(obj.geometry);
+      if (obj.material) {
+        if (Array.isArray(obj.material)) obj.material.forEach((m) => mats.add(m));
+        else mats.add(obj.material);
+      }
+    });
+    geos.forEach((g) => g.dispose?.());
+    mats.forEach((m) => m.dispose?.());
+  };
+
+  return { root, body, torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue, dispose };
 }
 function animatePolice(police, time, isClose, caught = false) {
   const { torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue } = police;
@@ -4392,37 +4410,37 @@ class ObstacleFactory {
     this.hazardRedMat = tMat(new THREE.MeshStandardMaterial({ map: textures.hazardRed, roughness: 0.58 }));
     this.busBoardMat = tMat(new THREE.MeshBasicMaterial({ map: textures.busBoard }));
 
-    // Original vehicle paints (glossy GTA-style automotive finishes!)
+    // Original vehicle paints (realistic metallic clearcoat automotive finishes!)
     this.supercarMats = [
-      tMat(stdMat('#facc15', 0.22, 0.65)), // Solar Yellow
-      tMat(stdMat('#84cc16', 0.22, 0.65)), // Neon Lime
-      tMat(stdMat('#ff6b1a', 0.22, 0.65)), // Saffron Hyper
-      tMat(stdMat('#38bdf8', 0.22, 0.68))  // Electric Cyan
+      tMat(stdMat('#c99e1a', 0.22, 0.68)), // Burnished Solar Gold
+      tMat(stdMat('#5b8a29', 0.24, 0.65)), // Emerald Viper
+      tMat(stdMat('#c9581e', 0.22, 0.68)), // Saffron Metallic
+      tMat(stdMat('#257ea8', 0.22, 0.7))   // Deep Cyan Pearl
     ];
     this.gtMats = [
-      tMat(stdMat('#dc2626', 0.22, 0.62)), // Crimson Flame
-      tMat(stdMat('#f8fafc', 0.24, 0.52)), // Pearl White
-      tMat(stdMat('#2563eb', 0.22, 0.65))  // Royal Cobalt
+      tMat(stdMat('#a62121', 0.22, 0.65)), // Crimson Metallic
+      tMat(stdMat('#dde3ea', 0.24, 0.56)), // Pearl Silver
+      tMat(stdMat('#1d4b96', 0.22, 0.68))  // Royal Cobalt
     ];
     this.suvMats = [
-      tMat(stdMat('#1e293b', 0.28, 0.58)), // Obsidian
-      tMat(stdMat('#e2e8f0', 0.3, 0.45)),  // Arctic Silver
-      tMat(stdMat('#0f766e', 0.28, 0.5)),  // Forest Teal
-      tMat(stdMat('#7c2d12', 0.3, 0.5))    // Bronze
+      tMat(stdMat('#1e2630', 0.28, 0.6)),  // Obsidian
+      tMat(stdMat('#c8cfd8', 0.3, 0.48)),  // Arctic Silver
+      tMat(stdMat('#155e59', 0.28, 0.52)), // Forest Teal
+      tMat(stdMat('#63301c', 0.3, 0.52))   // Bronze
     ];
     this.truckCargoMats = [
-      tMat(stdMat('#f8fafc', 0.52, 0.18)),
-      tMat(stdMat('#0284c7', 0.5, 0.2)),
-      tMat(stdMat('#d97706', 0.5, 0.2))
+      tMat(stdMat('#cfd6de', 0.58, 0.16)),
+      tMat(stdMat('#286485', 0.56, 0.18)),
+      tMat(stdMat('#a86a24', 0.56, 0.18))
     ];
-    this.autoGreenMat = tMat(stdMat('#0a8f47', 0.42, 0.18));
-    this.autoYellowMat = tMat(stdMat('#ffcb05', 0.42, 0.18));
-    this.policeWhiteMat = tMat(stdMat('#f1f5f9', 0.28, 0.42));
-    this.policeNavyMat = tMat(stdMat('#0f2347', 0.35, 0.42));
+    this.autoGreenMat = tMat(stdMat('#0c6b39', 0.48, 0.18));
+    this.autoYellowMat = tMat(stdMat('#d4a31b', 0.46, 0.18));
+    this.policeWhiteMat = tMat(stdMat('#dfe4eb', 0.32, 0.42));
+    this.policeNavyMat = tMat(stdMat('#132440', 0.36, 0.42));
     this.busPalettes = [
-      { main: tMat(stdMat('#d62828', 0.38, 0.28)), stripe: tMat(stdMat('#ffd166', 0.42, 0.18)) },
-      { main: tMat(stdMat('#f77f00', 0.38, 0.28)), stripe: tMat(stdMat('#fff8e8', 0.42, 0.18)) },
-      { main: tMat(stdMat('#0077b6', 0.38, 0.28)), stripe: tMat(stdMat('#bae6fd', 0.42, 0.18)) }
+      { main: tMat(stdMat('#9e2a2b', 0.42, 0.26)), stripe: tMat(stdMat('#d9b155', 0.48, 0.16)) },
+      { main: tMat(stdMat('#c2681f', 0.42, 0.26)), stripe: tMat(stdMat('#e6ddd0', 0.48, 0.16)) },
+      { main: tMat(stdMat('#1c5d87', 0.42, 0.26)), stripe: tMat(stdMat('#b0cbd9', 0.48, 0.16)) }
     ];
     this.trainBlueMat = tMat(stdMat('#134074', 0.34, 0.45));
     this.trainCreamMat = tMat(stdMat('#dce3ea', 0.36, 0.42));
@@ -5731,14 +5749,14 @@ class CityWorld {
     this.flagPoleMat = tMat(mat('#cfd8dc', 0.35, 0.68));
     this.finialMat = tMat(mat('#ffd700', 0.25, 0.85));
     this.trunkMat = tMat(mat('#664126', 0.9, 0));
-    this.grassMat = tMat(mat('#227841', 0.9, 0.02));
-    this.concreteDeckMat = tMat(mat('#949ba3', 0.78, 0.1));
-    this.barrierRailMat = tMat(mat('#cbd5e1', 0.4, 0.65));
-    this.steelMat = tMat(mat('#64748b', 0.3, 0.78));
-    this.metroBlueMat = tMat(mat('#0284c7', 0.35, 0.42));
-    this.tactileYellowMat = tMat(mat('#facc15', 0.65, 0.08));
+    this.grassMat = tMat(mat('#3b6342', 0.92, 0.01));
+    this.concreteDeckMat = tMat(mat('#8c929a', 0.84, 0.08));
+    this.barrierRailMat = tMat(mat('#b9c2cc', 0.44, 0.62));
+    this.steelMat = tMat(mat('#5a6878', 0.34, 0.76));
+    this.metroBlueMat = tMat(mat('#166894', 0.38, 0.38));
+    this.tactileYellowMat = tMat(mat('#d4a328', 0.78, 0.04));
     this.glassPanelMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#bae6fd', transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.6, side: THREE.DoubleSide
+      color: '#a8d0e6', transparent: true, opacity: 0.32, roughness: 0.14, metalness: 0.58, side: THREE.DoubleSide
     }));
     this.tunnelWallMat = tMat(new THREE.MeshStandardMaterial({
       bumpMap: textures.tunnelWallBump,
@@ -5752,65 +5770,65 @@ class CityWorld {
       map: textures.tunnelWall,
       bumpMap: textures.tunnelWallBump,
       bumpScale: 0.085,
-      color: '#cfd6de',
-      roughness: 0.86,
-      metalness: 0.08
+      color: '#c2c8d0',
+      roughness: 0.88,
+      metalness: 0.06
     }));
-    this.tunnelRibMat = tMat(mat('#334155', 0.44, 0.72));
-    this.tunnelDarkSteelMat = tMat(mat('#1e293b', 0.42, 0.76));
+    this.tunnelRibMat = tMat(mat('#303b48', 0.46, 0.7));
+    this.tunnelDarkSteelMat = tMat(mat('#1d2633', 0.44, 0.74));
     this.brightSteelRailMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#cbd5e1', metalness: 0.94, roughness: 0.2, envMapIntensity: 1.55
+      color: '#c4cdd6', metalness: 0.92, roughness: 0.22, envMapIntensity: 1.5
     }));
     this.sosRedMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#dc2626', emissive: '#7f1d1d', emissiveIntensity: 0.45, roughness: 0.42, metalness: 0.25
+      color: '#b82525', emissive: '#6e1919', emissiveIntensity: 0.38, roughness: 0.48, metalness: 0.22
     }));
     this.warmFixtureMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#fff6d8', emissive: '#ffcf70', emissiveIntensity: 1.85, roughness: 0.2
+      color: '#fff1cc', emissive: '#f5be5b', emissiveIntensity: 1.45, roughness: 0.22
     }));
     this.lightConeMat = tMat(new THREE.MeshBasicMaterial({
-      color: '#ffe5a8', transparent: true, opacity: 0.065, blending: THREE.AdditiveBlending, depthWrite: false
+      color: '#ffe0a3', transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false
     }));
     this.tunnelLedMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#e0f2fe', emissive: '#7dd3fc', emissiveIntensity: 0.95, roughness: 0.2
+      color: '#cde5f5', emissive: '#58b4e3', emissiveIntensity: 0.52, roughness: 0.26
     }));
-    this.chajjaMat = tMat(mat('#e2d9c8', 0.82, 0.04));
+    this.chajjaMat = tMat(mat('#d6ccb8', 0.86, 0.02));
     this.terracottaRoofMat = tMat(new THREE.MeshStandardMaterial({
-      map: textures.terracottaRoof, bumpMap: textures.terracottaBump, bumpScale: 0.075, roughness: 0.84, metalness: 0.04
+      map: textures.terracottaRoof, bumpMap: textures.terracottaBump, bumpScale: 0.075, roughness: 0.86, metalness: 0.03
     }));
     this.seaWaterMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#0c4a6e', emissive: '#082f49', emissiveIntensity: 0.22, roughness: 0.1, metalness: 0.86, envMapIntensity: 1.45
+      color: '#114461', emissive: '#082638', emissiveIntensity: 0.18, roughness: 0.12, metalness: 0.84, envMapIntensity: 1.4
     }));
-    this.sandstoneMat = tMat(mat('#c89c6c', 0.84, 0.04));
-    this.sandstoneTrimMat = tMat(mat('#e6c9a2', 0.78, 0.04));
-    this.artDecoMat = tMat(mat('#efe5d1', 0.76, 0.06));
+    this.sandstoneMat = tMat(mat('#b88e64', 0.86, 0.03));
+    this.sandstoneTrimMat = tMat(mat('#d9be9a', 0.82, 0.03));
+    this.artDecoMat = tMat(mat('#e3d9c6', 0.8, 0.04));
     this.marineLampMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#fff7cc', emissive: '#ffbe3d', emissiveIntensity: 1.15, roughness: 0.2
+      color: '#fff2c2', emissive: '#e8aa38', emissiveIntensity: 0.95, roughness: 0.22
     }));
-    this.sandMat = tMat(mat('#efd29a', 0.92, 0.02));
+    this.sandMat = tMat(mat('#d9be93', 0.94, 0.01));
     this.turquoiseSeaMat = tMat(new THREE.MeshStandardMaterial({
-      color: '#0891b2', emissive: '#0e7490', emissiveIntensity: 0.22, roughness: 0.1, metalness: 0.82, envMapIntensity: 1.4
+      color: '#15748c', emissive: '#0c4f61', emissiveIntensity: 0.18, roughness: 0.12, metalness: 0.8, envMapIntensity: 1.38
     }));
-    this.terracottaMat = tMat(mat('#b45339', 0.84, 0.04));
-    this.snowMat = tMat(mat('#f1f5f9', 0.76, 0.06));
-    this.rockMat = tMat(mat('#475569', 0.92, 0.04));
-    this.pineMat = tMat(mat('#14532d', 0.88, 0.02));
-    this.woodRailMat = tMat(mat('#784421', 0.86, 0.04));
-    this.teakMat = tMat(mat('#4a2a16', 0.78, 0.06));
-    this.villaWhiteMat = tMat(mat('#f7f1e3', 0.78, 0.03));
-    this.shackMats = ['#f97316', '#ec4899', '#facc15', '#06b6d4', '#22c55e'].map((c) => tMat(mat(c, 0.76, 0.05)));
-    this.umbrellaMats = ['#ef4444', '#0ea5e9', '#f59e0b', '#10b981'].map((c) => tMat(mat(c, 0.68, 0.04)));
+    this.terracottaMat = tMat(mat('#a34d37', 0.86, 0.03));
+    this.snowMat = tMat(mat('#e5ebf2', 0.8, 0.04));
+    this.rockMat = tMat(mat('#45505e', 0.94, 0.03));
+    this.pineMat = tMat(mat('#1f4d2e', 0.9, 0.01));
+    this.woodRailMat = tMat(mat('#693e22', 0.88, 0.03));
+    this.teakMat = tMat(mat('#4a2d1b', 0.82, 0.04));
+    this.villaWhiteMat = tMat(mat('#eae3d5', 0.82, 0.02));
+    this.shackMats = ['#c96f3d', '#b85c6e', '#c9a24b', '#3f7f8f', '#4d7d5c'].map((c) => tMat(mat(c, 0.82, 0.03)));
+    this.umbrellaMats = ['#b3433b', '#346e8e', '#c28d38', '#3b7a62'].map((c) => tMat(mat(c, 0.76, 0.02)));
     this.mapZones = ['railway', 'marinedrive', 'skyline', 'flyover', 'tunnel', 'bazaar', 'metro'];
 
     this.foliageMats = [
-      tMat(mat('#2d8a4e', 0.82)),
-      tMat(mat('#3ca35a', 0.82)),
-      tMat(mat('#1f6b3a', 0.85))
+      tMat(mat('#355c3c', 0.88)),
+      tMat(mat('#426d44', 0.88)),
+      tMat(mat('#2a4a31', 0.9))
     ];
-    this.buntingMats = ['#ff9933', '#ffd166', '#e63946', '#138808', '#ff6b1a'].map((c) =>
+    this.buntingMats = ['#d97b29', '#d9a841', '#b33939', '#256e35', '#c95c24'].map((c) =>
       tMat(new THREE.MeshBasicMaterial({ color: c }))
     );
-    this.crateMats = ['#ff9f1c', '#e71d36', '#2ec4b6', '#ffbf69'].map((c) =>
-      tMat(mat(c, 0.75))
+    this.crateMats = ['#b87432', '#9b3b37', '#3a7c7a', '#b5935c'].map((c) =>
+      tMat(mat(c, 0.82))
     );
     this.roofTrimMat = tMat(mat('#fff1d6', 0.8));
     this.platMat = tMat(new THREE.MeshStandardMaterial({
@@ -5885,15 +5903,15 @@ class CityWorld {
     this.seaLinkPylonGeo = tGeo(new THREE.CylinderGeometry(0.42, 0.88, 22, 6));
     this.cableGeo = tGeo(new THREE.CylinderGeometry(0.055, 0.055, 18, 5));
 
-    // Grand vaulted Mumbai Metro Tunnel geometry (generous 11.4m headroom for Jetpack!)
-    this.tunnelWallGeo = tGeo(new THREE.BoxGeometry(1.1, 8.8, this.chunkLen));
+    // Grand vaulted Mumbai Metro Tunnel geometry (raised +1.8m: 13.35m crown, 12.58m arch, 10.79m fan clearance!)
+    this.tunnelWallGeo = tGeo(new THREE.BoxGeometry(1.1, 10.6, this.chunkLen));
     this.tunnelArchGeo = tGeo(new THREE.TorusGeometry(8.1, 0.52, 7, 18, Math.PI));
     this.tunnelRoofShellGeo = tGeo(new THREE.CylinderGeometry(8.35, 8.35, this.chunkLen, 16, 1, true, 0, Math.PI));
     this.tunnelRoofShellGeo.rotateZ(Math.PI / 2);
     this.tunnelRoofShellGeo.rotateY(Math.PI / 2);
     this.tunnelWalkGeo = tGeo(new THREE.BoxGeometry(1.65, 0.52, this.chunkLen));
-    this.tunnelColGeo = tGeo(new THREE.BoxGeometry(0.55, 4.1, 0.72));
-    this.tunnelPlinthGeo = tGeo(new THREE.BoxGeometry(0.9, 1.15, 1.05));
+    this.tunnelColGeo = tGeo(new THREE.BoxGeometry(0.62, 6.25, 0.78));
+    this.tunnelPlinthGeo = tGeo(new THREE.BoxGeometry(0.92, 1.18, 1.08));
     this.tunnelPipeGeo = tGeo(new THREE.CylinderGeometry(0.14, 0.14, this.chunkLen, 8));
     this.tunnelPipeGeo.rotateX(Math.PI / 2);
     this.tunnelHandrailGeo = tGeo(new THREE.CylinderGeometry(0.045, 0.045, this.chunkLen, 6));
@@ -5904,7 +5922,7 @@ class CityWorld {
     this.tunnelFanHubGeo = tGeo(new THREE.CylinderGeometry(0.24, 0.24, 0.55, 10));
     this.tunnelFanHubGeo.rotateX(Math.PI / 2);
     this.tunnelFixtureGeo = tGeo(new THREE.BoxGeometry(2.6, 0.24, 0.9));
-    this.tunnelConeGeo = tGeo(new THREE.ConeGeometry(2.65, 5.8, 8, 1, true));
+    this.tunnelConeGeo = tGeo(new THREE.ConeGeometry(2.65, 6.8, 8, 1, true));
     this.tunnelSosGeo = tGeo(new THREE.BoxGeometry(0.32, 0.95, 0.58));
     this.tunnelCatEyeGeo = tGeo(new THREE.BoxGeometry(0.12, 0.08, 0.24));
     // Real 3D running steel rail + raised sleeper geometry for railway & tunnel tracks
@@ -6624,9 +6642,9 @@ class CityWorld {
 
   // ZONE 5: AAA Realistic Vaulted Mumbai Metro Rail Tunnel (Hardware-Instanced for 60 FPS on Android!)
   _populateTunnel(group) {
-    // Curved precast segmental concrete bored vault shell (tall 11.4m headroom for Jetpack!)
+    // Curved precast segmental concrete bored vault shell (raised 13.35m crown, 12.58m arch, 10.79m jet fan clearance!)
     const shell = new THREE.Mesh(this.tunnelRoofShellGeo, this.tunnelWallMat);
-    shell.position.set(0, 3.2, 0);
+    shell.position.set(0, 5.0, 0);
     group.add(shell);
 
     const walls = [];
@@ -6650,10 +6668,10 @@ class CityWorld {
     const fanLeds = [];
 
     // Sub-crown dark steel spine cable tray
-    sideTrays.push([0, 11.05, 0, 1.2, 0.2, this.chunkLen]);
+    sideTrays.push([0, 12.85, 0, 1.2, 0.2, this.chunkLen]);
 
     [-1, 1].forEach((side) => {
-      walls.push([side * (this.roadWidth / 2 + 2.85), 4.4, 0]);
+      walls.push([side * (this.roadWidth / 2 + 2.85), 5.3, 0]);
       walks.push([side * (this.roadWidth / 2 + 1.15), 0.26, 0]);
       safeties.push([side * (this.roadWidth / 2 + 0.4), 0.54, 0]);
 
@@ -6663,9 +6681,9 @@ class CityWorld {
       [-13.5, -4.5, 4.5, 13.5].forEach((pz) => posts.push([railX, 1.04, pz]));
 
       // Dual industrial steel power conduits & cable trays along upper shoulder
-      pipesSteel.push([side * (this.roadWidth / 2 + 2.15), 5.2, 0]);
-      pipesDark.push([side * (this.roadWidth / 2 + 2.15), 5.75, 0]);
-      sideTrays.push([side * (this.roadWidth / 2 + 2.05), 4.72, 0, 0.55, 0.14, this.chunkLen]);
+      pipesSteel.push([side * (this.roadWidth / 2 + 2.15), 6.32, 0]);
+      pipesDark.push([side * (this.roadWidth / 2 + 2.15), 6.88, 0]);
+      sideTrays.push([side * (this.roadWidth / 2 + 2.05), 5.82, 0, 0.55, 0.14, this.chunkLen]);
 
       // Subtle glowing cyan emergency guidance strip along tunnel wall
       sideLeds.push([side * (this.roadWidth / 2 + 2.24), 2.85, 0, 0.12, 0.18, this.chunkLen - 1]);
@@ -6678,29 +6696,30 @@ class CityWorld {
     });
 
     // Rhythmic heavy steel I-beam ribs + vertical H-columns + concrete plinths every 9m
+    // Pillars sit at ±7.73m (2.38m clear of road edge) and connect solidly from plinth (0..1.18m) into arch rib (6.9..7.9m)
     [-13.5, -4.5, 4.5, 13.5].forEach((rz) => {
-      ribs.push([0, 3.2, rz]);
+      ribs.push([0, 5.0, rz]);
       [-1, 1].forEach((side) => {
-        const colX = side * (this.roadWidth / 2 + 2.28);
-        cols.push([colX, 2.55, rz]);
-        plinths.push([colX, 0.58, rz]);
+        const colX = side * (this.roadWidth / 2 + 2.38);
+        cols.push([colX, 4.22, rz]);
+        plinths.push([colX, 0.59, rz]);
       });
     });
 
     // Armored recessed ceiling fluorescent fixtures
     [-12, 0, 12].forEach((lz) => {
-      fixHousings.push([0, 10.68, lz]);
-      fixDiffusers.push([0, 10.52, lz, 2.3, 0.12, 0.56]);
+      fixHousings.push([0, 12.48, lz]);
+      fixDiffusers.push([0, 12.32, lz, 2.3, 0.12, 0.56]);
     });
 
-    // Compact crisp volumetric warm light cones (2 per chunk to keep overdraw super low on mobile!)
-    this._addInstanced(group, this.tunnelConeGeo, this.lightConeMat, [[0, 7.62, -12], [0, 7.62, 12]]);
+    // Compact crisp volumetric warm light cones (apex meets ceiling diffuser at y=12.32)
+    this._addInstanced(group, this.tunnelConeGeo, this.lightConeMat, [[0, 8.92, -12], [0, 8.92, 12]]);
 
-    // Twin overhead axial ventilation jet fans hung from vaulted crown
+    // Twin overhead axial ventilation jet fans hung from vaulted crown (bottom clearance y=10.72m)
     [-3.1, 3.1].forEach((fx) => {
-      fanShells.push([fx, 9.75, -6]);
-      fanHubs.push([fx, 9.75, -6]);
-      fanLeds.push([fx, 9.02, -5.08]);
+      fanShells.push([fx, 11.45, -6]);
+      fanHubs.push([fx, 11.45, -6]);
+      fanLeds.push([fx, 10.72, -5.08]);
     });
 
     this._addInstanced(group, this.tunnelWallGeo, this.tunnelWallBoxMat, walls, true);
@@ -8763,11 +8782,32 @@ class IndianCityRunnerEngine {
     else this.state.bufferedJump = 0.16;
   }
 
+  _isInTunnel(padZ = 3.5) {
+    const half = (this.world?.chunkLen || GAME_CONFIG.CHUNK_LENGTH) / 2 + padZ;
+    for (const c of (this.world?.chunks || [])) {
+      if (c.zone === 'tunnel' && Math.abs(c.z) <= half) return true;
+    }
+    return false;
+  }
+
+  _tunnelMaxPlayerY() {
+    const activeBoard = this.state.powerups.hoverboard > 0 ? this._activeBoardDef() : null;
+    const rideOffset = (this.activeRideMesh && activeBoard?.yOffset) ? activeBoard.yOffset : 0;
+    // Safe clear ceiling inside raised tunnel (10.72m jet fan bottom - 1.78m runner head - margin)
+    return Math.max(2.0, 7.4 - rideOffset);
+  }
+
   _executeJump() {
     const isSuper = this.state.powerups.superJump > 0;
     const board = this.state.powerups.hoverboard > 0 ? this._activeBoardDef() : null;
     const jumpMult = board?.jumpMult || 1.0;
-    this.state.vy = (isSuper ? GAME_CONFIG.SUPER_JUMP_VELOCITY : GAME_CONFIG.JUMP_VELOCITY) * jumpMult;
+    let vy = (isSuper ? GAME_CONFIG.SUPER_JUMP_VELOCITY : GAME_CONFIG.JUMP_VELOCITY) * jumpMult;
+    if (this._isInTunnel(6.0)) {
+      const maxPeak = Math.max(2.0, this._tunnelMaxPlayerY() - 0.25);
+      const maxVy = Math.sqrt(2 * GAME_CONFIG.GRAVITY * maxPeak);
+      vy = Math.min(vy, maxVy);
+    }
+    this.state.vy = vy;
     this.state.isGrounded = false;
     this.state.isSliding = false;
     this.state.slideTimer = 0;
@@ -8972,6 +9012,13 @@ class IndianCityRunnerEngine {
     };
     this._onContextRestored = () => {
       this._contextLost = false;
+      this.lastTime = performance.now();
+      if (this._envRT) { this._envRT.dispose(); this._envRT = null; }
+      if (this._pmrem) { this._pmrem.dispose(); this._pmrem = null; }
+      if (this.sunLight?.shadow?.map) {
+        this.sunLight.shadow.map.dispose();
+        this.sunLight.shadow.map = null;
+      }
       this.applyEnvironment();
       this.handleResize();
     };
@@ -8989,6 +9036,7 @@ class IndianCityRunnerEngine {
 
     this._onVisibility = () => {
       if (document.hidden && this.state.mode === 'playing') this.pauseGame();
+      else if (!document.hidden) this.lastTime = performance.now();
     };
     document.addEventListener('visibilitychange', this._onVisibility);
   }
@@ -9430,9 +9478,14 @@ class IndianCityRunnerEngine {
     if (st.bufferedSlide > 0) st.bufferedSlide = Math.max(0, st.bufferedSlide - dt);
     if (!st.isGrounded && st.coyoteTimer > 0) st.coyoteTimer = Math.max(0, st.coyoteTimer - dt);
 
+    const inTunnel = this._isInTunnel(3.5);
+    const tunnelMaxY = inTunnel ? this._tunnelMaxPlayerY() : Infinity;
+
     if (jetActive) {
-      // Smoothly lift and cruise above trains, cars & bridges
-      st.y += (GAME_CONFIG.JETPACK_CRUISE_Y - st.y) * (1 - Math.exp(-6.5 * dt));
+      // Smoothly lift and cruise above trains, cars & bridges while staying safely inside tunnels
+      const jetTargetY = Math.min(GAME_CONFIG.JETPACK_CRUISE_Y, tunnelMaxY);
+      st.y += (jetTargetY - st.y) * (1 - Math.exp(-6.5 * dt));
+      if (inTunnel && st.y > tunnelMaxY) st.y = tunnelMaxY;
       st.vy = 0;
       st.isGrounded = false;
       st.isSliding = false;
@@ -9444,6 +9497,10 @@ class IndianCityRunnerEngine {
       const g = st.bufferedSlide > 0 ? GAME_CONFIG.FAST_FALL_GRAVITY : GAME_CONFIG.GRAVITY;
       st.vy -= g * dt;
       st.y += st.vy * dt;
+      if (inTunnel && st.y > tunnelMaxY) {
+        st.y = tunnelMaxY;
+        if (st.vy > 0) st.vy = 0;
+      }
       if (st.y <= 0) {
         st.y = 0; st.vy = 0; st.isGrounded = true; st.superJumping = false; st.airTime = 0;
         st.landTimer = 0.2;
@@ -9660,14 +9717,16 @@ class IndianCityRunnerEngine {
     // Cinematic intro swoosh transitioning into smooth third-person chase camera
     const introEase = st.introTimer > 0 ? Math.pow(st.introTimer / 1.05, 2) : 0;
     const targetCamX = st.x * 0.62 + introEase * 2.4;
-    const targetCamY = 4.6 + st.y * (jetActive ? 0.8 : 0.42) - (st.isSliding ? 0.55 : 0) - introEase * 1.1;
+    let targetCamY = 4.6 + st.y * (jetActive ? 0.8 : 0.42) - (st.isSliding ? 0.55 : 0) - introEase * 1.1;
+    if (inTunnel) targetCamY = Math.min(targetCamY, 9.2);
     const targetCamZ = 8.9 + (st.powerups.speed > 0 || jetActive ? 1.35 : 0) - introEase * 1.9;
     this.camera.position.x += (targetCamX - this.camera.position.x) * (1 - Math.exp(-8 * dt));
     this.camera.position.y += (targetCamY - this.camera.position.y) * (1 - Math.exp(-6 * dt));
     this.camera.position.z += (targetCamZ - this.camera.position.z) * (1 - Math.exp(-6 * dt));
     this.camera.position.x += (Math.random() - 0.5) * st.shakeIntensity;
     this.camera.position.y += (Math.random() - 0.5) * st.shakeIntensity;
-    this.camera.lookAt(st.x * 0.35, 2.15 + st.y * (jetActive ? 0.72 : 0.25), -11.5);
+    const lookY = inTunnel ? Math.min(2.15 + st.y * (jetActive ? 0.65 : 0.25), 7.8) : 2.15 + st.y * (jetActive ? 0.72 : 0.25);
+    this.camera.lookAt(st.x * 0.35, lookY, -11.5);
     // Subtle dynamic chase-camera bank roll during snappy lane switches
     this.camera.rotation.z += THREE.MathUtils.clamp(-st.vx * 0.0028, -0.045, 0.045);
 
@@ -9794,36 +9853,47 @@ class IndianCityRunnerEngine {
     const dt = Math.min(rawDt, 0.05);
     this.lastTime = now;
 
-    if (this.state.mode === 'playing') {
-      this._updatePlaying(dt);
-      this.particles.update(dt);
+    try {
+      if (this.state.mode === 'playing') {
+        this._updatePlaying(dt);
+        this.particles.update(dt);
 
-      // Automatic quality guard keeps gameplay smooth on budget Android Chrome
-      if (this.settings.quality === 'auto' && this.qualityKey !== 'low' && rawDt < 0.25) {
-        this._fpsAccum += rawDt;
-        this._fpsFrames++;
-        if (this._fpsAccum >= 1.0) {
-          const fps = this._fpsFrames / this._fpsAccum;
-          this._fpsAccum = 0;
-          this._fpsFrames = 0;
-          if (fps < 34) {
-            this._lowFpsTimer += 1;
-            if (this._lowFpsTimer >= 2.5) {
-              this._lowFpsTimer = 0;
-              this._stepDownAutoQuality();
+        // Automatic quality guard keeps gameplay smooth & cool on budget Android Chrome
+        if (this.settings.quality === 'auto' && this.qualityKey !== 'low' && rawDt < 0.25) {
+          this._fpsAccum += rawDt;
+          this._fpsFrames++;
+          if (this._fpsAccum >= 1.0) {
+            const fps = this._fpsFrames / this._fpsAccum;
+            this._fpsAccum = 0;
+            this._fpsFrames = 0;
+            if (fps < 32) {
+              this._lowFpsTimer += 1;
+              if (this._lowFpsTimer >= 2.0) {
+                this._lowFpsTimer = 0;
+                this._stepDownAutoQuality();
+              }
+            } else {
+              this._lowFpsTimer = Math.max(0, this._lowFpsTimer - 1);
             }
-          } else {
-            this._lowFpsTimer = Math.max(0, this._lowFpsTimer - 1);
           }
         }
       }
-    }
-    else if (this.state.mode === 'menu') { this._updateMenu(dt); this.particles.update(dt); }
-    else if (this.state.mode === 'customize') { this._updateCustomize(dt); }
-    else if (this.state.mode === 'showroom') { this._updateShowroom(dt); }
-    else if (this.state.mode === 'gameover') { this._updateGameOver(dt); this.particles.update(dt); }
+      else if (this.state.mode === 'menu') { this._updateMenu(dt); this.particles.update(dt); }
+      else if (this.state.mode === 'customize') { this._updateCustomize(dt); }
+      else if (this.state.mode === 'showroom') { this._updateShowroom(dt); }
+      else if (this.state.mode === 'gameover') { this._updateGameOver(dt); this.particles.update(dt); }
 
-    this.renderer.render(this.scene, this.camera);
+      this.renderer.render(this.scene, this.camera);
+      this._renderErrorCount = 0;
+    } catch (err) {
+      this._renderErrorCount = (this._renderErrorCount || 0) + 1;
+      if (this._renderErrorCount === 1 || this._renderErrorCount % 60 === 0) {
+        console.error('Frame loop recovered from error:', err);
+      }
+      if (this._renderErrorCount === 3 && this.qualityKey !== 'low') {
+        this._stepDownAutoQuality();
+      }
+    }
   }
 
   _emitHud() {
@@ -9876,6 +9946,7 @@ class IndianCityRunnerEngine {
     if (this._envRT) this._envRT.dispose();
     if (this._pmrem) this._pmrem.dispose();
     this.runner.dispose?.();
+    this.police.dispose?.();
     this.world.dispose();
     this.weather.dispose();
     this.obstacleFactory.dispose();
