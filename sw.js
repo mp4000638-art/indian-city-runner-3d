@@ -1,4 +1,4 @@
-const CACHE_NAME = 'indian-city-runner-3d-standalone-v10';
+const CACHE_NAME = 'indian-city-runner-3d-standalone-v11';
 const STATIC_ASSETS = [
   './',
   './index.html',
