@@ -691,6 +691,44 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
 .loading-screen { z-index: 60; }
 .police-vignette { z-index: 6; pointer-events: none !important; }
 
+
+/* === MEGA UPDATE v9 UI POLISH === */
+.tab-row { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; }
+.tab-row::-webkit-scrollbar { display: none; }
+.tab-btn { flex: 0 0 auto; white-space: nowrap; min-width: 68px; padding: 8px 11px; }
+.tile-boss { border-color: rgba(248, 113, 113, 0.55); background: linear-gradient(160deg, rgba(127, 29, 29, 0.72), rgba(14, 16, 28, 0.85)); }
+.tile-maps { border-color: rgba(56, 189, 248, 0.55); background: linear-gradient(160deg, rgba(12, 74, 110, 0.72), rgba(14, 16, 28, 0.85)); }
+.hud-map-chip {
+  font-size: 0.7rem; font-weight: 800; color: #e0f2fe;
+  background: rgba(12, 16, 30, 0.68); border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px; padding: 3px 9px; align-self: flex-start;
+  letter-spacing: 0.02em;
+}
+.hud-boss-bar {
+  position: fixed; top: calc(74px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+  width: min(320px, calc(100vw - 32px));
+  background: rgba(24, 10, 14, 0.84); border: 1px solid rgba(248, 113, 113, 0.6);
+  border-radius: 14px; padding: 6px 12px; z-index: 11; pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.boss-bar-top { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 900; color: #fecaca; margin-bottom: 4px; }
+.boss-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.boss-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #facc15); transition: width 0.08s linear; }
+.section-label {
+  font-size: 0.78rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #fde68a; margin: 12px 0 6px; padding-left: 2px;
+}
+.map-card { border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.25); }
+.map-card.selected { border: 2px solid #facc15; box-shadow: 0 0 14px rgba(250, 204, 21, 0.35); }
+@keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.logo-card { animation: logoFloat 3.6s ease-in-out infinite; }
+.btn-play { animation: pulsePlay 2.2s ease-in-out infinite; }
+@keyframes pulsePlay { 0%, 100% { box-shadow: 0 10px 26px rgba(255, 107, 26, 0.45); } 50% { box-shadow: 0 12px 34px rgba(255, 203, 5, 0.65); } }
+@media (max-width: 390px) {
+  .feature-grid { gap: 6px; }
+  .tile-btn { min-height: 52px; font-size: 0.7rem; }
+}
+
     </style>
   </head>
   <body>
@@ -756,7 +794,7 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
               <span class="logo-top">INDIAN CITY</span>
               <span class="logo-main">RUNNER <em>3D</em></span>
             </h1>
-            <p class="logo-sub">Indian Railways • Metro • Modern City</p>
+            <p class="logo-sub">5 Indian Maps • 5 Hoverboards • Boss Chase</p>
           </div>
         </div>
 
@@ -772,6 +810,12 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
             </button>
             <button id="btn-vehicles" class="tile-btn" type="button">
               <span class="t-ico">🏎️</span><span>Vehicles</span>
+            </button>
+            <button id="btn-maps" class="tile-btn tile-maps" type="button">
+              <span class="t-ico">🗺️</span><span>Maps</span>
+            </button>
+            <button id="btn-boss" class="tile-btn tile-boss" type="button">
+              <span class="t-ico">🚨</span><span>Boss</span>
             </button>
             <button id="btn-shop" class="tile-btn" type="button">
               <span class="t-ico">🛒</span><span>Shop</span>
@@ -824,9 +868,11 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
           </div>
           <div class="tab-row">
             <button id="tab-characters" class="tab-btn active" type="button">Heroes (10)</button>
-            <button id="tab-outfits" class="tab-btn" type="button">Skins</button>
-            <button id="tab-hair" class="tab-btn" type="button">Hair</button>
-            <button id="tab-boards" class="tab-btn" type="button">Boards</button>
+            <button id="tab-outfits" class="tab-btn" type="button">Skins (8)</button>
+            <button id="tab-hair" class="tab-btn" type="button">Hair (7)</button>
+            <button id="tab-shoes" class="tab-btn" type="button">Shoes (5)</button>
+            <button id="tab-gear" class="tab-btn" type="button">Gear (5)</button>
+            <button id="tab-boards" class="tab-btn" type="button">Boards (5)</button>
           </div>
           <div id="char-filter-row" class="snap-row">
             <button id="filter-all" class="chip-pill active" type="button">All (10)</button>
@@ -880,6 +926,11 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
           </div>
         </div>
 
+        <div id="hud-boss-bar" class="hud-boss-bar hidden" aria-live="polite">
+          <div class="boss-bar-top"><span id="hud-boss-title">🚨 BOSS CHASE</span><span id="hud-boss-text">0/420m</span></div>
+          <div class="boss-track"><div id="hud-boss-fill" class="boss-fill"></div></div>
+        </div>
+        <div id="hud-map-chip" class="hud-map-chip">Mumbai City</div>
         <div id="powerup-bar" class="powerup-bar" aria-live="polite"></div>
 
         <button id="btn-hoverboard" class="hoverboard-fab" type="button" aria-label="Activate Hoverboard"><span>🛹</span><span id="hoverboard-count">3</span></button>
@@ -948,10 +999,14 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
       <section id="modal-missions" class="overlay-screen modal-backdrop hidden" aria-label="Daily Missions">
         <div class="modal-card modal-scroll">
           <div class="modal-header">
-            <h2>🎯 DAILY MISSIONS</h2>
+            <h2>🎯 MISSIONS &amp; CHEST</h2>
             <button id="btn-close-missions" class="btn-close" type="button" aria-label="Close">✕</button>
           </div>
+          <div id="free-chest-box"></div>
+          <div class="section-label">Daily Missions</div>
           <div id="missions-list"></div>
+          <div class="section-label">Weekly Challenges</div>
+          <div id="weekly-list"></div>
         </div>
       </section>
 
@@ -1085,6 +1140,32 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
         </div>
       </section>
 
+      <!-- INDIAN MAPS SELECTION MODAL -->
+      <section id="modal-maps" class="overlay-screen modal-backdrop hidden" aria-label="Select Indian Map">
+        <div class="modal-card modal-scroll">
+          <div class="modal-header">
+            <h2>🗺️ INDIAN MAPS</h2>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="stat-chip" style="padding:4px 10px"><span class="coin-dot">₹</span><strong id="maps-coins">0</strong></div>
+              <button id="btn-close-maps" class="btn-close" type="button" aria-label="Close">✕</button>
+            </div>
+          </div>
+          <div id="maps-grid" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- BOSS TRAIN CHASE MODAL -->
+      <section id="modal-boss" class="overlay-screen modal-backdrop hidden" aria-label="Boss Train Chase">
+        <div class="modal-card modal-scroll">
+          <div class="modal-header">
+            <h2>🚨 BOSS TRAIN CHASE</h2>
+            <button id="btn-close-boss" class="btn-close" type="button" aria-label="Close">✕</button>
+          </div>
+          <p class="howto-note" style="margin-top:0">Survive nonstop Express trains, railway gates &amp; aggressive police chases to win huge bonus coins!</p>
+          <div id="boss-list" class="list-stack"></div>
+        </div>
+      </section>
+
       <section id="modal-howto" class="overlay-screen modal-backdrop hidden" aria-label="How to Play">
         <div class="modal-card modal-scroll">
           <div class="modal-header">
@@ -1114,7 +1195,7 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
           <div class="howto-section">
             <h3>Modern City Features</h3>
             <p class="howto-note">
-              Explore 7 seamless Mumbai &amp; Indian city zones — Marine Drive &amp; Gateway Arch, Mumbai Metro Stations (with Mumbai Local trains!), Vaulted Rail Tunnels, Sea-Link Cable-Stayed Bridge, Glass Skyscraper Skyline, Bazaar Street, and Metro Boulevard — plus 10 Heroes, Garuda R-1000 Superbike, Hoverboard Skins, and Career Badges!
+              Race across 5 unique Indian maps — Mumbai City, Pune City, Goa Beach, Delhi City &amp; Himalayan Mountain Road — with 5 unique 3D Hoverboards (speed, jump, magnet &amp; shield perks), Railway Crossing Gates, Boss Train Chase missions, Free Reward Chest, Weekly Challenges, 10 Heroes, Shoes, 3D Gear, and 12 Achievements!
             </p>
           </div>
           <button id="btn-howto-done" class="btn btn-primary" type="button">GOT IT — LET'S RUN!</button>
@@ -1171,7 +1252,7 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
         loadingScreen.classList.add('hidden');
 
 // === src/game/config.js ===
-const { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, HOVERBOARD_SKINS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META } = (() => {
+const { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, SHOES, ACCESSORIES, HAIRSTYLES, HOVERBOARD_SKINS, MAPS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, WEEKLY_CHALLENGES, BOSS_CHALLENGES, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META } = (() => {
 const GAME_CONFIG = {
   LANE_WIDTH: 3.1,
   LANE_COUNT: 3,
@@ -1225,6 +1306,7 @@ const GAME_CONFIG = {
     META: 'icr3d_meta_v2'
   }
 };
+
 const DEFAULT_SETTINGS = {
   quality: 'auto',   // 'auto' | 'low' | 'medium' | 'high' | 'ultra'
   theme: 'golden',   // 'day' | 'golden' | 'sunset' | 'evening' | 'night'
@@ -1233,6 +1315,7 @@ const DEFAULT_SETTINGS = {
   sfx: true,
   controls: 'show'   // 'show' | 'auto' | 'hide'
 };
+
 const THEME_PALETTES = {
   day: {
     label: 'Morning Sunlight',
@@ -1345,6 +1428,7 @@ const THEME_PALETTES = {
     roadMetalness: 0.38
   }
 };
+
 const WEATHER_MODES = {
   sunny:     { label: 'Clear / Sunny',    rainCount: 0,    fogScale: 1.0,  wetRoad: false, forceNight: false, skyDim: 1.0 },
   rain:      { label: 'Light Rain',       rainCount: 380,  fogScale: 0.92, wetRoad: true,  forceNight: false, skyDim: 0.9 },
@@ -1352,6 +1436,7 @@ const WEATHER_MODES = {
   fog:       { label: 'Soft Mist',        rainCount: 0,    fogScale: 0.72, wetRoad: false, forceNight: false, skyDim: 0.95 },
   nightRain: { label: 'Neon Night Rain',  rainCount: 700,  fogScale: 0.82, wetRoad: true,  forceNight: true,  skyDim: 0.96 }
 };
+
 const QUALITY_PRESETS = {
   low: {
     pixelRatioCap: 1.0,
@@ -1398,6 +1483,7 @@ const QUALITY_PRESETS = {
     fogFar: 290
   }
 };
+
 function detectAutoQuality() {
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const cores = navigator.hardwareConcurrency || 4;
@@ -1407,6 +1493,7 @@ function detectAutoQuality() {
   if (isMobile) return 'high';
   return 'high';
 }
+
 function resolveQuality(setting) {
   if (setting === 'low' || setting === 'medium' || setting === 'high' || setting === 'ultra') {
     return setting;
@@ -1491,15 +1578,34 @@ const CHARACTERS = [
   }
 ];
 
-// === CHARACTER CUSTOMIZATION (OUTFIT SKINS & HAIRSTYLES) ===
+// === CHARACTER CUSTOMIZATION (OUTFIT SKINS, SHOES, HAIRSTYLES & ACCESSORIES) ===
 const OUTFITS = [
-  { id: 'saffron',   name: 'Street Saffron',  price: 0,    jacket: '#ff6b1a', tee: '#ffd166', trim: '#0fa3a8', scarf: '#e63946', jeans: '#274c77', shoe: '#ffffff', vipOnly: false },
-  { id: 'cyber',     name: 'Cyber Teal',      price: 150,  jacket: '#0d9488', tee: '#e0f2fe', trim: '#22d3ee', scarf: '#f43f5e', jeans: '#1e293b', shoe: '#38bdf8', vipOnly: false },
-  { id: 'bkc',       name: 'BKC Executive',   price: 300,  jacket: '#f8fafc', tee: '#1e3a8a', trim: '#f59e0b', scarf: '#1d4ed8', jeans: '#334155', shoe: '#111827', vipOnly: false },
-  { id: 'cricket',   name: 'Stadium Hero',    price: 450,  jacket: '#1d4ed8', tee: '#ff9933', trim: '#38bdf8', scarf: '#ffcb05', jeans: '#1e40af', shoe: '#ff6b1a', vipOnly: false },
-  { id: 'midnight',  name: 'Midnight Racer',  price: 650,  jacket: '#18181b', tee: '#ef4444', trim: '#f59e0b', scarf: '#dc2626', jeans: '#27272a', shoe: '#ef4444', vipOnly: false },
-  { id: 'royalgold', name: 'Royal Gold VIP',  price: 0,    jacket: '#eab308', tee: '#1f2937', trim: '#fef08a', scarf: '#ff6b1a', jeans: '#1e293b', shoe: '#facc15', vipOnly: true }
+  { id: 'saffron',      name: 'Street Saffron',  price: 0,    jacket: '#ff6b1a', tee: '#ffd166', trim: '#0fa3a8', scarf: '#e63946', jeans: '#274c77', shoe: '#ffffff', vipOnly: false },
+  { id: 'cyber',        name: 'Cyber Teal',      price: 150,  jacket: '#0d9488', tee: '#e0f2fe', trim: '#22d3ee', scarf: '#f43f5e', jeans: '#1e293b', shoe: '#38bdf8', vipOnly: false },
+  { id: 'bkc',          name: 'BKC Executive',   price: 300,  jacket: '#f8fafc', tee: '#1e3a8a', trim: '#f59e0b', scarf: '#1d4ed8', jeans: '#334155', shoe: '#111827', vipOnly: false },
+  { id: 'cricket',      name: 'Stadium Hero',    price: 450,  jacket: '#1d4ed8', tee: '#ff9933', trim: '#38bdf8', scarf: '#ffcb05', jeans: '#1e40af', shoe: '#ff6b1a', vipOnly: false },
+  { id: 'goa_breeze',   name: 'Goa Beach',       price: 380,  jacket: '#06b6d4', tee: '#fef08a', trim: '#f97316', scarf: '#fb7185', jeans: '#f8fafc', shoe: '#fde047', vipOnly: false },
+  { id: 'himalaya_pro', name: 'Summit Parka',    price: 520,  jacket: '#334155', tee: '#f8fafc', trim: '#ef4444', scarf: '#facc15', jeans: '#0f172a', shoe: '#ef4444', vipOnly: false },
+  { id: 'midnight',     name: 'Midnight Racer',  price: 650,  jacket: '#18181b', tee: '#ef4444', trim: '#f59e0b', scarf: '#dc2626', jeans: '#27272a', shoe: '#ef4444', vipOnly: false },
+  { id: 'royalgold',    name: 'Royal Gold VIP',  price: 0,    jacket: '#eab308', tee: '#1f2937', trim: '#fef08a', scarf: '#ff6b1a', jeans: '#1e293b', shoe: '#facc15', vipOnly: true }
 ];
+
+const SHOES = [
+  { id: 'classic_white', name: 'Classic White',  price: 0,   shoe: '#ffffff', accent: '#ff6b1a' },
+  { id: 'saffron_blaze', name: 'Saffron Blaze',  price: 160, shoe: '#ff6b1a', accent: '#facc15' },
+  { id: 'neon_cyan',     name: 'Cyber Cyan',     price: 260, shoe: '#0f172a', accent: '#22d3ee' },
+  { id: 'crimson_pro',   name: 'Crimson Nitro',  price: 360, shoe: '#dc2626', accent: '#ffffff' },
+  { id: 'royal_gold',    name: 'Royal Gold',     price: 520, shoe: '#facc15', accent: '#1e293b', vipFree: true }
+];
+
+const ACCESSORIES = [
+  { id: 'none',       name: 'None',             price: 0,   icon: '—',  tag: 'Default' },
+  { id: 'aviators',   name: 'Aviator Shades',   price: 220, icon: '🕶️', tag: 'Cool' },
+  { id: 'headphones', name: 'Studio Beats',     price: 340, icon: '🎧', tag: 'Pro' },
+  { id: 'cap_gold',   name: 'Mumbai Gold Cap',  price: 420, icon: '🧢', tag: 'Street' },
+  { id: 'crown',      name: 'Legend Crown',     price: 780, icon: '👑', tag: 'Legendary', vipFree: true }
+];
+
 const HAIRSTYLES = [
   { id: 'spiky',    name: 'Modern Spiky',  price: 0,   color: '#1d1612' },
   { id: 'fade',     name: 'Sleek Fade',    price: 100, color: '#241c18' },
@@ -1510,12 +1616,22 @@ const HAIRSTYLES = [
   { id: 'bob',      name: 'Starlet Bob',   price: 220, color: '#1f1121', bandColor: '#facc15' }
 ];
 
-// === SPECIAL RIDE MODE: SELECTABLE 3D HOVERBOARD SKINS ===
+// === 5 UNIQUE 3D HOVERBOARDS (WITH REAL SPEED / JUMP / MAGNET / SHIELD PERKS) ===
 const HOVERBOARD_SKINS = [
-  { id: 'cyber_cyan',  name: 'Marine Pulse',   price: 0,   deck: '#0f172a', glow: '#22d3ee', tag: 'Starter' },
-  { id: 'solar_flame', name: 'Saffron Rocket', price: 350, deck: '#450a0a', glow: '#ff6b1a', tag: 'Street' },
-  { id: 'garuda_neon', name: 'Garuda Surge',   price: 650, deck: '#052e16', glow: '#4ade80', tag: 'Pro' },
-  { id: 'mumbai_gold', name: 'Sea Link Gold',  price: 950, deck: '#1c1917', glow: '#facc15', tag: 'Legendary', vipFree: true }
+  { id: 'cyber_cyan',    name: 'Marine Pulse',   price: 0,    deck: '#0f172a', glow: '#22d3ee', tag: 'Shield 15s',            duration: 15, speedMult: 1.0,  jumpMult: 1.0,  scoreMult: 1, magnet: false, shape: 'classic' },
+  { id: 'solar_flame',   name: 'Saffron Rocket', price: 350,  deck: '#450a0a', glow: '#ff6b1a', tag: '+12% Speed · 16s',      duration: 16, speedMult: 1.12, jumpMult: 1.0,  scoreMult: 1, magnet: false, shape: 'rocket' },
+  { id: 'garuda_neon',   name: 'Garuda Surge',   price: 650,  deck: '#052e16', glow: '#4ade80', tag: '+28% Jump · 18s',       duration: 18, speedMult: 1.05, jumpMult: 1.28, scoreMult: 1, magnet: false, shape: 'wing' },
+  { id: 'thunder_blade', name: 'Deccan Blade',   price: 820,  deck: '#1e1b4b', glow: '#a855f7', tag: 'Magnet · Shield 22s',   duration: 22, speedMult: 1.08, jumpMult: 1.0,  scoreMult: 1, magnet: true,  shape: 'twinfin' },
+  { id: 'mumbai_gold',   name: 'Sea Link Gold',  price: 1100, deck: '#1c1917', glow: '#facc15', tag: '+18% Speed · 2× Score', duration: 24, speedMult: 1.18, jumpMult: 1.12, scoreMult: 2, magnet: true,  shape: 'royal', vipFree: true }
+];
+
+// === 5 PLAYABLE INDIAN MAPS ===
+const MAPS = [
+  { id: 'mumbai',   name: 'Mumbai City',     price: 0,   icon: '🌆', tag: 'Sea Link & Marine Drive', theme: 'golden',  grad: 'linear-gradient(135deg,#0c4a6e,#f59e0b)', zones: ['railway', 'marinedrive', 'skyline', 'flyover', 'tunnel', 'bazaar', 'metro'] },
+  { id: 'pune',     name: 'Pune City',       price: 0,   icon: '🏛️', tag: 'Deccan Arches & IT Hub',  theme: 'day',     grad: 'linear-gradient(135deg,#15803d,#38bdf8)', zones: ['pune', 'metro', 'bazaar', 'railway', 'flyover'] },
+  { id: 'goa',      name: 'Goa Beach',       price: 400, icon: '🏖️', tag: 'Palms, Sand & Ocean',     theme: 'golden',  grad: 'linear-gradient(135deg,#06b6d4,#fde047)', zones: ['goa', 'goa', 'marinedrive', 'bazaar'] },
+  { id: 'delhi',    name: 'Delhi City',      price: 650, icon: '🕌', tag: 'Boulevard & Grand Arch',  theme: 'sunset',  grad: 'linear-gradient(135deg,#b45309,#ec4899)', zones: ['delhi', 'metro', 'skyline', 'railway', 'tunnel'] },
+  { id: 'himalaya', name: 'Himalayan Road',  price: 900, icon: '🏔️', tag: 'Snow Peaks & Pines',      theme: 'day',     grad: 'linear-gradient(135deg,#1e3a8a,#bae6fd)', zones: ['himalaya', 'himalaya', 'flyover', 'tunnel'] }
 ];
 
 // === ORIGINAL MODERN VEHICLE COLLECTION (SHOWROOM) ===
@@ -1555,16 +1671,35 @@ const DAILY_MISSIONS = [
   { id: 'powerup3',  label: 'Grab 3 Power-Ups',     stat: 'powerups',  target: 3,   reward: 160 }
 ];
 
-// === ACHIEVEMENTS (PERSISTENT CAREER BADGES) ===
+// === WEEKLY CHALLENGES ===
+const WEEKLY_CHALLENGES = [
+  { id: 'w_dist5k',   label: 'Run 5,000m this week',       stat: 'distance', target: 5000, reward: 600, boards: 2 },
+  { id: 'w_coins400', label: 'Collect 400 coins this week', stat: 'coins',    target: 400,  reward: 500, boards: 1 },
+  { id: 'w_jumps80',  label: 'Jump 80 times this week',     stat: 'jumps',    target: 80,   reward: 350, boards: 1 },
+  { id: 'w_boss2',    label: 'Win 2 Boss Chases',           stat: 'bossWins', target: 2,    reward: 750, boards: 2 }
+];
+
+// === BOSS CHALLENGE: SPECIAL TRAIN CHASE MISSIONS ===
+const BOSS_CHALLENGES = [
+  { id: 'boss_mumbai',   title: 'Mumbai Express Rush',   map: 'mumbai',   dist: 420, speed: 27, reward: 300, desc: 'Dodge nonstop Express, Local trains & crossing gates!' },
+  { id: 'boss_tunnel',   title: 'Tunnel Lockdown',       map: 'delhi',    dist: 600, speed: 30, reward: 500, desc: 'High-speed vaulted tunnel run with intense police chase!' },
+  { id: 'boss_himalaya', title: 'Himalayan Convoy',      map: 'himalaya', dist: 800, speed: 32, reward: 800, desc: 'Extreme mountain highway trucks, gates & construction waves!' }
+];
+
+// === ACHIEVEMENTS (12 PERSISTENT CAREER BADGES) ===
 const ACHIEVEMENTS = [
-  { id: 'first_run',    icon: '🏁', title: 'First Sprint',     desc: 'Complete your first city run',      stat: 'runs',      target: 1,    reward: 100 },
-  { id: 'dist_1k',      icon: '🌆', title: 'Marine Cruiser',   desc: 'Run 1,000m total distance',         stat: 'distance',  target: 1000, reward: 180 },
-  { id: 'dist_5k',      icon: '🌉', title: 'Sea Link Legend',  desc: 'Run 5,000m total distance',         stat: 'distance',  target: 5000, reward: 400 },
-  { id: 'coins_250',    icon: '💰', title: 'Bazaar Collector', desc: 'Collect 250 lifetime coins',        stat: 'coins',     target: 250,  reward: 200 },
-  { id: 'coins_1000',   icon: '👑', title: 'Mumbai Tycoon',    desc: 'Collect 1,000 lifetime coins',      stat: 'coins',     target: 1000, reward: 500 },
-  { id: 'nearmiss_15',  icon: '⚡', title: 'Daredevil',        desc: 'Score 15 lifetime near misses',     stat: 'nearMiss',  target: 15,   reward: 250 },
-  { id: 'heroes_3',     icon: '🧑‍🤝‍🧑', title: 'Squad Leader', desc: 'Unlock 3 different heroes',         stat: 'heroes',    target: 3,    reward: 300 },
-  { id: 'vehicles_5',   icon: '🏎️', title: 'Garage Baron',    desc: 'Own 5 showroom vehicles',           stat: 'vehicles',  target: 5,    reward: 350 }
+  { id: 'first_run',   icon: '🏁', title: 'First Sprint',      desc: 'Complete your first city run',      stat: 'runs',     target: 1,    reward: 100 },
+  { id: 'dist_1k',     icon: '🌆', title: 'Marine Cruiser',    desc: 'Run 1,000m total distance',         stat: 'distance', target: 1000, reward: 180 },
+  { id: 'dist_5k',     icon: '🌉', title: 'Sea Link Legend',   desc: 'Run 5,000m total distance',         stat: 'distance', target: 5000, reward: 400 },
+  { id: 'coins_250',   icon: '💰', title: 'Bazaar Collector',  desc: 'Collect 250 lifetime coins',        stat: 'coins',    target: 250,  reward: 200 },
+  { id: 'coins_1000',  icon: '👑', title: 'Mumbai Tycoon',     desc: 'Collect 1,000 lifetime coins',      stat: 'coins',    target: 1000, reward: 500 },
+  { id: 'jumps_50',    icon: '🦘', title: 'High Jumper',       desc: 'Jump 50 times across runs',         stat: 'jumps',    target: 50,   reward: 180 },
+  { id: 'jumps_200',   icon: '🚀', title: 'Sky Acrobat',       desc: 'Jump 200 times across runs',        stat: 'jumps',    target: 200,  reward: 350 },
+  { id: 'slides_40',   icon: '🛝', title: 'Gate Slider',       desc: 'Slide 40 times under gates',        stat: 'slides',   target: 40,   reward: 180 },
+  { id: 'slides_150',  icon: '💨', title: 'Track Ghost',       desc: 'Slide 150 times across runs',       stat: 'slides',   target: 150,  reward: 350 },
+  { id: 'nearmiss_15', icon: '⚡', title: 'Daredevil',         desc: 'Score 15 lifetime near misses',     stat: 'nearMiss', target: 15,   reward: 250 },
+  { id: 'heroes_3',    icon: '🧑‍🤝‍🧑', title: 'Squad Leader',  desc: 'Unlock 3 different heroes',         stat: 'heroes',   target: 3,    reward: 300 },
+  { id: 'boss_1',      icon: '🚨', title: 'Chase Champion',    desc: 'Beat your first Boss Train Chase',  stat: 'bossWins', target: 1,    reward: 450 }
 ];
 
 // === 7-DAY GIFT REWARDS ===
@@ -1577,16 +1712,23 @@ const GIFT_STREAK_REWARDS = [
   { day: 6, coins: 360, shield: 0, hoverboard: 2, label: '360 + 2 Boards' },
   { day: 7, coins: 500, shield: 2, hoverboard: 3, label: '500 + 2 Shields + 3 Boards!' }
 ];
+
 const DEFAULT_META = {
   username: 'MumbaiRunner',
   ownedCharacters: ['rohan'],
   activeCharacter: 'rohan',
   ownedOutfits: ['saffron'],
   activeOutfit: 'saffron',
+  ownedShoes: ['classic_white'],
+  activeShoe: 'classic_white',
+  ownedAccessories: ['none'],
+  activeAccessory: 'none',
   ownedHair: ['spiky'],
   activeHair: 'spiky',
   ownedBoards: ['cyber_cyan'],
   activeBoard: 'cyber_cyan',
+  ownedMaps: ['mumbai', 'pune'],
+  activeMap: 'mumbai',
   ownedVehicles: ['auto', 'bus'],
   activeVehiclePreview: 'superbike',
   upgrades: {
@@ -1603,14 +1745,19 @@ const DEFAULT_META = {
   vipPrice: 800,
   lastGiftDate: '',
   giftStreak: 0,
+  lastChestTime: 0,
   missionDate: '',
   missionStats: { coins: 0, distance: 0, jumps: 0, slides: 0, nearMiss: 0, powerups: 0 },
   claimedMissions: [],
-  lifetimeStats: { runs: 0, distance: 0, coins: 0, nearMiss: 0 },
-  claimedAchievements: []
+  weekKey: '',
+  weeklyStats: { distance: 0, coins: 0, jumps: 0, bossWins: 0 },
+  claimedWeekly: [],
+  lifetimeStats: { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 },
+  claimedAchievements: [],
+  completedBosses: []
 };
 
-return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, HAIRSTYLES, HOVERBOARD_SKINS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META };
+return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, SHOES, ACCESSORIES, HAIRSTYLES, HOVERBOARD_SKINS, MAPS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, WEEKLY_CHALLENGES, BOSS_CHALLENGES, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META };
 })();
 
 // === src/game/textures.js ===
@@ -1632,6 +1779,7 @@ function toTexture(canvas, repeatX = 1, repeatY = 1, isColor = true) {
   tex.anisotropy = 2;
   return tex;
 }
+
 function createTextures() {
   // 1. Sleek 3-lane modern asphalt road with crisp markings & intersection details
   const road = makeCanvas(512, 512);
@@ -2116,6 +2264,7 @@ function drawHoodieTexture(canvas, hoodieHex, accentHex, teeHex, emblem = 'star'
   }
   ctx.restore();
 }
+
 function drawPantsTexture(canvas, pantsHex, accentHex) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
@@ -2141,6 +2290,7 @@ function drawPantsTexture(canvas, pantsHex, accentHex) {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, h - 22); ctx.lineTo(w, h - 22); ctx.stroke();
 }
+
 function drawSneakerTexture(canvas, shoeHex, accentHex) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
@@ -2172,6 +2322,7 @@ return { createTextures, drawHoodieTexture, drawPantsTexture, drawSneakerTexture
 const { GameAudio } = (() => {
 // Lightweight Web Audio API Synthesizer for Indian City Runner 3D
 // Zero external audio files — fast load, crisp SFX, rhythmic tabla + plucked melody loop
+
 class GameAudio {
   constructor() {
     this.ctx = null;
@@ -2616,6 +2767,76 @@ class GameAudio {
     gain.connect(this.sfxGain);
     osc.start(now);
     osc.stop(now + 0.06);
+  }
+
+  // Dual-tone resonant Indian Railways locomotive air horn
+  playTrainHorn() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (this.lastHornTime && now - this.lastHornTime < 3.2) return;
+    this.lastHornTime = now;
+    [220, 277.18, 330].forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f, now);
+      filter.type = 'lowpass';
+      filter.frequency.value = 1100;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(idx === 0 ? 0.11 : 0.065, now + 0.08);
+      gain.gain.setValueAtTime(idx === 0 ? 0.11 : 0.065, now + 0.52);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.88);
+    });
+  }
+
+  // Brief city traffic horn chirp (rate-limited so it adds realism without annoyance)
+  playTrafficHorn() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (this.lastTrafficHorn && now - this.lastTrafficHorn < 4.5) return;
+    this.lastTrafficHorn = now;
+    [415, 515].forEach((f) => {
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(f, now);
+      filter.type = 'lowpass';
+      filter.frequency.value = 1350;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    });
+  }
+
+  // Celebratory fanfare for Free Reward Chest & Boss Challenge wins
+  playChestOpen() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + idx * 0.075;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    });
   }
 }
 
@@ -3112,7 +3333,7 @@ function createRunnerCharacter() {
   jetpackGroup.visible = false;
   torso.add(jetpackGroup);
 
-  // === 3D NEON HOVERBOARD RIG (visible while Hoverboard surfing) ===
+  // === 5-VARIANT 3D NEON HOVERBOARD RIG ===
   const hoverboardGroup = new THREE.Group();
   hoverboardGroup.position.set(0, 0.1, 0);
   const hbDeckMat = pbrMat('#0f172a', 0.28, 0.65);
@@ -3132,15 +3353,104 @@ function createRunnerCharacter() {
     hoverboardGroup.add(r);
     hbRings.push(r);
   });
-  hoverboardGroup.add(hbDeck, hbNose, hbTail, hbStripe);
+
+  // Variant 2: Saffron Rocket twin side exhaust pods
+  const hbRocketGroup = new THREE.Group();
+  [-0.28, 0.28].forEach((rx) => {
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.078, 0.68, 8), hbDeckMat);
+    pod.rotation.x = Math.PI / 2;
+    pod.position.set(rx, 0.02, 0.28);
+    const flare = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.28, 7), hbGlowMat);
+    flare.rotation.x = Math.PI / 2;
+    flare.position.set(rx, 0.02, 0.72);
+    hbRocketGroup.add(pod, flare);
+  });
+  hbRocketGroup.visible = false;
+
+  // Variant 3: Garuda Surge swept aero wings
+  const hbWingGroup = new THREE.Group();
+  [-0.36, 0.36].forEach((wx) => {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.56), hbGlowMat);
+    wing.position.set(wx, 0.01, 0.1);
+    wing.rotation.y = wx > 0 ? -0.32 : 0.32;
+    hbWingGroup.add(wing);
+  });
+  hbWingGroup.visible = false;
+
+  // Variant 4: Deccan Blade twin vertical fins
+  const hbFinGroup = new THREE.Group();
+  [-0.22, 0.22].forEach((fx) => {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.52), hbGlowMat);
+    fin.position.set(fx, 0.12, 0.44);
+    hbFinGroup.add(fin);
+  });
+  hbFinGroup.visible = false;
+
+  // Variant 5: Sea Link Gold royal wing + rear crest
+  const hbRoyalGroup = new THREE.Group();
+  [-0.38, 0.38].forEach((rx) => {
+    const rWing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 0.72), hbGlowMat);
+    rWing.position.set(rx, 0.02, 0.14);
+    rWing.rotation.y = rx > 0 ? -0.25 : 0.25;
+    hbRoyalGroup.add(rWing);
+  });
+  const rCrest = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 6), hbGlowMat);
+  rCrest.position.set(0, 0.16, 0.62);
+  hbRoyalGroup.add(rCrest);
+  hbRoyalGroup.visible = false;
+
+  hoverboardGroup.add(hbDeck, hbNose, hbTail, hbStripe, hbRocketGroup, hbWingGroup, hbFinGroup, hbRoyalGroup);
   hoverboardGroup.visible = false;
   body.add(hoverboardGroup);
+
+  // === 3D HEAD ACCESSORIES (Aviators, Studio Headphones, Legend Crown) ===
+  const accAviators = new THREE.Group();
+  const lensMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.08, metalness: 0.9 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.24, metalness: 0.88 });
+  [-0.042, 0.042].forEach((gx) => {
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.036, 0.014), lensMat);
+    lens.position.set(gx, 0.014, -0.118);
+    accAviators.add(lens);
+  });
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.008, 0.012), goldMat);
+  bridge.position.set(0, 0.024, -0.118);
+  accAviators.add(bridge);
+  accAviators.visible = false;
+  head.add(accAviators);
+
+  const accHeadphones = new THREE.Group();
+  const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.014, 6, 16, Math.PI), pbrMat('#1e293b', 0.35, 0.6));
+  hpBand.position.set(0, 0.02, 0);
+  accHeadphones.add(hpBand);
+  [-0.126, 0.126].forEach((hx) => {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.032, 10), pbrMat('#06b6d4', 0.3, 0.6));
+    cup.rotation.z = Math.PI / 2;
+    cup.position.set(hx, 0.0, 0);
+    accHeadphones.add(cup);
+  });
+  accHeadphones.visible = false;
+  head.add(accHeadphones);
+
+  const accCrown = new THREE.Group();
+  const crownBase = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.016, 6, 14), goldMat);
+  crownBase.rotation.x = Math.PI / 2;
+  crownBase.position.set(0, 0.145, 0);
+  accCrown.add(crownBase);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.068, 5), goldMat);
+    sp.position.set(Math.cos(a) * 0.1, 0.18, Math.sin(a) * 0.1);
+    accCrown.add(sp);
+  }
+  accCrown.visible = false;
+  head.add(accCrown);
 
   return {
     root, body, torso, head, leftArm, rightArm, leftLeg, rightLeg,
     scarfTail1, scarfTail2, ptPivot, pgL, pgR, eyelids,
     blobShadow, vipAura, shieldMesh, shieldRing, magnetRing, speedAura, jumpGlow,
     jetpackGroup, jetFlames, hoverboardGroup, hbRings,
+    accAviators, accHeadphones, accCrown,
 
     applyCharacter(ch) {
       if (!ch) return;
@@ -3197,6 +3507,24 @@ function createRunnerCharacter() {
       shoeAccentMat.color.set(outfit.jacket);
     },
 
+    applyShoes(shoe) {
+      if (!shoe) return;
+      drawSneakerTexture(shoeCanvas.canvas, shoe.shoe, shoe.accent);
+      shoeCanvas.tex.needsUpdate = true;
+      shoeAccentMat.color.set(shoe.accent);
+    },
+
+    applyAccessory(accId) {
+      accAviators.visible = accId === 'aviators';
+      accHeadphones.visible = accId === 'headphones';
+      accCrown.visible = accId === 'crown';
+      if (accId === 'cap_gold') {
+        capGroup.visible = true;
+        capMat.color.set('#1c1917');
+        capBrimMat.color.set('#facc15');
+      }
+    },
+
     applyHairstyle(hair) {
       if (!hair) return;
       hairMat.color.set(hair.color);
@@ -3208,6 +3536,11 @@ function createRunnerCharacter() {
       if (!skin) return;
       hbDeckMat.color.set(skin.deck || '#0f172a');
       hbGlowMat.color.set(skin.glow || '#22d3ee');
+      const sh = skin.shape || 'classic';
+      hbRocketGroup.visible = sh === 'rocket';
+      hbWingGroup.visible = sh === 'wing';
+      hbFinGroup.visible = sh === 'twinfin';
+      hbRoyalGroup.visible = sh === 'royal';
     },
 
     dispose() {
@@ -3217,6 +3550,7 @@ function createRunnerCharacter() {
     }
   };
 }
+
 function animateRunner(char, state, time, speedRatio = 1) {
   const {
     body, torso, head, leftArm, rightArm, leftLeg, rightLeg,
@@ -3505,6 +3839,7 @@ function createPoliceOfficer() {
 
   return { root, body, torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue };
 }
+
 function animatePolice(police, time, isClose, caught = false) {
   const { torso, leftArm, rightArm, leftLeg, rightLeg, sirenRed, sirenBlue } = police;
   if (caught) {
@@ -3539,6 +3874,7 @@ const { ObstacleFactory } = (() => {
 function stdMat(color, roughness = 0.45, metalness = 0.35) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
+
 class ObstacleFactory {
   constructor(textures) {
     this.textures = textures;
@@ -3725,6 +4061,7 @@ class ObstacleFactory {
       }
       case 'barrier': return this._buildBarrier();
       case 'overhead': return this._buildOverheadBarrier();
+      case 'railgate': return this._buildRailGate();
       case 'construction': return this._buildConstructionBlock();
       case 'mumbailocal': return this._buildMumbaiLocal();
       case 'metrotrain': return this._buildMetroTrain();
@@ -4311,6 +4648,43 @@ class ObstacleFactory {
     return g;
   }
 
+  // Authentic Indian Railway Crossing Gate (slide under the boom!)
+  _buildRailGate() {
+    const g = new THREE.Group();
+    const postGeo = new THREE.BoxGeometry(0.22, 2.7, 0.22);
+    const armGeo = new THREE.BoxGeometry(2.75, 0.34, 0.16);
+    const lampGeo = new THREE.SphereGeometry(0.15, 8, 6);
+    this.disposablesGeo.push(postGeo, armGeo, lampGeo);
+
+    [-1.32, 1.32].forEach((px) => {
+      const post = new THREE.Mesh(postGeo, this.steelMat);
+      post.position.set(px, 1.35, 0);
+      post.castShadow = true;
+      g.add(post);
+
+      const lamp = new THREE.Mesh(lampGeo, this.sirenRedMat);
+      lamp.position.set(px, 2.72, 0.08);
+      g.add(lamp);
+    });
+
+    const boom = new THREE.Mesh(armGeo, this.hazardMat);
+    boom.position.set(0, 1.56, 0);
+    boom.castShadow = true;
+    g.add(boom);
+
+    const lowerLip = new THREE.Mesh(armGeo, this.mumbaiGoldMat);
+    lowerLip.scale.set(1, 0.22, 1.1);
+    lowerLip.position.set(0, 1.36, 0);
+    g.add(lowerLip);
+
+    g.userData = {
+      type: 'railgate', kind: 'high', moving: false,
+      halfW: 1.3, halfL: 0.32, clearanceY: 1.24, height: 2.8,
+      canJumpOver: false, canSlideUnder: true
+    };
+    return g;
+  }
+
   dispose() {
     this.disposablesGeo.forEach((g) => g.dispose());
     this.disposablesMat.forEach((m) => m.dispose());
@@ -4324,6 +4698,7 @@ return { ObstacleFactory };
 
 // === src/game/items.js ===
 const { POWERUP_META, ItemFactory, ParticleBurstSystem } = (() => {
+
 const POWERUP_META = {
   magnet: { label: 'Coin Magnet', color: '#ff4d6d', icon: '🧲' },
   speed: { label: 'Speed Boost', color: '#ffb703', icon: '⚡' },
@@ -4366,6 +4741,7 @@ function createRupeeCoinTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
 class ItemFactory {
   constructor() {
     this.coinFaceTex = createRupeeCoinTexture();
@@ -4529,6 +4905,7 @@ class ItemFactory {
     this.coinPool = [];
   }
 }
+
 class ParticleBurstSystem {
   constructor(scene, maxParticles = 96) {
     this.scene = scene;
@@ -4602,6 +4979,7 @@ const { CityWorld, WeatherSystem } = (() => {
 function mat(color, roughness = 0.72, metalness = 0.05) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
+
 class CityWorld {
   constructor(scene, textures) {
     this.scene = scene;
@@ -4656,6 +5034,17 @@ class CityWorld {
     this.marineLampMat = tMat(new THREE.MeshStandardMaterial({
       color: '#fff7cc', emissive: '#ffbe3d', emissiveIntensity: 1.15, roughness: 0.2
     }));
+    this.sandMat = tMat(mat('#efd29a', 0.92, 0.02));
+    this.turquoiseSeaMat = tMat(new THREE.MeshStandardMaterial({
+      color: '#0891b2', emissive: '#0e7490', emissiveIntensity: 0.24, roughness: 0.14, metalness: 0.72
+    }));
+    this.terracottaMat = tMat(mat('#b45339', 0.84, 0.04));
+    this.snowMat = tMat(mat('#f1f5f9', 0.76, 0.06));
+    this.rockMat = tMat(mat('#475569', 0.92, 0.04));
+    this.pineMat = tMat(mat('#14532d', 0.88, 0.02));
+    this.woodRailMat = tMat(mat('#784421', 0.86, 0.04));
+    this.shackMats = ['#f97316', '#ec4899', '#facc15', '#06b6d4', '#22c55e'].map((c) => tMat(mat(c, 0.76, 0.05)));
+    this.mapZones = ['railway', 'marinedrive', 'skyline', 'flyover', 'tunnel', 'bazaar', 'metro'];
 
     this.foliageMats = [
       tMat(mat('#2d8a4e', 0.82)),
@@ -4752,6 +5141,12 @@ class CityWorld {
     this.gatewayDeckGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 11.4, 4.6, 4.6));
     this.gatewayDomeGeo = tGeo(new THREE.SphereGeometry(1.55, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55));
     this.palmCrownGeo = tGeo(new THREE.BoxGeometry(2.8, 0.28, 0.62));
+    this.peakGeo = tGeo(new THREE.ConeGeometry(13.5, 34, 6));
+    this.snowCapGeo = tGeo(new THREE.ConeGeometry(6.8, 14, 6));
+    this.pineGeo = tGeo(new THREE.ConeGeometry(1.75, 4.8, 7));
+    this.shackGeo = tGeo(new THREE.BoxGeometry(5.2, 3.6, 5.4));
+    this.shackRoofGeo = tGeo(new THREE.ConeGeometry(4.4, 1.8, 4));
+    this.colonnadeColGeo = tGeo(new THREE.CylinderGeometry(0.42, 0.48, 6.4, 8));
 
     this.trunkGeo = tGeo(new THREE.CylinderGeometry(0.24, 0.36, 3.4, 6));
     this.crown1Geo = tGeo(new THREE.DodecahedronGeometry(1.65, 0));
@@ -4868,24 +5263,31 @@ class CityWorld {
     }
   }
 
+  setMapZones(zones) {
+    if (Array.isArray(zones) && zones.length > 0) {
+      this.mapZones = [...zones];
+      this.currentZone = this.mapZones[0];
+    }
+  }
+
   reset(visibleChunks = GAME_CONFIG.VISIBLE_CHUNKS) {
     for (const c of this.chunks) this.scene.remove(c.group);
     this.chunks = [];
     this.zoneCounter = 0;
-    this.currentZone = 'railway';
+    this.currentZone = this.mapZones[0] || 'railway';
 
     for (let i = 0; i < visibleChunks; i++) {
       const z = 12 - i * this.chunkLen;
-      this.spawnChunk(z, i < 2 ? 'railway' : this._nextZone());
+      this.spawnChunk(z, i < 2 ? (this.mapZones[0] || 'railway') : this._nextZone());
     }
   }
 
   _nextZone() {
     this.zoneCounter++;
     if (this.zoneCounter % 3 === 0) {
-      const zones = ['skyline', 'flyover', 'bazaar', 'metro', 'railway', 'tunnel', 'marinedrive'];
+      const zones = this.mapZones.length ? this.mapZones : ['skyline', 'flyover', 'bazaar', 'metro', 'railway', 'tunnel', 'marinedrive'];
       const choices = zones.filter((z) => z !== this.currentZone);
-      this.currentZone = choices[Math.floor(Math.random() * choices.length)];
+      this.currentZone = choices.length ? choices[Math.floor(Math.random() * choices.length)] : zones[0];
     }
     return this.currentZone;
   }
@@ -4913,12 +5315,12 @@ class CityWorld {
     if (zone !== 'tunnel') {
       [-1, 1].forEach((side) => {
         const sx = side * (this.roadWidth / 2 + this.sidewalkWidth / 2);
-        const sw = new THREE.Mesh(this.sidewalkGeo, this.sidewalkMat);
+        const sw = new THREE.Mesh(this.sidewalkGeo, zone === 'goa' ? this.sandMat : this.sidewalkMat);
         sw.position.set(sx, 0.14, 0);
         sw.receiveShadow = true;
         group.add(sw);
 
-        const curb = new THREE.Mesh(this.curbGeo, this.curbMat);
+        const curb = new THREE.Mesh(this.curbGeo, zone === 'himalaya' ? this.woodRailMat : this.curbMat);
         curb.position.set(side * (this.roadWidth / 2 + 0.14), 0.16, 0);
         group.add(curb);
       });
@@ -4930,9 +5332,13 @@ class CityWorld {
     else if (zone === 'railway') this._populateRailway(group);
     else if (zone === 'tunnel') this._populateTunnel(group);
     else if (zone === 'marinedrive') this._populateMarineDrive(group);
+    else if (zone === 'pune') this._populatePune(group);
+    else if (zone === 'goa') this._populateGoa(group);
+    else if (zone === 'delhi') this._populateDelhi(group);
+    else if (zone === 'himalaya') this._populateHimalaya(group);
     else this._populateMetroBoulevard(group);
 
-    if (!isRailZone) {
+    if (!isRailZone && zone !== 'himalaya' && zone !== 'goa') {
       [-1, 1].forEach((side) => {
         const lx = side * (this.roadWidth / 2 + 0.9);
         this._addStreetLight(group, lx, -this.chunkLen * 0.32, side);
@@ -5397,6 +5803,121 @@ class CityWorld {
     group.add(p);
   }
 
+  // MAP 2: Pune City (Deccan Heritage Terracotta Arches + Lush Trees + IT Towers)
+  _populatePune(group) {
+    [-1, 1].forEach((side) => {
+      const lawn = new THREE.Mesh(this.grassStripGeo, this.grassMat);
+      lawn.position.set(side * (this.roadWidth / 2 + 3.0), 0.22, 0);
+      group.add(lawn);
+      [-12, 0, 12].forEach((tz) => this._addTree(group, side * (this.roadWidth / 2 + 2.8), tz));
+
+      for (let i = 0; i < 3; i++) {
+        const bz = -12 + i * 12;
+        const bx = side * (this.roadWidth / 2 + this.sidewalkWidth + 3.2);
+        if (i === 1) {
+          // Terracotta Deccan heritage block
+          const fort = new THREE.Mesh(this.unitBoxGeo, this.terracottaMat);
+          fort.scale.set(8.8, 12, 9.8);
+          fort.position.set(bx, 6, bz);
+          group.add(fort);
+          const trim = new THREE.Mesh(this.unitBoxGeo, this.sandstoneTrimMat);
+          trim.scale.set(9.2, 0.7, 10.2);
+          trim.position.set(bx, 12.2, bz);
+          group.add(trim);
+        } else {
+          const h = 18 + Math.random() * 16;
+          const tMat = this.glassTowerMats[i % this.glassTowerMats.length];
+          this._addModernTower(group, bx, bz, 8.6, 9.0, h, side, tMat, this.neonMats[4]);
+        }
+      }
+    });
+  }
+
+  // MAP 3: Goa Beach (Golden Sand + Turquoise Sea + Swaying Palms + Colorful Beach Shacks)
+  _populateGoa(group) {
+    [-1, 1].forEach((side) => {
+      const sea = new THREE.Mesh(this.seaGeo, this.turquoiseSeaMat);
+      sea.position.set(side * (this.roadWidth / 2 + this.sidewalkWidth + 27), -0.45, 0);
+      group.add(sea);
+
+      const beach = new THREE.Mesh(this.grassStripGeo, this.sandMat);
+      beach.scale.set(2.2, 1, 1);
+      beach.position.set(side * (this.roadWidth / 2 + 4.8), 0.16, 0);
+      group.add(beach);
+
+      [-12, 0, 12].forEach((pz) => this._addPalmTree(group, side * (this.roadWidth / 2 + 2.7), pz));
+
+      const sMat = this.shackMats[Math.floor(Math.random() * this.shackMats.length)];
+      const shack = new THREE.Mesh(this.shackGeo, sMat);
+      shack.position.set(side * (this.roadWidth / 2 + 6.4), 1.9, Math.random() > 0.5 ? -8 : 8);
+      group.add(shack);
+      const roof = new THREE.Mesh(this.shackRoofGeo, this.sandstoneTrimMat);
+      roof.position.set(shack.position.x, 4.6, shack.position.z);
+      roof.rotation.y = Math.PI / 4;
+      group.add(roof);
+    });
+  }
+
+  // MAP 4: Delhi City (Ceremonial Sandstone Boulevard + White Colonnades + Grand Arch)
+  _populateDelhi(group) {
+    [-1, 1].forEach((side) => {
+      const lawn = new THREE.Mesh(this.grassStripGeo, this.grassMat);
+      lawn.position.set(side * (this.roadWidth / 2 + 3.0), 0.22, 0);
+      group.add(lawn);
+      [-10, 10].forEach((tz) => this._addTree(group, side * (this.roadWidth / 2 + 2.8), tz));
+
+      // Connaught-style crisp white colonnade facade
+      const bx = side * (this.roadWidth / 2 + this.sidewalkWidth + 3.6);
+      const block = new THREE.Mesh(this.unitBoxGeo, this.artDecoMat);
+      block.scale.set(8.2, 11.5, this.chunkLen - 4);
+      block.position.set(bx, 5.75, 0);
+      group.add(block);
+      for (let cz = -12; cz <= 12; cz += 6) {
+        const col = new THREE.Mesh(this.colonnadeColGeo, this.snowMat);
+        col.position.set(bx - side * 4.3, 3.2, cz);
+        group.add(col);
+      }
+      const trim = new THREE.Mesh(this.unitBoxGeo, this.sandstoneMat);
+      trim.scale.set(8.8, 0.9, this.chunkLen - 3);
+      trim.position.set(bx, 11.8, 0);
+      group.add(trim);
+    });
+
+    if (Math.random() > 0.45) {
+      this._addGatewayArch(group);
+    }
+  }
+
+  // MAP 5: Himalayan Mountain Road (Snow-Capped Peaks + Pine Forests + Wooden Guardrails)
+  _populateHimalaya(group) {
+    [-1, 1].forEach((side) => {
+      const rail = new THREE.Mesh(this.guardRailGeo, this.woodRailMat);
+      rail.position.set(side * (this.roadWidth / 2 + 0.65), 0.56, 0);
+      group.add(rail);
+
+      // Evergreen pine trees lining the mountain pass
+      for (let pz = -14; pz <= 14; pz += 7) {
+        const trunk = new THREE.Mesh(this.trunkGeo, this.trunkMat);
+        trunk.scale.set(0.6, 0.9, 0.6);
+        trunk.position.set(side * (this.roadWidth / 2 + 2.8), 1.4, pz);
+        group.add(trunk);
+        const cone = new THREE.Mesh(this.pineGeo, this.pineMat);
+        cone.position.set(side * (this.roadWidth / 2 + 2.8), 4.1, pz);
+        group.add(cone);
+      }
+
+      // Dramatic snow-capped mountain peak framing the horizon
+      const peakX = side * (this.roadWidth / 2 + 16.5);
+      const peakZ = side > 0 ? -6 : 6;
+      const peak = new THREE.Mesh(this.peakGeo, this.rockMat);
+      peak.position.set(peakX, 16.5, peakZ);
+      group.add(peak);
+      const cap = new THREE.Mesh(this.snowCapGeo, this.snowMat);
+      cap.position.set(peakX, 27.5, peakZ);
+      group.add(cap);
+    });
+  }
+
   _addTree(group, x, z) {
     const t = new THREE.Group();
     t.position.set(x, 0.25, z);
@@ -5591,6 +6112,7 @@ function makeRoomCode() {
   for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
   return out;
 }
+
 class MultiplayerService {
   constructor(config = null) {
     this.config = config && config.apiKey && config.projectId ? config : null;
@@ -5792,6 +6314,14 @@ function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+function weekKey() {
+  const d = new Date();
+  const start = new Date(d.getFullYear(), 0, 1);
+  const wk = Math.ceil((((d - start) / 86400000) + start.getDay() + 1) / 7);
+  return `${d.getFullYear()}-W${String(wk).padStart(2, '0')}`;
+}
+const CHEST_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 hours real cooldown
+
 class IndianCityRunnerEngine {
   constructor(canvas, callbacks = {}) {
     this.canvas = canvas;
@@ -5917,7 +6447,8 @@ class IndianCityRunnerEngine {
       spawnDistanceAccum: 0,
       nextSpawnGap: 24,
       lastPowerupDist: 0,
-      elapsed: 0
+      elapsed: 0,
+      bossChallenge: null
     };
 
     // Auto FPS monitor for budget Android phones (only active when quality === 'auto')
@@ -5992,13 +6523,24 @@ class IndianCityRunnerEngine {
       ownedCharacters: Array.isArray(loaded.ownedCharacters) ? loaded.ownedCharacters : ['rohan'],
       activeCharacter: loaded.activeCharacter || 'rohan',
       ownedOutfits: Array.isArray(loaded.ownedOutfits) ? loaded.ownedOutfits : ['saffron'],
+      activeOutfit: loaded.activeOutfit || 'saffron',
+      ownedShoes: Array.isArray(loaded.ownedShoes) ? loaded.ownedShoes : ['classic_white'],
+      activeShoe: loaded.activeShoe || 'classic_white',
+      ownedAccessories: Array.isArray(loaded.ownedAccessories) ? loaded.ownedAccessories : ['none'],
+      activeAccessory: loaded.activeAccessory || 'none',
       ownedHair: Array.isArray(loaded.ownedHair) ? loaded.ownedHair : ['spiky'],
       ownedBoards: Array.isArray(loaded.ownedBoards) ? loaded.ownedBoards : ['cyber_cyan'],
       activeBoard: loaded.activeBoard || 'cyber_cyan',
+      ownedMaps: Array.isArray(loaded.ownedMaps) ? loaded.ownedMaps : ['mumbai', 'pune'],
+      activeMap: loaded.activeMap || 'mumbai',
       ownedVehicles: Array.isArray(loaded.ownedVehicles) ? loaded.ownedVehicles : ['auto', 'bus'],
       claimedMissions: Array.isArray(loaded.claimedMissions) ? loaded.claimedMissions : [],
+      weeklyStats: { ...DEFAULT_META.weeklyStats, ...(loaded.weeklyStats || {}) },
+      claimedWeekly: Array.isArray(loaded.claimedWeekly) ? loaded.claimedWeekly : [],
       lifetimeStats: { ...DEFAULT_META.lifetimeStats, ...(loaded.lifetimeStats || {}) },
       claimedAchievements: Array.isArray(loaded.claimedAchievements) ? loaded.claimedAchievements : [],
+      completedBosses: Array.isArray(loaded.completedBosses) ? loaded.completedBosses : [],
+      lastChestTime: Number(loaded.lastChestTime) || 0,
       username: typeof loaded.username === 'string' && loaded.username.trim() ? loaded.username.trim().slice(0, 20) : 'MumbaiRunner'
     };
     const today = todayKey();
@@ -6006,6 +6548,12 @@ class IndianCityRunnerEngine {
       meta.missionDate = today;
       meta.missionStats = { coins: 0, distance: 0, jumps: 0, slides: 0, nearMiss: 0, powerups: 0 };
       meta.claimedMissions = [];
+    }
+    const wk = weekKey();
+    if (meta.weekKey !== wk) {
+      meta.weekKey = wk;
+      meta.weeklyStats = { distance: 0, coins: 0, jumps: 0, bossWins: 0 };
+      meta.claimedWeekly = [];
     }
     return meta;
   }
@@ -6020,11 +6568,28 @@ class IndianCityRunnerEngine {
     this.callbacks.onMetaChange?.({ ...this.meta });
   }
 
+  _activeBoardDef() {
+    return HOVERBOARD_SKINS.find((b) => b.id === this.meta.activeBoard) || HOVERBOARD_SKINS[0];
+  }
+
+  _activeMapDef() {
+    return MAPS.find((m) => m.id === this.meta.activeMap) || MAPS[0];
+  }
+
   _applyRunnerAppearance() {
     const ch = CHARACTERS.find((c) => c.id === this.meta.activeCharacter) || CHARACTERS[0];
     this.runner.applyCharacter(ch);
-    const board = HOVERBOARD_SKINS.find((b) => b.id === this.meta.activeBoard) || HOVERBOARD_SKINS[0];
+    const shoe = SHOES.find((s) => s.id === this.meta.activeShoe) || SHOES[0];
+    if (this.runner.applyShoes && this.meta.activeShoe && this.meta.activeShoe !== 'classic_white') {
+      this.runner.applyShoes(shoe);
+    }
+    if (this.runner.applyAccessory) {
+      this.runner.applyAccessory(this.meta.activeAccessory || 'none');
+    }
+    const board = this._activeBoardDef();
     if (this.runner.applyHoverboardSkin) this.runner.applyHoverboardSkin(board);
+    const mapDef = this._activeMapDef();
+    if (this.world?.setMapZones) this.world.setMapZones(mapDef.zones);
     this.runner.vipAura.visible = !!this.meta.vipActive || !!ch.premium || !!ch.legendary;
     if (this.runner.vipAura.material) {
       this.runner.vipAura.material.color.set(ch.id === 'kavya_legend' ? '#22d3ee' : ch.id === 'arjun_legend' ? '#f97316' : '#ffcb05');
@@ -6038,6 +6603,120 @@ class IndianCityRunnerEngine {
     this._saveMeta();
     this._emitMeta();
     return { ok: true, msg: `Name set: ${clean}` };
+  }
+
+  buyOrEquipShoe(id) {
+    const s = SHOES.find((x) => x.id === id);
+    if (!s) return { ok: false, msg: 'Shoes not found' };
+    const isVipFree = s.vipFree && this.meta.vipActive;
+    if (!this.meta.ownedShoes.includes(id) && !isVipFree) {
+      if (this.storage.totalCoins < s.price) return { ok: false, msg: `Need ${s.price} coins!` };
+      this.storage.totalCoins -= s.price;
+      this.meta.ownedShoes.push(id);
+      this._saveProgress();
+      this._emitProgress();
+    } else if (isVipFree && !this.meta.ownedShoes.includes(id)) {
+      this.meta.ownedShoes.push(id);
+    }
+    this.meta.activeShoe = id;
+    this._saveMeta();
+    if (this.runner.applyShoes) this.runner.applyShoes(s);
+    this._emitMeta();
+    this.audio.playPowerup();
+    return { ok: true, msg: `${s.name} Equipped!` };
+  }
+
+  buyOrEquipAccessory(id) {
+    const a = ACCESSORIES.find((x) => x.id === id);
+    if (!a) return { ok: false, msg: 'Accessory not found' };
+    const isVipFree = a.vipFree && this.meta.vipActive;
+    if (!this.meta.ownedAccessories.includes(id) && !isVipFree) {
+      if (this.storage.totalCoins < a.price) return { ok: false, msg: `Need ${a.price} coins!` };
+      this.storage.totalCoins -= a.price;
+      this.meta.ownedAccessories.push(id);
+      this._saveProgress();
+      this._emitProgress();
+    } else if (isVipFree && !this.meta.ownedAccessories.includes(id)) {
+      this.meta.ownedAccessories.push(id);
+    }
+    this.meta.activeAccessory = id;
+    this._saveMeta();
+    this._applyRunnerAppearance();
+    this._emitMeta();
+    this.audio.playPowerup();
+    return { ok: true, msg: `${a.name} Equipped!` };
+  }
+
+  buyOrSelectMap(id) {
+    const m = MAPS.find((x) => x.id === id);
+    if (!m) return { ok: false, msg: 'Map not found' };
+    if (!this.meta.ownedMaps.includes(id)) {
+      if (this.storage.totalCoins < m.price) return { ok: false, msg: `Need ${m.price} coins!` };
+      this.storage.totalCoins -= m.price;
+      this.meta.ownedMaps.push(id);
+      this._saveProgress();
+      this._emitProgress();
+    }
+    this.meta.activeMap = id;
+    this.settings.theme = m.theme;
+    this._saveSettings();
+    this._saveMeta();
+    this.world.setMapZones(m.zones);
+    this.world.reset(this.quality.visibleChunks);
+    this.applyEnvironment();
+    this._emitMeta();
+    this.audio.playPowerup();
+    return { ok: true, msg: `${m.icon} ${m.name} Selected!` };
+  }
+
+  canClaimChest() {
+    return Date.now() - (this.meta.lastChestTime || 0) >= CHEST_COOLDOWN_MS;
+  }
+
+  getChestCooldownMs() {
+    return Math.max(0, CHEST_COOLDOWN_MS - (Date.now() - (this.meta.lastChestTime || 0)));
+  }
+
+  claimFreeChest() {
+    if (!this.canClaimChest()) {
+      const mins = Math.ceil(this.getChestCooldownMs() / 60000);
+      return { ok: false, msg: `Next chest in ${mins}m` };
+    }
+    const baseCoins = 90 + Math.floor(Math.random() * 140);
+    const coins = this.meta.vipActive ? Math.round(baseCoins * 1.5) : baseCoins;
+    const bonusBoard = Math.random() < 0.7 ? 1 : 0;
+    const bonusShield = Math.random() < 0.45 ? 1 : 0;
+    this.storage.totalCoins += coins;
+    if (bonusBoard) this.meta.upgrades.hoverboardStock = Math.min(20, (this.meta.upgrades.hoverboardStock || 0) + bonusBoard);
+    if (bonusShield) this.meta.upgrades.shieldStock = Math.min(9, (this.meta.upgrades.shieldStock || 0) + bonusShield);
+    this.meta.lastChestTime = Date.now();
+    this._saveProgress();
+    this._saveMeta();
+    this._emitProgress();
+    this._emitMeta();
+    this.audio.playChestOpen?.();
+    const parts = [`+${coins} Coins`];
+    if (bonusBoard) parts.push('+1 Board');
+    if (bonusShield) parts.push('+1 Shield');
+    return { ok: true, msg: `🎁 CHEST: ${parts.join(' · ')}!` };
+  }
+
+  claimWeeklyChallenge(id) {
+    const w = WEEKLY_CHALLENGES.find((x) => x.id === id);
+    if (!w) return { ok: false, msg: 'Challenge not found' };
+    if (this.meta.claimedWeekly.includes(id)) return { ok: false, msg: 'Already claimed!' };
+    const val = this.meta.weeklyStats?.[w.stat] || 0;
+    if (val < w.target) return { ok: false, msg: `${val}/${w.target} complete` };
+    const coins = this.meta.vipActive ? Math.round(w.reward * 1.5) : w.reward;
+    this.storage.totalCoins += coins;
+    if (w.boards) this.meta.upgrades.hoverboardStock = Math.min(20, (this.meta.upgrades.hoverboardStock || 0) + w.boards);
+    this.meta.claimedWeekly.push(id);
+    this._saveProgress();
+    this._saveMeta();
+    this._emitProgress();
+    this._emitMeta();
+    this.audio.playChestOpen?.();
+    return { ok: true, msg: `🏅 +${coins} Coins & +${w.boards || 0} Boards!` };
   }
 
   buyOrEquipBoard(id) {
@@ -6060,7 +6739,7 @@ class IndianCityRunnerEngine {
     this._applyRunnerAppearance();
     this._emitMeta();
     this.audio.playPowerup();
-    return { ok: true, msg: `${board.name} Board Ready!` };
+    return { ok: true, msg: `${board.name} Ready (${board.tag})!` };
   }
 
   getAchievementValue(stat) {
@@ -6365,14 +7044,32 @@ class IndianCityRunnerEngine {
       ownedCharacters: ['rohan'],
       activeCharacter: 'rohan',
       ownedOutfits: ['saffron'],
+      activeOutfit: 'saffron',
+      ownedShoes: ['classic_white'],
+      activeShoe: 'classic_white',
+      ownedAccessories: ['none'],
+      activeAccessory: 'none',
       ownedHair: ['spiky'],
+      activeHair: 'spiky',
+      ownedBoards: ['cyber_cyan'],
+      activeBoard: 'cyber_cyan',
+      ownedMaps: ['mumbai', 'pune'],
+      activeMap: 'mumbai',
       ownedVehicles: ['auto', 'bus'],
       claimedMissions: [],
-      missionDate: todayKey()
+      missionDate: todayKey(),
+      weekKey: weekKey(),
+      weeklyStats: { distance: 0, coins: 0, jumps: 0, bossWins: 0 },
+      claimedWeekly: [],
+      lifetimeStats: { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 },
+      claimedAchievements: [],
+      completedBosses: [],
+      lastChestTime: 0
     };
     this._saveProgress();
     this._saveMeta();
     this._applyRunnerAppearance();
+    this.world.reset(this.quality.visibleChunks);
     this._emitProgress();
     this._emitMeta();
   }
@@ -6486,13 +7183,14 @@ class IndianCityRunnerEngine {
     }
   }
 
-  startGame() {
+  startGame(bossConfig = null) {
     this.audio.unlock();
     this.audio.playClick();
     this.audio.startMusic();
 
-    const startShield = this.meta.upgrades.shieldStock > 0;
-    const startBoost = this.meta.upgrades.boostStock > 0;
+    const isBoss = !!bossConfig;
+    const startShield = !isBoss && this.meta.upgrades.shieldStock > 0;
+    const startBoost = !isBoss && this.meta.upgrades.boostStock > 0;
     if (startShield) this.meta.upgrades.shieldStock--;
     if (startBoost) this.meta.upgrades.boostStock--;
     if (startShield || startBoost) {
@@ -6500,10 +7198,14 @@ class IndianCityRunnerEngine {
       this._emitMeta();
     }
 
+    const baseSpeed = isBoss ? bossConfig.speed : GAME_CONFIG.BASE_SPEED;
+    const bossMapDef = isBoss ? (MAPS.find((m) => m.id === bossConfig.map) || this._activeMapDef()) : this._activeMapDef();
+    if (this.world?.setMapZones) this.world.setMapZones(bossMapDef.zones);
+
     this.state = {
       ...this.state,
       mode: 'playing',
-      speed: GAME_CONFIG.BASE_SPEED,
+      speed: baseSpeed,
       distance: 0,
       score: 0,
       runCoins: 0,
@@ -6523,8 +7225,8 @@ class IndianCityRunnerEngine {
       coyoteTimer: 0,
       stumbleTimer: 0,
       invulnTimer: 0,
-      policeDist: GAME_CONFIG.POLICE_SAFE_DIST,
-      policeCloseTimer: 0,
+      policeDist: isBoss ? GAME_CONFIG.POLICE_CHASE_DIST + 1.2 : GAME_CONFIG.POLICE_SAFE_DIST,
+      policeCloseTimer: isBoss ? 12.0 : 0,
       crashed: false,
       crashTime: 0,
       crashReason: '',
@@ -6542,9 +7244,10 @@ class IndianCityRunnerEngine {
       nearMissTimer: 0,
       nearMissFovPunch: 0,
       spawnDistanceAccum: 0,
-      nextSpawnGap: 22,
+      nextSpawnGap: isBoss ? 20 : 22,
       lastPowerupDist: 0,
-      elapsed: 0
+      elapsed: 0,
+      bossChallenge: isBoss ? { ...bossConfig } : null
     };
 
     this._fpsAccum = 0;
@@ -6554,6 +7257,11 @@ class IndianCityRunnerEngine {
     this._runMissionBaseDist = this.meta.missionStats.distance || 0;
     this.menuSupercar = null;
     this._resetSceneObjects();
+    // Re-apply boss map zones after _resetSceneObjects() -> _applyRunnerAppearance()
+    if (isBoss && this.world?.setMapZones) {
+      this.world.setMapZones(bossMapDef.zones);
+      this.world.reset(this.quality.visibleChunks);
+    }
 
     for (let i = 0; i < 6; i++) {
       const c = this.itemFactory.createCoin(0, 1.1, -18 - i * 3.2);
@@ -6564,11 +7272,25 @@ class IndianCityRunnerEngine {
     this._spawnPattern(-82);
     this._spawnPattern(-112);
 
-    if (startBoost) this.callbacks.onPopup?.('🔥 NITRO HEADSTART!', '#ffb703');
-    else if (startShield) this.callbacks.onPopup?.('🛡️ SHIELD ACTIVE!', '#38bdf8');
+    if (isBoss) {
+      this.audio.playTrainHorn?.();
+      this.audio.playSiren();
+      this.callbacks.onPopup?.(`🚨 ${bossConfig.title.toUpperCase()}!`, '#ff4d4f');
+    } else if (startBoost) {
+      this.callbacks.onPopup?.('🔥 NITRO HEADSTART!', '#ffb703');
+    } else if (startShield) {
+      this.callbacks.onPopup?.('🛡️ SHIELD ACTIVE!', '#38bdf8');
+    }
 
     this._emitState();
     this._emitHud();
+  }
+
+  startBossChallenge(id) {
+    const boss = BOSS_CHALLENGES.find((b) => b.id === id);
+    if (!boss) return { ok: false, msg: 'Challenge not found' };
+    this.startGame(boss);
+    return { ok: true, msg: `${boss.title} Started!` };
   }
 
   activateHoverboard() {
@@ -6577,18 +7299,19 @@ class IndianCityRunnerEngine {
     if (this.state.powerups.jetpack > 0) return { ok: false, msg: 'Land from Jetpack first!' };
     const stock = this.meta.upgrades.hoverboardStock || 0;
     if (stock <= 0) return { ok: false, msg: 'Buy Hoverboards in Shop!' };
+    const board = this._activeBoardDef();
     this.meta.upgrades.hoverboardStock = stock - 1;
-    this.state.powerups.hoverboard = GAME_CONFIG.POWERUP_DURATIONS.hoverboard;
+    this.state.powerups.hoverboard = board.duration || GAME_CONFIG.POWERUP_DURATIONS.hoverboard;
     this._saveMeta();
     this._emitMeta();
     this.audio.unlock();
     this.audio.playPowerup();
-    this.callbacks.onPopup?.('🛹 HOVERBOARD ACTIVE!', '#22d3ee');
+    this.callbacks.onPopup?.(`🛹 ${board.name.toUpperCase()} (${board.tag})!`, board.glow || '#22d3ee');
     if (this.quality.particles) {
-      this.particles.emit(new THREE.Vector3(this.state.x, 0.35, 0), '#22d3ee', 16, 8);
+      this.particles.emit(new THREE.Vector3(this.state.x, 0.35, 0), board.glow || '#22d3ee', 16, 8);
     }
     this._emitHud();
-    return { ok: true, msg: 'Hoverboard Activated!' };
+    return { ok: true, msg: `${board.name} Activated!` };
   }
 
   pauseGame() {
@@ -6614,6 +7337,7 @@ class IndianCityRunnerEngine {
     this.audio.stopMusic();
     this.state.mode = 'menu';
     this.state.crashed = false;
+    this.state.bossChallenge = null;
     this.state.powerups = { magnet: 0, speed: 0, superJump: 0, shield: 0, jetpack: 0, hoverboard: 0 };
     this.state.nearMissStreak = 0;
     this.state.nearMissTimer = 0;
@@ -6652,7 +7376,9 @@ class IndianCityRunnerEngine {
 
   _executeJump() {
     const isSuper = this.state.powerups.superJump > 0;
-    this.state.vy = isSuper ? GAME_CONFIG.SUPER_JUMP_VELOCITY : GAME_CONFIG.JUMP_VELOCITY;
+    const board = this.state.powerups.hoverboard > 0 ? this._activeBoardDef() : null;
+    const jumpMult = board?.jumpMult || 1.0;
+    this.state.vy = (isSuper ? GAME_CONFIG.SUPER_JUMP_VELOCITY : GAME_CONFIG.JUMP_VELOCITY) * jumpMult;
     this.state.isGrounded = false;
     this.state.isSliding = false;
     this.state.slideTimer = 0;
@@ -6661,9 +7387,13 @@ class IndianCityRunnerEngine {
     this.state.coyoteTimer = 0;
     this.state.bufferedJump = 0;
     this._addMissionStat('jumps', 1);
-    this.audio.playJump(isSuper);
+    if (!this.meta.weeklyStats) this.meta.weeklyStats = { distance: 0, coins: 0, jumps: 0, bossWins: 0 };
+    this.meta.weeklyStats.jumps = (this.meta.weeklyStats.jumps || 0) + 1;
+    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 };
+    this.meta.lifetimeStats.jumps = (this.meta.lifetimeStats.jumps || 0) + 1;
+    this.audio.playJump(isSuper || jumpMult > 1.05);
     if (this.quality.particles) {
-      this.particles.emit(new THREE.Vector3(this.state.x, 0.2, 0), isSuper ? '#22c55e' : '#ffe6a3', isSuper ? 10 : 5, 5);
+      this.particles.emit(new THREE.Vector3(this.state.x, 0.2, 0), isSuper ? '#22c55e' : (board?.glow || '#ffe6a3'), isSuper ? 10 : 5, 5);
     }
   }
 
@@ -6683,6 +7413,8 @@ class IndianCityRunnerEngine {
     this.state.slideTimer = GAME_CONFIG.SLIDE_DURATION;
     this.state.bufferedSlide = 0;
     this._addMissionStat('slides', 1);
+    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 };
+    this.meta.lifetimeStats.slides = (this.meta.lifetimeStats.slides || 0) + 1;
     this.audio.playSlide();
   }
 
@@ -6891,38 +7623,88 @@ class IndianCityRunnerEngine {
   _spawnPattern(z) {
     const lanes = [0, 1, 2];
     const zone = this._currentZoneAtSpawn();
+    const isBoss = !!this.state.bossChallenge;
     const diff = Math.min(1, this.state.distance / 900);
     const openLane = lanes[Math.floor(Math.random() * lanes.length)];
     const otherLanes = lanes.filter((l) => l !== openLane);
-    const blockCount = Math.random() < 0.42 + diff * 0.42 ? 2 : 1;
+    const blockCount = isBoss || Math.random() < 0.42 + diff * 0.42 ? 2 : 1;
     const chosenLanes = blockCount === 2 ? otherLanes : [otherLanes[Math.floor(Math.random() * otherLanes.length)]];
+
+    let playedTrainHorn = false;
+    let playedTrafficHorn = false;
 
     chosenLanes.forEach((laneIdx, i) => {
       const r = Math.random();
       let type = 'barrier';
-      if (zone === 'railway' || zone === 'tunnel') {
-        type = r < 0.24 ? 'train' : r < 0.5 ? 'metrotrain' : r < 0.72 ? 'mumbailocal' : r < 0.86 ? 'barrier' : 'overhead';
+      if (isBoss) {
+        if (this.state.bossChallenge.map === 'himalaya') {
+          type = r < 0.24 ? 'truck' : r < 0.42 ? 'railgate' : r < 0.62 ? 'bus' : r < 0.8 ? 'construction' : 'train';
+        } else {
+          type = r < 0.26 ? 'train' : r < 0.48 ? 'mumbailocal' : r < 0.68 ? 'metrotrain' : r < 0.84 ? 'railgate' : 'barrier';
+        }
+      } else if (zone === 'railway' || zone === 'tunnel') {
+        type = r < 0.22 ? 'train' : r < 0.44 ? 'metrotrain' : r < 0.64 ? 'mumbailocal' : r < 0.8 ? 'railgate' : r < 0.9 ? 'barrier' : 'overhead';
+      } else if (zone === 'himalaya') {
+        if (r < 0.24) type = 'truck';
+        else if (r < 0.42) type = 'construction';
+        else if (r < 0.58) type = 'railgate';
+        else if (r < 0.72) type = 'bus';
+        else if (r < 0.86) type = 'suv';
+        else type = 'barrier';
+      } else if (zone === 'goa') {
+        if (r < 0.2) type = 'superbike';
+        else if (r < 0.36) type = 'gtcar';
+        else if (r < 0.52) type = 'auto';
+        else if (r < 0.68) type = 'suv';
+        else if (r < 0.84) type = 'barrier';
+        else type = 'overhead';
+      } else if (zone === 'delhi') {
+        if (r < 0.18) type = 'metrotrain';
+        else if (r < 0.32) type = 'railgate';
+        else if (r < 0.46) type = 'policecar';
+        else if (r < 0.6) type = 'bus';
+        else if (r < 0.72) type = 'supercar';
+        else if (r < 0.84) type = 'construction';
+        else type = 'barrier';
+      } else if (zone === 'pune') {
+        if (r < 0.2) type = 'auto';
+        else if (r < 0.34) type = 'bus';
+        else if (r < 0.48) type = 'superbike';
+        else if (r < 0.62) type = 'railgate';
+        else if (r < 0.76) type = 'suv';
+        else if (r < 0.88) type = 'construction';
+        else type = 'barrier';
       } else if (zone === 'skyline' || zone === 'flyover' || zone === 'marinedrive') {
         if (r < 0.14) type = 'supercar';
         else if (r < 0.26) type = 'superbike';
-        else if (r < 0.38) type = 'gtcar';
-        else if (r < 0.5) type = 'hypersuv';
-        else if (r < 0.6) type = 'suv';
-        else if (r < 0.69) type = 'policecar';
-        else if (r < 0.77) type = 'truck';
-        else if (r < 0.84) type = 'bus';
-        else if (r < 0.92) type = 'barrier';
+        else if (r < 0.36) type = 'gtcar';
+        else if (r < 0.48) type = 'hypersuv';
+        else if (r < 0.58) type = 'suv';
+        else if (r < 0.67) type = 'policecar';
+        else if (r < 0.75) type = 'truck';
+        else if (r < 0.82) type = 'bus';
+        else if (r < 0.9) type = 'barrier';
+        else if (r < 0.95) type = 'railgate';
         else type = 'overhead';
       } else {
         if (r < 0.18) type = 'auto';
-        else if (r < 0.3) type = 'superbike';
-        else if (r < 0.44) type = 'suv';
-        else if (r < 0.55) type = 'gtcar';
-        else if (r < 0.65) type = 'bus';
-        else if (r < 0.74) type = 'truck';
-        else if (r < 0.84) type = 'barrier';
-        else if (r < 0.92) type = 'overhead';
+        else if (r < 0.28) type = 'superbike';
+        else if (r < 0.4) type = 'suv';
+        else if (r < 0.5) type = 'gtcar';
+        else if (r < 0.6) type = 'bus';
+        else if (r < 0.7) type = 'truck';
+        else if (r < 0.8) type = 'barrier';
+        else if (r < 0.88) type = 'railgate';
+        else if (r < 0.94) type = 'overhead';
         else type = 'construction';
+      }
+
+      if (!playedTrainHorn && (type === 'train' || type === 'metrotrain' || type === 'mumbailocal') && Math.random() < (isBoss ? 0.65 : 0.32)) {
+        playedTrainHorn = true;
+        if (this.state.mode === 'playing' && this.state.distance > 12) this.audio.playTrainHorn?.();
+      } else if (!playedTrafficHorn && (type === 'auto' || type === 'bus' || type === 'truck' || type === 'gtcar' || type === 'supercar') && Math.random() < 0.16) {
+        playedTrafficHorn = true;
+        if (this.state.mode === 'playing' && this.state.distance > 20) this.audio.playTrafficHorn?.();
       }
 
       const obs = this.obstacleFactory.create(type);
@@ -7069,6 +7851,7 @@ class IndianCityRunnerEngine {
     this.state.shakeIntensity = 0.65;
     const tName = obs.userData.type;
     this.state.crashReason = policeAlreadyClose ? 'Caught by Inspector!'
+      : tName === 'railgate' ? 'Hit a Railway Gate!'
       : tName === 'mumbailocal' ? 'Hit by Mumbai Local!'
       : tName === 'metrotrain' ? 'Hit by Metro Train!'
       : tName === 'train' ? 'Hit by Express Train!'
@@ -7097,10 +7880,13 @@ class IndianCityRunnerEngine {
     if (this.state.runCoins > this.storage.bestRunCoins) this.storage.bestRunCoins = this.state.runCoins;
     this.storage.totalCoins += this.state.runCoins;
     this.meta.missionStats.distance = this._runMissionBaseDist + runDist;
-    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, nearMiss: 0 };
-    this.meta.lifetimeStats.runs += 1;
-    this.meta.lifetimeStats.distance += runDist;
-    this.meta.lifetimeStats.coins += this.state.runCoins;
+    if (!this.meta.weeklyStats) this.meta.weeklyStats = { distance: 0, coins: 0, jumps: 0, bossWins: 0 };
+    this.meta.weeklyStats.distance = (this.meta.weeklyStats.distance || 0) + runDist;
+    this.meta.weeklyStats.coins = (this.meta.weeklyStats.coins || 0) + this.state.runCoins;
+    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 };
+    this.meta.lifetimeStats.runs = (this.meta.lifetimeStats.runs || 0) + 1;
+    this.meta.lifetimeStats.distance = (this.meta.lifetimeStats.distance || 0) + runDist;
+    this.meta.lifetimeStats.coins = (this.meta.lifetimeStats.coins || 0) + this.state.runCoins;
     this._saveProgress();
     this._saveMeta();
     this._emitProgress();
@@ -7108,12 +7894,67 @@ class IndianCityRunnerEngine {
 
     this.callbacks.onGameOver?.({
       score: finalScore,
-      distance: Math.floor(this.state.distance),
+      distance: runDist,
       coins: this.state.runCoins,
       bestScore: this.storage.bestScore,
       totalCoins: this.storage.totalCoins,
       isNewBest,
+      isBossWin: false,
+      bossTitle: this.state.bossChallenge?.title || null,
       reason: this.state.crashReason
+    });
+    this._emitState();
+  }
+
+  _completeBossChallenge() {
+    const boss = this.state.bossChallenge;
+    if (!boss) return;
+    this.state.mode = 'gameover';
+    this.state.crashed = false;
+    this.state.crashTime = 0;
+    const vipMult = this.meta.vipActive ? 2 : 1;
+    const bonusCoins = Math.round(boss.reward * (this.meta.vipActive ? 1.5 : 1));
+    const totalEarned = this.state.runCoins + bonusCoins;
+    const finalScore = Math.floor(this.state.score + 400 * vipMult);
+    const runDist = Math.floor(this.state.distance);
+    const isNewBest = finalScore > this.storage.bestScore;
+    if (isNewBest) this.storage.bestScore = finalScore;
+    if (this.state.runCoins > this.storage.bestRunCoins) this.storage.bestRunCoins = this.state.runCoins;
+    this.storage.totalCoins += totalEarned;
+    this.meta.missionStats.distance = this._runMissionBaseDist + runDist;
+    if (!this.meta.weeklyStats) this.meta.weeklyStats = { distance: 0, coins: 0, jumps: 0, bossWins: 0 };
+    this.meta.weeklyStats.distance = (this.meta.weeklyStats.distance || 0) + runDist;
+    this.meta.weeklyStats.coins = (this.meta.weeklyStats.coins || 0) + totalEarned;
+    this.meta.weeklyStats.bossWins = (this.meta.weeklyStats.bossWins || 0) + 1;
+    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 };
+    this.meta.lifetimeStats.runs = (this.meta.lifetimeStats.runs || 0) + 1;
+    this.meta.lifetimeStats.distance = (this.meta.lifetimeStats.distance || 0) + runDist;
+    this.meta.lifetimeStats.coins = (this.meta.lifetimeStats.coins || 0) + totalEarned;
+    this.meta.lifetimeStats.bossWins = (this.meta.lifetimeStats.bossWins || 0) + 1;
+    if (!Array.isArray(this.meta.completedBosses)) this.meta.completedBosses = [];
+    if (!this.meta.completedBosses.includes(boss.id)) this.meta.completedBosses.push(boss.id);
+
+    this.audio.stopMusic();
+    this.audio.playChestOpen?.();
+    if (this.quality.particles) {
+      this.particles.emit(new THREE.Vector3(this.state.x, this.state.y + 1.5, 0), '#facc15', 30, 12);
+    }
+
+    this._saveProgress();
+    this._saveMeta();
+    this._emitProgress();
+    this._emitMeta();
+
+    this.callbacks.onGameOver?.({
+      score: finalScore,
+      distance: runDist,
+      coins: totalEarned,
+      bestScore: this.storage.bestScore,
+      totalCoins: this.storage.totalCoins,
+      isNewBest,
+      isBossWin: true,
+      bossTitle: boss.title,
+      reason: `🏆 ${boss.title.toUpperCase()} CLEARED! (+₹${bonusCoins} Bonus)`
     });
     this._emitState();
   }
@@ -7123,13 +7964,22 @@ class IndianCityRunnerEngine {
     st.elapsed += dt;
 
     const vipMult = this.meta.vipActive ? 2 : 1;
-    const boostMult = st.powerups.jetpack > 0 ? 1.56 : st.powerups.speed > 0 ? 1.48 : 1.0;
+    const activeBoard = st.powerups.hoverboard > 0 ? this._activeBoardDef() : null;
+    const boardSpeedMult = activeBoard?.speedMult || 1.0;
+    const boardScoreMult = activeBoard?.scoreMult || 1;
+    const boostMult = (st.powerups.jetpack > 0 ? 1.56 : st.powerups.speed > 0 ? 1.48 : 1.0) * boardSpeedMult;
     st.speed = Math.min(GAME_CONFIG.MAX_SPEED, st.speed + GAME_CONFIG.SPEED_ACCEL * dt);
     const effectiveSpeed = st.speed * boostMult;
     const dz = effectiveSpeed * dt;
 
     st.distance += dz;
-    st.score += dz * GAME_CONFIG.SCORE_PER_METER * (st.powerups.speed > 0 || st.powerups.jetpack > 0 ? 2 : 1) * vipMult;
+    st.score += dz * GAME_CONFIG.SCORE_PER_METER * (st.powerups.speed > 0 || st.powerups.jetpack > 0 ? 2 : 1) * boardScoreMult * vipMult;
+
+    // Boss Train Chase Victory Check!
+    if (st.bossChallenge && st.distance >= st.bossChallenge.dist) {
+      this._completeBossChallenge();
+      return;
+    }
 
     const hadJetpack = st.powerups.jetpack > 0;
     Object.keys(st.powerups).forEach((k) => {
@@ -7257,6 +8107,8 @@ class IndianCityRunnerEngine {
         const nmBonus = GAME_CONFIG.NEAR_MISS_BONUS * st.nearMissStreak * vipMult;
         st.score += nmBonus;
         this._addMissionStat('nearMiss', 1);
+        if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 };
+        this.meta.lifetimeStats.nearMiss = (this.meta.lifetimeStats.nearMiss || 0) + 1;
         this.audio.playNearMiss();
         if (this.quality.particles) {
           this.particles.emit(new THREE.Vector3(st.x, st.y + 1.1, 0), '#ffd166', 10, 8.5);
@@ -7266,7 +8118,7 @@ class IndianCityRunnerEngine {
       }
     }
 
-    const magnetOn = st.powerups.magnet > 0 || jetActive;
+    const magnetOn = st.powerups.magnet > 0 || jetActive || !!(activeBoard?.magnet);
     for (let i = this.items.length - 1; i >= 0; i--) {
       const item = this.items[i];
       item.position.z += dz;
@@ -7305,15 +8157,15 @@ class IndianCityRunnerEngine {
       this.runner.shieldRing.rotation.x += dt * 1.4;
       this.runner.shieldMesh.scale.setScalar(1 + Math.sin(st.elapsed * 8) * 0.05);
     }
-    this.runner.magnetRing.visible = st.powerups.magnet > 0;
-    if (st.powerups.magnet > 0) {
+    this.runner.magnetRing.visible = st.powerups.magnet > 0 || !!(activeBoard?.magnet);
+    if (this.runner.magnetRing.visible) {
       const mScale = 0.8 + ((st.elapsed * 2.2) % 1) * 1.1;
       this.runner.magnetRing.scale.setScalar(mScale);
       this.runner.magnetRing.material.opacity = 1 - ((st.elapsed * 2.2) % 1);
     }
-    this.runner.speedAura.visible = st.powerups.speed > 0 || jetActive;
-    this.runner.jumpGlow.visible = st.powerups.superJump > 0;
-    if (st.powerups.superJump > 0) this.runner.jumpGlow.rotation.z += dt * 5;
+    this.runner.speedAura.visible = st.powerups.speed > 0 || jetActive || !!(activeBoard && activeBoard.speedMult > 1.01);
+    this.runner.jumpGlow.visible = st.powerups.superJump > 0 || !!(activeBoard && activeBoard.jumpMult > 1.01);
+    if (this.runner.jumpGlow.visible) this.runner.jumpGlow.rotation.z += dt * 5;
 
     const speedNorm = Math.max(0, (effectiveSpeed - GAME_CONFIG.BASE_SPEED) / (GAME_CONFIG.MAX_SPEED - GAME_CONFIG.BASE_SPEED));
     animateRunner(this.runner, st, st.elapsed, speedNorm);
@@ -7492,6 +8344,9 @@ class IndianCityRunnerEngine {
   }
 
   _emitHud() {
+    const boss = this.state.bossChallenge;
+    const mapDef = this._activeMapDef();
+    const board = this._activeBoardDef();
     this.callbacks.onHudUpdate?.({
       score: Math.floor(this.state.score),
       coins: this.state.runCoins,
@@ -7500,6 +8355,15 @@ class IndianCityRunnerEngine {
       vip: this.meta.vipActive,
       policeClose: this.state.policeCloseTimer > 0,
       hoverboards: this.meta.upgrades.hoverboardStock || 0,
+      boardDuration: board?.duration || GAME_CONFIG.POWERUP_DURATIONS.hoverboard,
+      mapName: boss ? (MAPS.find((m) => m.id === boss.map)?.name || mapDef.name) : mapDef.name,
+      bossChallenge: boss ? {
+        id: boss.id,
+        title: boss.title,
+        dist: Math.floor(this.state.distance),
+        target: boss.dist,
+        pct: Math.min(100, (this.state.distance / boss.dist) * 100)
+      } : null,
       nearMissStreak: this.state.nearMissStreak || 0,
       powerups: { ...this.state.powerups }
     });
@@ -7566,10 +8430,17 @@ const modalGifts = document.getElementById('modal-gifts');
 const modalVip = document.getElementById('modal-vip');
 const modalAchievements = document.getElementById('modal-achievements');
 const modalOnline = document.getElementById('modal-online');
+const modalMaps = document.getElementById('modal-maps');
+const modalBoss = document.getElementById('modal-boss');
 
 const policeVignette = document.getElementById('police-vignette');
 const policeBadge = document.getElementById('hud-police-badge');
 const hudVipBadge = document.getElementById('hud-vip-badge');
+const hudMapChip = document.getElementById('hud-map-chip');
+const hudBossBar = document.getElementById('hud-boss-bar');
+const hudBossTitle = document.getElementById('hud-boss-title');
+const hudBossFill = document.getElementById('hud-boss-fill');
+const hudBossText = document.getElementById('hud-boss-text');
 const menuVipBadge = document.getElementById('menu-vip-badge');
 const giftDot = document.getElementById('gift-dot');
 const missionDot = document.getElementById('mission-dot');
@@ -7637,11 +8508,16 @@ function updateBadges() {
   menuVipBadge.classList.toggle('hidden', !engine.meta.vipActive);
   hudVipBadge.classList.toggle('hidden', !engine.meta.vipActive);
   giftDot.classList.toggle('hidden', !engine.canClaimGift());
-  const claimable = DAILY_MISSIONS.some((m) =>
+  const claimableDaily = DAILY_MISSIONS.some((m) =>
     !engine.meta.claimedMissions.includes(m.id) &&
     (engine.meta.missionStats[m.stat] || 0) >= m.target
   );
-  missionDot.classList.toggle('hidden', !claimable);
+  const claimableWeekly = WEEKLY_CHALLENGES.some((w) =>
+    !(engine.meta.claimedWeekly || []).includes(w.id) &&
+    (engine.meta.weeklyStats?.[w.stat] || 0) >= w.target
+  );
+  const chestReady = engine.canClaimChest?.() || false;
+  missionDot.classList.toggle('hidden', !(claimableDaily || claimableWeekly || chestReady));
   if (achDot) achDot.classList.toggle('hidden', !engine.hasClaimableAchievement());
 }
 
@@ -7655,6 +8531,10 @@ function renderCustomizeDrawer() {
   document.getElementById('tab-hair').classList.toggle('active', activeCustomTab === 'hair');
   const tabBoards = document.getElementById('tab-boards');
   if (tabBoards) tabBoards.classList.toggle('active', activeCustomTab === 'boards');
+  const tabShoes = document.getElementById('tab-shoes');
+  if (tabShoes) tabShoes.classList.toggle('active', activeCustomTab === 'shoes');
+  const tabGear = document.getElementById('tab-gear');
+  if (tabGear) tabGear.classList.toggle('active', activeCustomTab === 'gear');
   if (filterRow) filterRow.classList.toggle('hidden', activeCustomTab !== 'characters');
 
   if (activeCustomTab === 'characters') {
@@ -7703,13 +8583,52 @@ function renderCustomizeDrawer() {
         renderCustomizeDrawer();
       });
     });
+  } else if (activeCustomTab === 'shoes') {
+    container.innerHTML = SHOES.map((s) => {
+      const owned = (engine.meta.ownedShoes || []).includes(s.id) || (s.vipFree && engine.meta.vipActive);
+      const active = engine.meta.activeShoe === s.id;
+      const label = active ? 'EQUIPPED' : owned ? 'EQUIP' : s.vipFree ? `₹${s.price} / VIP` : `₹ ${s.price}`;
+      return `
+        <button class="item-card ${active ? 'selected' : ''}" data-shoe="${s.id}" type="button">
+          <div class="item-swatch" style="background:linear-gradient(90deg,${s.shoe} 55%,${s.accent} 55%)"></div>
+          <strong>👟 ${s.name}</strong>
+          <small>${label}</small>
+        </button>`;
+    }).join('');
+    container.querySelectorAll('[data-shoe]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = engine.buyOrEquipShoe(btn.dataset.shoe);
+        showPopup(res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+        renderCustomizeDrawer();
+      });
+    });
+  } else if (activeCustomTab === 'gear') {
+    container.innerHTML = ACCESSORIES.map((a) => {
+      const owned = (engine.meta.ownedAccessories || []).includes(a.id) || (a.vipFree && engine.meta.vipActive);
+      const active = engine.meta.activeAccessory === a.id;
+      const label = active ? 'EQUIPPED' : owned ? 'EQUIP' : a.vipFree ? `₹${a.price} / VIP` : `₹ ${a.price}`;
+      return `
+        <button class="item-card ${active ? 'selected' : ''}" data-acc="${a.id}" type="button">
+          <div style="font-size:24px;line-height:1.1">${a.icon}</div>
+          <strong>${a.name}</strong>
+          <small style="color:#fbbf24">${a.tag}</small>
+          <small>${label}</small>
+        </button>`;
+    }).join('');
+    container.querySelectorAll('[data-acc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = engine.buyOrEquipAccessory(btn.dataset.acc);
+        showPopup(res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+        renderCustomizeDrawer();
+      });
+    });
   } else if (activeCustomTab === 'boards') {
     container.innerHTML = HOVERBOARD_SKINS.map((b) => {
       const owned = (engine.meta.ownedBoards || []).includes(b.id) || (b.vipFree && engine.meta.vipActive);
       const active = engine.meta.activeBoard === b.id;
       const label = active ? 'EQUIPPED' : owned ? 'EQUIP' : b.vipFree ? `₹${b.price} / VIP` : `₹ ${b.price}`;
       return `
-        <button class="item-card ${active ? 'selected' : ''}" data-board="${b.id}" type="button">
+        <button class="item-card ${active ? 'selected' : ''} ${b.shape === 'royal' ? 'legendary' : ''}" data-board="${b.id}" type="button">
           <div class="item-swatch" style="background:linear-gradient(90deg,${b.deck} 40%,${b.glow} 100%)"></div>
           <strong>🛹 ${b.name}</strong>
           <small style="color:#67e8f9">${b.tag}</small>
@@ -7785,7 +8704,7 @@ function renderShopModal() {
   const list = document.getElementById('shop-list');
   list.innerHTML = SHOP_ITEMS.map((item) => {
     const lvl = engine.meta.upgrades[item.id] || 0;
-    const isConsumable = item.id === 'shieldStock' || item.id === 'boostStock';
+    const isConsumable = item.id === 'shieldStock' || item.id === 'boostStock' || item.id === 'hoverboardStock';
     const maxed = lvl >= item.maxLvl;
     const price = isConsumable ? item.basePrice : item.basePrice + lvl * 80;
     const badge = isConsumable ? `Owned: ${lvl}` : `Lv ${lvl}/${item.maxLvl}`;
@@ -7810,8 +8729,44 @@ function renderShopModal() {
   });
 }
 
+function formatCooldown(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m ${s}s`;
+}
+
 function renderMissionsModal() {
   if (!engine) return;
+
+  // Free Reward Chest
+  const chestBox = document.getElementById('free-chest-box');
+  if (chestBox) {
+    const canChest = engine.canClaimChest();
+    const cdText = canChest ? 'Ready to open!' : `Next chest in ${formatCooldown(engine.getChestCooldownMs())}`;
+    chestBox.innerHTML = `
+      <div class="list-card" style="border-color:${canChest ? 'rgba(250,204,21,0.7)' : 'rgba(255,255,255,0.12)'}">
+        <div class="list-card-left">
+          <strong>🧰 Free Reward Chest</strong>
+          <small>${cdText} · Coins + Boards / Shields</small>
+        </div>
+        <button class="btn ${canChest ? 'btn-gold' : 'btn-secondary'} btn-sm" id="btn-claim-chest" ${canChest ? '' : 'disabled'} type="button">
+          ${canChest ? 'OPEN' : 'LOCKED'}
+        </button>
+      </div>`;
+    const btnChest = document.getElementById('btn-claim-chest');
+    if (btnChest) {
+      btnChest.addEventListener('click', () => {
+        const res = engine.claimFreeChest();
+        showPopup(res.msg, res.ok ? '#facc15' : '#ff6b6b');
+        renderMissionsModal();
+        updateBadges();
+      });
+    }
+  }
+
+  // Daily Missions
   const list = document.getElementById('missions-list');
   list.innerHTML = DAILY_MISSIONS.map((m) => {
     const prog = Math.min(m.target, engine.meta.missionStats[m.stat] || 0);
@@ -7838,6 +8793,95 @@ function renderMissionsModal() {
       showPopup(res.msg, res.ok ? '#ffcb05' : '#ff6b6b');
       renderMissionsModal();
       updateBadges();
+    });
+  });
+
+  // Weekly Challenges
+  const wList = document.getElementById('weekly-list');
+  if (wList) {
+    wList.innerHTML = WEEKLY_CHALLENGES.map((w) => {
+      const prog = Math.min(w.target, engine.meta.weeklyStats?.[w.stat] || 0);
+      const pct = Math.min(100, (prog / w.target) * 100);
+      const claimed = (engine.meta.claimedWeekly || []).includes(w.id);
+      const ready = !claimed && prog >= w.target;
+      const reward = engine.meta.vipActive ? Math.round(w.reward * 1.5) : w.reward;
+      return `
+        <div class="list-card">
+          <div class="list-card-left">
+            <strong>🏅 ${w.label}</strong>
+            <small>${prog.toLocaleString()}/${w.target.toLocaleString()} · ₹${reward}${w.boards ? ` + ${w.boards} Board` : ''}</small>
+            <div class="mission-bar"><span style="width:${pct.toFixed(0)}%;background:linear-gradient(90deg,#38bdf8,#22d3ee)"></span></div>
+          </div>
+          <button class="btn ${ready ? 'btn-gold' : 'btn-secondary'} btn-sm" data-weekly="${w.id}" ${ready ? '' : 'disabled'} type="button">
+            ${claimed ? 'DONE' : ready ? 'CLAIM' : `${Math.floor(pct)}%`}
+          </button>
+        </div>`;
+    }).join('');
+    wList.querySelectorAll('[data-weekly]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = engine.claimWeeklyChallenge(btn.dataset.weekly);
+        showPopup(res.msg, res.ok ? '#22d3ee' : '#ff6b6b');
+        renderMissionsModal();
+        updateBadges();
+      });
+    });
+  }
+}
+
+function renderMapsModal() {
+  if (!engine) return;
+  const grid = document.getElementById('maps-grid');
+  if (!grid) return;
+  const coinsEl = document.getElementById('maps-coins');
+  if (coinsEl) coinsEl.textContent = engine.storage.totalCoins.toLocaleString();
+  grid.innerHTML = MAPS.map((m) => {
+    const owned = (engine.meta.ownedMaps || ['mumbai', 'pune']).includes(m.id);
+    const active = (engine.meta.activeMap || 'mumbai') === m.id;
+    const btnText = active ? 'ACTIVE' : owned ? 'SELECT' : `₹${m.price}`;
+    return `
+      <div class="list-card map-card ${active ? 'selected' : ''}" style="border-left:5px solid transparent;background:${m.grad.replace('linear-gradient', 'linear-gradient')};background-size:cover;">
+        <div class="list-card-left" style="text-shadow:0 1px 4px rgba(0,0,0,0.8)">
+          <strong>${m.icon} ${m.name}</strong>
+          <small style="color:#f8fafc">${m.tag}</small>
+        </div>
+        <button class="btn ${active ? 'btn-gold' : 'btn-primary'} btn-sm" data-map="${m.id}" type="button">${btnText}</button>
+      </div>`;
+  }).join('');
+  grid.querySelectorAll('[data-map]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = engine.buyOrSelectMap(btn.dataset.map);
+      showPopup(res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+      renderMapsModal();
+      loadSettingsIntoUI();
+    });
+  });
+}
+
+function renderBossModal() {
+  if (!engine) return;
+  const list = document.getElementById('boss-list');
+  if (!list) return;
+  list.innerHTML = BOSS_CHALLENGES.map((b) => {
+    const cleared = (engine.meta.completedBosses || []).includes(b.id);
+    const mapDef = MAPS.find((m) => m.id === b.map);
+    const reward = engine.meta.vipActive ? Math.round(b.reward * 1.5) : b.reward;
+    return `
+      <div class="list-card">
+        <div class="list-card-left">
+          <strong>🚨 ${b.title} ${cleared ? '✅' : ''}</strong>
+          <small>${mapDef ? `${mapDef.icon} ${mapDef.name}` : b.map} · ${b.dist}m · Bonus ₹${reward}</small>
+          <small style="color:#cbd5e1">${b.desc}</small>
+        </div>
+        <button class="btn btn-gold btn-sm" data-boss="${b.id}" type="button">START</button>
+      </div>`;
+  }).join('');
+  list.querySelectorAll('[data-boss]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      modalBoss?.classList.add('hidden');
+      if (document.documentElement.requestFullscreen && /Android/i.test(navigator.userAgent)) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      engine.startBossChallenge(btn.dataset.boss);
     });
   });
 }
@@ -7969,6 +9013,7 @@ try {
       if (mode !== 'playing') {
         policeVignette.classList.add('hidden');
         policeBadge.classList.add('hidden');
+        if (hudBossBar) hudBossBar.classList.add('hidden');
       }
       if (mode === 'customize') renderCustomizeDrawer();
       if (mode === 'showroom') renderShowroomDrawer();
@@ -7976,10 +9021,19 @@ try {
       updateBadges();
     },
 
-    onHudUpdate({ score, coins, distance, policeClose, hoverboards = 0, powerups }) {
+    onHudUpdate({ score, coins, distance, policeClose, hoverboards = 0, boardDuration = 15, mapName = '', bossChallenge = null, powerups }) {
       hudScore.textContent = score.toLocaleString();
       hudCoins.textContent = coins.toLocaleString();
       hudDistance.textContent = `${distance.toLocaleString()} m`;
+      if (hudMapChip && mapName) hudMapChip.textContent = mapName;
+      if (hudBossBar) {
+        hudBossBar.classList.toggle('hidden', !bossChallenge);
+        if (bossChallenge) {
+          if (hudBossTitle) hudBossTitle.textContent = `🚨 ${bossChallenge.title}`;
+          if (hudBossFill) hudBossFill.style.width = `${bossChallenge.pct.toFixed(1)}%`;
+          if (hudBossText) hudBossText.textContent = `${bossChallenge.dist}/${bossChallenge.target}m`;
+        }
+      }
       policeVignette.classList.toggle('hidden', !policeClose);
       policeBadge.classList.toggle('hidden', !policeClose);
       const hbCount = document.getElementById('hoverboard-count');
@@ -7993,7 +9047,7 @@ try {
       const activeKeys = Object.keys(powerups).filter((k) => powerups[k] > 0);
       powerupBar.innerHTML = activeKeys.length === 0 ? '' : activeKeys.map((k) => {
         const meta = POWERUP_META[k] || (k === 'hoverboard' ? { icon: '🛹', color: '#22d3ee', label: 'Hoverboard' } : { icon: '⚡', color: '#ffcb05', label: k });
-        const maxDur = (GAME_CONFIG.POWERUP_DURATIONS[k] || 10) +
+        const maxDur = (k === 'hoverboard' ? boardDuration : (GAME_CONFIG.POWERUP_DURATIONS[k] || 10)) +
           (k === 'magnet' ? engine.meta.upgrades.magnetLvl * 2 :
            k === 'speed' ? engine.meta.upgrades.speedLvl * 1.5 :
            k === 'superJump' ? engine.meta.upgrades.jumpLvl * 2 :
@@ -8024,6 +9078,7 @@ try {
       goCoins.textContent = result.coins.toLocaleString();
       goDistance.textContent = `${result.distance.toLocaleString()} m`;
       goReason.textContent = result.reason || 'Run Ended!';
+      goReason.style.color = result.isBossWin ? '#facc15' : '';
       newBestBadge.classList.toggle('hidden', !result.isNewBest);
       updateBadges();
     },
@@ -8067,6 +9122,18 @@ document.getElementById('btn-play').addEventListener('click', () => {
 });
 document.getElementById('btn-characters').addEventListener('click', () => engine?.enterCustomize());
 document.getElementById('btn-vehicles').addEventListener('click', () => engine?.enterShowroom(selectedVehicleId));
+const btnMaps = document.getElementById('btn-maps');
+if (btnMaps) {
+  btnMaps.addEventListener('click', () => {
+    engine?.audio.playClick(); renderMapsModal(); modalMaps?.classList.remove('hidden');
+  });
+}
+const btnBoss = document.getElementById('btn-boss');
+if (btnBoss) {
+  btnBoss.addEventListener('click', () => {
+    engine?.audio.playClick(); renderBossModal(); modalBoss?.classList.remove('hidden');
+  });
+}
 document.getElementById('btn-shop').addEventListener('click', () => {
   engine?.audio.playClick(); renderShopModal(); modalShop.classList.remove('hidden');
 });
@@ -8103,6 +9170,10 @@ document.getElementById('btn-customize-back').addEventListener('click', () => en
 document.getElementById('tab-characters').addEventListener('click', () => { activeCustomTab = 'characters'; renderCustomizeDrawer(); });
 document.getElementById('tab-outfits').addEventListener('click', () => { activeCustomTab = 'outfits'; renderCustomizeDrawer(); });
 document.getElementById('tab-hair').addEventListener('click', () => { activeCustomTab = 'hair'; renderCustomizeDrawer(); });
+const tabShoesBtn = document.getElementById('tab-shoes');
+if (tabShoesBtn) tabShoesBtn.addEventListener('click', () => { activeCustomTab = 'shoes'; renderCustomizeDrawer(); });
+const tabGearBtn = document.getElementById('tab-gear');
+if (tabGearBtn) tabGearBtn.addEventListener('click', () => { activeCustomTab = 'gear'; renderCustomizeDrawer(); });
 const tabBoardsBtn = document.getElementById('tab-boards');
 if (tabBoardsBtn) tabBoardsBtn.addEventListener('click', () => { activeCustomTab = 'boards'; renderCustomizeDrawer(); });
 ['all', 'boy', 'girl'].forEach((g) => {
@@ -8136,7 +9207,9 @@ const closePairs = [
   ['btn-close-gifts', modalGifts],
   ['btn-close-vip', modalVip],
   ['btn-close-achievements', modalAchievements],
-  ['btn-close-online', modalOnline]
+  ['btn-close-online', modalOnline],
+  ['btn-close-maps', modalMaps],
+  ['btn-close-boss', modalBoss]
 ];
 closePairs.forEach(([id, modal]) => {
   const el = document.getElementById(id);
@@ -8340,6 +9413,7 @@ window.addEventListener('beforeunload', () => {
   mp?.dispose();
   engine?.dispose();
 });
+
 
       }
 
