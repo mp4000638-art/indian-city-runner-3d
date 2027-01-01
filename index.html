@@ -729,6 +729,23 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
   .tile-btn { min-height: 52px; font-size: 0.7rem; }
 }
 
+
+/* === NEXT-GEN v10 UI POLISH === */
+.btn-season-banner {
+  width: 100%; position: relative; display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: linear-gradient(90deg, rgba(126, 34, 206, 0.85), rgba(219, 39, 119, 0.78), rgba(245, 158, 11, 0.82));
+  color: #fff; font-family: inherit; font-weight: 900; font-size: 0.82rem; letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+  touch-action: manipulation; pointer-events: auto;
+}
+.btn-season-banner small { font-weight: 700; opacity: 0.92; font-size: 0.72rem; }
+@keyframes modalPop { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-backdrop:not(.hidden) .modal-card { animation: modalPop 0.22s ease-out; }
+.festival-row { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
+.festival-row::-webkit-scrollbar { display: none; }
+
     </style>
   </head>
   <body>
@@ -794,7 +811,7 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
               <span class="logo-top">INDIAN CITY</span>
               <span class="logo-main">RUNNER <em>3D</em></span>
             </h1>
-            <p class="logo-sub">5 Indian Maps • 5 Hoverboards • Boss Chase</p>
+            <p class="logo-sub">20 Heroes • Season Pass • Festivals • 14 Rides</p>
           </div>
         </div>
 
@@ -802,6 +819,12 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
           <button id="btn-play" class="btn btn-primary btn-play" type="button">
             <span>▶</span>
             <span>PLAY</span>
+          </button>
+
+          <button id="btn-season" class="btn-season-banner" type="button">
+            <span>🎫 SEASON PASS</span>
+            <small>Festival of Speed · Free &amp; Pro →</small>
+            <span id="season-dot" class="notif-dot hidden"></span>
           </button>
 
           <div class="feature-grid">
@@ -867,17 +890,17 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
             <button id="snap-back" class="chip-pill" type="button">Back</button>
           </div>
           <div class="tab-row">
-            <button id="tab-characters" class="tab-btn active" type="button">Heroes (10)</button>
-            <button id="tab-outfits" class="tab-btn" type="button">Skins (8)</button>
+            <button id="tab-characters" class="tab-btn active" type="button">Heroes (20)</button>
+            <button id="tab-outfits" class="tab-btn" type="button">Skins (9)</button>
             <button id="tab-hair" class="tab-btn" type="button">Hair (7)</button>
             <button id="tab-shoes" class="tab-btn" type="button">Shoes (5)</button>
             <button id="tab-gear" class="tab-btn" type="button">Gear (5)</button>
-            <button id="tab-boards" class="tab-btn" type="button">Boards (5)</button>
+            <button id="tab-boards" class="tab-btn" type="button">Boards (6)</button>
           </div>
           <div id="char-filter-row" class="snap-row">
-            <button id="filter-all" class="chip-pill active" type="button">All (10)</button>
-            <button id="filter-boy" class="chip-pill" type="button">👦 Boys (6)</button>
-            <button id="filter-girl" class="chip-pill" type="button">👧 Girls (4)</button>
+            <button id="filter-all" class="chip-pill active" type="button">All (20)</button>
+            <button id="filter-boy" class="chip-pill" type="button">👦 Boys (11)</button>
+            <button id="filter-girl" class="chip-pill" type="button">👧 Girls (9)</button>
           </div>
           <div id="customize-grid" class="card-strip"></div>
         </div>
@@ -1076,6 +1099,7 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
               <option value="sunny">Clear / Sunny</option>
               <option value="rain">Light Rain (Wet Road)</option>
               <option value="heavyRain">Heavy Monsoon Rain</option>
+              <option value="stormy">Thunderstorm (Lightning + Thunder)</option>
               <option value="fog">Morning Fog</option>
               <option value="nightRain">Neon Night Rain</option>
             </select>
@@ -1095,6 +1119,14 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
           <div class="setting-row toggle-row">
             <label for="opt-sfx">Sound Effects &amp; Siren</label>
             <input id="opt-sfx" type="checkbox" checked />
+          </div>
+          <div class="setting-row toggle-row">
+            <label for="opt-haptics">Haptic Feedback (Vibration)</label>
+            <input id="opt-haptics" type="checkbox" checked />
+          </div>
+          <div class="setting-row toggle-row">
+            <label for="opt-auto-weather">Auto Weather Transitions</label>
+            <input id="opt-auto-weather" type="checkbox" />
           </div>
           <div class="modal-footer-actions">
             <button id="btn-reset-save" class="btn btn-danger-outline" type="button">Reset All Progress &amp; Saves</button>
@@ -1150,6 +1182,9 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
               <button id="btn-close-maps" class="btn-close" type="button" aria-label="Close">✕</button>
             </div>
           </div>
+          <div class="section-label" style="margin-top:0">Indian Festival Theme</div>
+          <div id="festival-grid" class="festival-row"></div>
+          <div class="section-label">Select City Map</div>
           <div id="maps-grid" class="list-stack"></div>
         </div>
       </section>
@@ -1163,6 +1198,19 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
           </div>
           <p class="howto-note" style="margin-top:0">Survive nonstop Express trains, railway gates &amp; aggressive police chases to win huge bonus coins!</p>
           <div id="boss-list" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- SEASON PASS MODAL (FREE & PREMIUM TRACKS) -->
+      <section id="modal-season" class="overlay-screen modal-backdrop hidden" aria-label="Season Pass">
+        <div class="modal-card modal-scroll">
+          <div class="modal-header">
+            <h2>🎫 SEASON 1 PASS</h2>
+            <button id="btn-close-season" class="btn-close" type="button" aria-label="Close">✕</button>
+          </div>
+          <p class="howto-note" style="margin-top:0">Earn Season XP automatically by running, grabbing coins, clearing missions &amp; winning Boss Chases!</p>
+          <div id="season-progress-box"></div>
+          <div id="season-tiers-list" class="list-stack" style="margin-top:8px"></div>
         </div>
       </section>
 
@@ -1195,7 +1243,7 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
           <div class="howto-section">
             <h3>Modern City Features</h3>
             <p class="howto-note">
-              Race across 5 unique Indian maps — Mumbai City, Pune City, Goa Beach, Delhi City &amp; Himalayan Mountain Road — with 5 unique 3D Hoverboards (speed, jump, magnet &amp; shield perks), Railway Crossing Gates, Boss Train Chase missions, Free Reward Chest, Weekly Challenges, 10 Heroes, Shoes, 3D Gear, and 12 Achievements!
+              Next-Gen Edition: 20 unlockable Indian 3D Heroes, Mumbai/Pune/Delhi/Goa/Himalaya maps, Diwali, Holi &amp; Ganesh Festival themes, Thunderstorm lightning &amp; Auto Weather Cycle, Season 1 Pass (Free &amp; Pro), 14 Vehicles including futuristic Astra Sky-Bike &amp; Vayu Neo-Pod, 6 Hoverboards, 4 Boss Train Chases, Free Chest, Weekly Challenges, Haptics, and 16 Achievements!
             </p>
           </div>
           <button id="btn-howto-done" class="btn btn-primary" type="button">GOT IT — LET'S RUN!</button>
@@ -1252,7 +1300,7 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
         loadingScreen.classList.add('hidden');
 
 // === src/game/config.js ===
-const { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, SHOES, ACCESSORIES, HAIRSTYLES, HOVERBOARD_SKINS, MAPS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, WEEKLY_CHALLENGES, BOSS_CHALLENGES, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META } = (() => {
+const { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, SHOES, ACCESSORIES, HAIRSTYLES, HOVERBOARD_SKINS, MAPS, FESTIVALS, SEASON_PASS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, WEEKLY_CHALLENGES, BOSS_CHALLENGES, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META } = (() => {
 const GAME_CONFIG = {
   LANE_WIDTH: 3.1,
   LANE_COUNT: 3,
@@ -1310,9 +1358,11 @@ const GAME_CONFIG = {
 const DEFAULT_SETTINGS = {
   quality: 'auto',   // 'auto' | 'low' | 'medium' | 'high' | 'ultra'
   theme: 'golden',   // 'day' | 'golden' | 'sunset' | 'evening' | 'night'
-  weather: 'sunny',  // 'sunny' | 'rain' | 'heavyRain' | 'fog' | 'nightRain'
+  weather: 'sunny',  // 'sunny' | 'rain' | 'heavyRain' | 'stormy' | 'fog' | 'nightRain'
   music: true,
   sfx: true,
+  haptics: true,
+  autoWeather: false,
   controls: 'show'   // 'show' | 'auto' | 'hide'
 };
 
@@ -1430,11 +1480,12 @@ const THEME_PALETTES = {
 };
 
 const WEATHER_MODES = {
-  sunny:     { label: 'Clear / Sunny',    rainCount: 0,    fogScale: 1.0,  wetRoad: false, forceNight: false, skyDim: 1.0 },
-  rain:      { label: 'Light Rain',       rainCount: 380,  fogScale: 0.92, wetRoad: true,  forceNight: false, skyDim: 0.9 },
-  heavyRain: { label: 'Heavy Monsoon',    rainCount: 840,  fogScale: 0.8,  wetRoad: true,  forceNight: false, skyDim: 0.82 },
-  fog:       { label: 'Soft Mist',        rainCount: 0,    fogScale: 0.72, wetRoad: false, forceNight: false, skyDim: 0.95 },
-  nightRain: { label: 'Neon Night Rain',  rainCount: 700,  fogScale: 0.82, wetRoad: true,  forceNight: true,  skyDim: 0.96 }
+  sunny:     { label: 'Clear / Sunny',    rainCount: 0,    fogScale: 1.0,  wetRoad: false, forceNight: false, skyDim: 1.0,  lightning: false },
+  rain:      { label: 'Light Rain',       rainCount: 380,  fogScale: 0.92, wetRoad: true,  forceNight: false, skyDim: 0.9,  lightning: false },
+  heavyRain: { label: 'Heavy Monsoon',    rainCount: 840,  fogScale: 0.8,  wetRoad: true,  forceNight: false, skyDim: 0.82, lightning: false },
+  stormy:    { label: 'Thunderstorm',     rainCount: 1050, fogScale: 0.76, wetRoad: true,  forceNight: true,  skyDim: 0.88, lightning: true },
+  fog:       { label: 'Soft Mist',        rainCount: 0,    fogScale: 0.72, wetRoad: false, forceNight: false, skyDim: 0.95, lightning: false },
+  nightRain: { label: 'Neon Night Rain',  rainCount: 700,  fogScale: 0.82, wetRoad: true,  forceNight: true,  skyDim: 0.96, lightning: false }
 };
 
 const QUALITY_PRESETS = {
@@ -1575,6 +1626,77 @@ const CHARACTERS = [
     cap: 'none', capColor: '#0e7490', capBrim: '#22d3ee',
     hoodie: '#0e7490', hoodieAccent: '#67e8f9', tee: '#ecfeff', emblem: 'crown',
     pants: '#0f172a', shoe: '#22d3ee', shoeAccent: '#0e7490', bag: '#164e63', scarf: '#38bdf8'
+  },
+  // 10 Next-Gen Indian 3D Heroes (Total: 11 Boys + 9 Girls = 20!)
+  {
+    id: 'siddharth', name: 'Siddharth', gender: 'boy', price: 420, premium: false, vipFree: false,
+    tag: 'Pune Coder', skin: '#cc8d5b', eyeColor: '#3b2615', hair: 'fade', hairColor: '#1a1412',
+    cap: 'none', capColor: '#334155', capBrim: '#38bdf8',
+    hoodie: '#2563eb', hoodieAccent: '#f8fafc', tee: '#93c5fd', emblem: 'bolt',
+    pants: '#0f172a', shoe: '#38bdf8', shoeAccent: '#0f172a', bag: '#1e3a8a', scarf: '#22d3ee'
+  },
+  {
+    id: 'rehaan', name: 'Rehaan', gender: 'boy', price: 480, premium: false, vipFree: false,
+    tag: 'Delhi Drifter', skin: '#c48353', eyeColor: '#2e1d10', hair: 'curly', hairColor: '#14100d',
+    cap: 'backwards', capColor: '#7c2d12', capBrim: '#fb923c',
+    hoodie: '#ea580c', hoodieAccent: '#fef08a', tee: '#1f2937', emblem: 'flame',
+    pants: '#27272a', shoe: '#fb923c', shoeAccent: '#ffffff', bag: '#9a3412', scarf: '#fde047'
+  },
+  {
+    id: 'kunal', name: 'Kunal', gender: 'boy', price: 620, premium: false, vipFree: false,
+    tag: 'Goa Surfer', skin: '#bf7d4b', eyeColor: '#1e3a5f', hair: 'headband', hairColor: '#1e1610', bandColor: '#2dd4bf',
+    cap: 'none', capColor: '#0f766e', capBrim: '#fde047',
+    hoodie: '#0891b2', hoodieAccent: '#fde047', tee: '#ecfeff', emblem: 'star',
+    pants: '#f1f5f9', shoe: '#06b6d4', shoeAccent: '#fde047', bag: '#0284c7', scarf: '#fb7185'
+  },
+  {
+    id: 'veer_holi', name: 'Veer Colors', gender: 'boy', price: 780, premium: true, vipFree: false,
+    tag: 'Holi Edition', skin: '#d09160', eyeColor: '#7e22ce', hair: 'spiky', hairColor: '#2a1230',
+    cap: 'forward', capColor: '#db2777', capBrim: '#22d3ee',
+    hoodie: '#ec4899', hoodieAccent: '#facc15', tee: '#a5f3fc', emblem: 'chakra',
+    pants: '#312e81', shoe: '#facc15', shoeAccent: '#ec4899', bag: '#7c3aed', scarf: '#22d3ee'
+  },
+  {
+    id: 'arya_season', name: 'Arya Cyber', gender: 'boy', price: 1800, premium: true, legendary: true, vipFree: false, seasonExclusive: true,
+    tag: 'SEASON PASS', skin: '#c88754', eyeColor: '#22d3ee', hair: 'fade', hairColor: '#0e172a',
+    cap: 'none', capColor: '#0f172a', capBrim: '#22d3ee',
+    hoodie: '#111827', hoodieAccent: '#22d3ee', tee: '#67e8f9', emblem: 'bolt',
+    pants: '#020617', shoe: '#22d3ee', shoeAccent: '#f43f5e', bag: '#1e1b4b', scarf: '#f43f5e'
+  },
+  {
+    id: 'zara', name: 'Zara', gender: 'girl', price: 320, premium: false, vipFree: false,
+    tag: 'Bazaar Chic', skin: '#d5996c', eyeColor: '#452414', hair: 'ponytail', hairColor: '#1f1210', bandColor: '#f43f5e',
+    cap: 'none', capColor: '#be123c', capBrim: '#fde047',
+    hoodie: '#e11d48', hoodieAccent: '#fef08a', tee: '#fff1f2', emblem: 'heart',
+    pants: '#1e293b', shoe: '#f8fafc', shoeAccent: '#e11d48', bag: '#9f1239', scarf: '#fde047'
+  },
+  {
+    id: 'nisha', name: 'Nisha', gender: 'girl', price: 460, premium: false, vipFree: false,
+    tag: 'Metro Flash', skin: '#c88856', eyeColor: '#3f2e1e', hair: 'bob', hairColor: '#1c1218', bandColor: '#38bdf8',
+    cap: 'forward', capColor: '#0369a1', capBrim: '#7dd3fc',
+    hoodie: '#4f46e5', hoodieAccent: '#38bdf8', tee: '#e0e7ff', emblem: 'bolt',
+    pants: '#0f172a', shoe: '#38bdf8', shoeAccent: '#4f46e5', bag: '#312e81', scarf: '#a5b4fc'
+  },
+  {
+    id: 'tara_diwali', name: 'Tara Spark', gender: 'girl', price: 760, premium: true, vipFree: false,
+    tag: 'Diwali Edition', skin: '#d99e71', eyeColor: '#b45309', hair: 'pigtails', hairColor: '#21130e', bandColor: '#facc15',
+    cap: 'none', capColor: '#b45309', capBrim: '#facc15',
+    hoodie: '#f59e0b', hoodieAccent: '#fef08a', tee: '#7c2d12', emblem: 'lotus',
+    pants: '#7c2d12', shoe: '#facc15', shoeAccent: '#dc2626', bag: '#b45309', scarf: '#ef4444'
+  },
+  {
+    id: 'isha_breeze', name: 'Isha', gender: 'girl', price: 540, premium: false, vipFree: false,
+    tag: 'Beach Dancer', skin: '#d29566', eyeColor: '#0f766e', hair: 'ponytail', hairColor: '#1e1410', bandColor: '#fb7185',
+    cap: 'none', capColor: '#0d9488', capBrim: '#fde047',
+    hoodie: '#14b8a6', hoodieAccent: '#fb7185', tee: '#fef9c3', emblem: 'star',
+    pants: '#f8fafc', shoe: '#fb7185', shoeAccent: '#14b8a6', bag: '#0f766e', scarf: '#fde047'
+  },
+  {
+    id: 'priya_royal', name: 'Priya Apex', gender: 'girl', price: 1650, premium: true, legendary: true, vipFree: true,
+    tag: 'LEGENDARY', skin: '#d89b6e', eyeColor: '#9333ea', hair: 'bob', hairColor: '#150d20', bandColor: '#facc15',
+    cap: 'none', capColor: '#6b21a8', capBrim: '#facc15',
+    hoodie: '#7e22ce', hoodieAccent: '#facc15', tee: '#faf5ff', emblem: 'crown',
+    pants: '#0f172a', shoe: '#facc15', shoeAccent: '#7e22ce', bag: '#581c87', scarf: '#f472b6'
   }
 ];
 
@@ -1587,6 +1709,7 @@ const OUTFITS = [
   { id: 'goa_breeze',   name: 'Goa Beach',       price: 380,  jacket: '#06b6d4', tee: '#fef08a', trim: '#f97316', scarf: '#fb7185', jeans: '#f8fafc', shoe: '#fde047', vipOnly: false },
   { id: 'himalaya_pro', name: 'Summit Parka',    price: 520,  jacket: '#334155', tee: '#f8fafc', trim: '#ef4444', scarf: '#facc15', jeans: '#0f172a', shoe: '#ef4444', vipOnly: false },
   { id: 'midnight',     name: 'Midnight Racer',  price: 650,  jacket: '#18181b', tee: '#ef4444', trim: '#f59e0b', scarf: '#dc2626', jeans: '#27272a', shoe: '#ef4444', vipOnly: false },
+  { id: 'season_neon',  name: 'Festival Neon',   price: 950,  jacket: '#4c1d95', tee: '#22d3ee', trim: '#f43f5e', scarf: '#facc15', jeans: '#0f172a', shoe: '#22d3ee', vipOnly: false, seasonOnly: true },
   { id: 'royalgold',    name: 'Royal Gold VIP',  price: 0,    jacket: '#eab308', tee: '#1f2937', trim: '#fef08a', scarf: '#ff6b1a', jeans: '#1e293b', shoe: '#facc15', vipOnly: true }
 ];
 
@@ -1622,7 +1745,8 @@ const HOVERBOARD_SKINS = [
   { id: 'solar_flame',   name: 'Saffron Rocket', price: 350,  deck: '#450a0a', glow: '#ff6b1a', tag: '+12% Speed · 16s',      duration: 16, speedMult: 1.12, jumpMult: 1.0,  scoreMult: 1, magnet: false, shape: 'rocket' },
   { id: 'garuda_neon',   name: 'Garuda Surge',   price: 650,  deck: '#052e16', glow: '#4ade80', tag: '+28% Jump · 18s',       duration: 18, speedMult: 1.05, jumpMult: 1.28, scoreMult: 1, magnet: false, shape: 'wing' },
   { id: 'thunder_blade', name: 'Deccan Blade',   price: 820,  deck: '#1e1b4b', glow: '#a855f7', tag: 'Magnet · Shield 22s',   duration: 22, speedMult: 1.08, jumpMult: 1.0,  scoreMult: 1, magnet: true,  shape: 'twinfin' },
-  { id: 'mumbai_gold',   name: 'Sea Link Gold',  price: 1100, deck: '#1c1917', glow: '#facc15', tag: '+18% Speed · 2× Score', duration: 24, speedMult: 1.18, jumpMult: 1.12, scoreMult: 2, magnet: true,  shape: 'royal', vipFree: true }
+  { id: 'mumbai_gold',   name: 'Sea Link Gold',  price: 1100, deck: '#1c1917', glow: '#facc15', tag: '+18% Speed · 2× Score', duration: 24, speedMult: 1.18, jumpMult: 1.12, scoreMult: 2, magnet: true,  shape: 'royal', vipFree: true },
+  { id: 'quantum_neo',   name: 'Quantum Pulse',  price: 1450, deck: '#090d1f', glow: '#38bdf8', tag: 'Futuristic +22% Spd · 2×', duration: 26, speedMult: 1.22, jumpMult: 1.2,  scoreMult: 2, magnet: true,  shape: 'wing' }
 ];
 
 // === 5 PLAYABLE INDIAN MAPS ===
@@ -1634,20 +1758,49 @@ const MAPS = [
   { id: 'himalaya', name: 'Himalayan Road',  price: 900, icon: '🏔️', tag: 'Snow Peaks & Pines',      theme: 'day',     grad: 'linear-gradient(135deg,#1e3a8a,#bae6fd)', zones: ['himalaya', 'himalaya', 'flyover', 'tunnel'] }
 ];
 
-// === ORIGINAL MODERN VEHICLE COLLECTION (SHOWROOM) ===
+// === INDIAN FESTIVALS (REAL 3D STREET SCENERY, LIGHTING & PARTICLES) ===
+const FESTIVALS = [
+  { id: 'none',   name: 'Classic',          icon: '🏙️', tag: 'Normal City',          color: '#38bdf8' },
+  { id: 'diwali', name: 'Diwali Lights',    icon: '🪔', tag: 'Diyas & Fireworks',    color: '#facc15', forceTheme: 'night' },
+  { id: 'holi',   name: 'Holi Colors',      icon: '🎨', tag: 'Gulal Powder Bursts',  color: '#ec4899', forceTheme: 'day' },
+  { id: 'ganesh', name: 'Ganesh Festival',  icon: '🌺', tag: 'Torans & Pandal Glow', color: '#f97316', forceTheme: 'sunset' }
+];
+
+// === SEASON PASS — SEASON 1: FESTIVAL OF SPEED (10 TIERS, FREE + PREMIUM) ===
+const SEASON_PASS = {
+  season: 1,
+  title: 'Season 1: Festival of Speed',
+  premiumPrice: 950,
+  tiers: [
+    { tier: 1,  xp: 120,  free: { label: '100 Coins',     type: 'coins', coins: 100 },     prem: { label: '220 Coins',        type: 'coins', coins: 220 } },
+    { tier: 2,  xp: 280,  free: { label: '1 Hoverboard',  type: 'board', count: 1 },       prem: { label: '2 Hoverboards',    type: 'board', count: 2 } },
+    { tier: 3,  xp: 480,  free: { label: '150 Coins',     type: 'coins', coins: 150 },     prem: { label: '1 Shield + 200₹',  type: 'bundle', coins: 200, shield: 1 } },
+    { tier: 4,  xp: 720,  free: { label: '1 Shield',      type: 'shield', count: 1 },      prem: { label: '320 Coins',        type: 'coins', coins: 320 } },
+    { tier: 5,  xp: 1000, free: { label: '200 Coins',     type: 'coins', coins: 200 },     prem: { label: 'Festival Neon Skin', type: 'outfit', id: 'season_neon' } },
+    { tier: 6,  xp: 1320, free: { label: '2 Hoverboards', type: 'board', count: 2 },       prem: { label: '420 Coins',        type: 'coins', coins: 420 } },
+    { tier: 7,  xp: 1680, free: { label: '280 Coins',     type: 'coins', coins: 280 },     prem: { label: '3 Boards + Shield', type: 'bundle', board: 3, shield: 1 } },
+    { tier: 8,  xp: 2080, free: { label: '2 Shields',     type: 'shield', count: 2 },      prem: { label: '550 Coins',        type: 'coins', coins: 550 } },
+    { tier: 9,  xp: 2520, free: { label: '360 Coins',     type: 'coins', coins: 360 },     prem: { label: 'Quantum Board',    type: 'boardSkin', id: 'quantum_neo' } },
+    { tier: 10, xp: 3000, free: { label: '600 Coins + 2 Boards', type: 'bundle', coins: 600, board: 2 }, prem: { label: 'Arya Cyber Hero!', type: 'hero', id: 'arya_season' } }
+  ]
+};
+
+// === ORIGINAL MODERN VEHICLE COLLECTION (SHOWROOM — 14 VEHICLES + FUTURISTIC RIDES) ===
 const VEHICLES_CATALOG = [
-  { id: 'auto',        name: 'Saffron Auto',        type: '3-Wheeler',   speed: 62,  style: 84, price: 0,    desc: 'Iconic green & yellow Indian city auto rickshaw.' },
-  { id: 'bus',         name: 'Metro City Bus',      type: 'Transit',     speed: 58,  style: 76, price: 0,    desc: 'Modern low-floor AC bus with LED destination board.' },
-  { id: 'suv',         name: 'Shikhar SUV',         type: 'SUV',         speed: 78,  style: 86, price: 200,  desc: 'Bold metallic metropolitan SUV built for city flyovers.' },
-  { id: 'hypersuv',    name: 'Toofan V8 SUV',       type: 'Hyper SUV',   speed: 90,  style: 93, price: 580,  desc: 'Wide-body matte obsidian performance SUV with roof light bar.' },
-  { id: 'gtcar',       name: 'Agni GT Coupe',       type: 'Sports GT',   speed: 92,  style: 94, price: 450,  desc: 'Original crimson grand tourer with twin vents & wing.' },
-  { id: 'supercar',    name: 'Vayu V12 Hyper',      type: 'Supercar',    speed: 99,  style: 99, price: 750,  desc: 'Original wedge hypercar engineered for neon highways.' },
-  { id: 'superbike',   name: 'Garuda R-1000',       type: 'Superbike',   speed: 100, style: 99, price: 850,  desc: 'Original aerodynamic racing superbike with twin LED blades.' },
-  { id: 'truck',       name: 'Bharat Cargo Hauler', type: 'Truck',       speed: 54,  style: 72, price: 250,  desc: 'Heavy container hauler lighting up night expressways.' },
-  { id: 'policecar',   name: 'City Interceptor',    type: 'Police SUV',  speed: 88,  style: 90, price: 500,  desc: 'High-speed patrol cruiser with red & blue siren bar.' },
-  { id: 'mumbailocal', name: 'Mumbai Local EMU',    type: 'Local Rail',  speed: 91,  style: 96, price: 620,  desc: 'Classic maroon & cream-gold Mumbai suburban local train.' },
-  { id: 'metrotrain',  name: 'Metro Express',       type: 'Metro Rail',  speed: 94,  style: 95, price: 650,  desc: 'Brushed stainless Indian metro train with LED cab.' },
-  { id: 'train',       name: 'Bharat Express',      type: 'Express Rail',speed: 96,  style: 92, price: 600,  desc: 'Heavy blue & silver express locomotive on main tracks.' }
+  { id: 'auto',        name: 'Saffron Auto',        type: '3-Wheeler',     speed: 62,  style: 84, price: 0,    desc: 'Iconic green & yellow Indian city auto rickshaw.' },
+  { id: 'bus',         name: 'Metro City Bus',      type: 'Transit',       speed: 58,  style: 76, price: 0,    desc: 'Modern low-floor AC bus with LED destination board.' },
+  { id: 'suv',         name: 'Shikhar SUV',         type: 'SUV',           speed: 78,  style: 86, price: 200,  desc: 'Bold metallic metropolitan SUV built for city flyovers.' },
+  { id: 'hypersuv',    name: 'Toofan V8 SUV',       type: 'Hyper SUV',     speed: 90,  style: 93, price: 580,  desc: 'Wide-body matte obsidian performance SUV with roof light bar.' },
+  { id: 'gtcar',       name: 'Agni GT Coupe',       type: 'Sports GT',     speed: 92,  style: 94, price: 450,  desc: 'Original crimson grand tourer with twin vents & wing.' },
+  { id: 'supercar',    name: 'Vayu V12 Hyper',      type: 'Supercar',      speed: 99,  style: 99, price: 750,  desc: 'Original wedge hypercar engineered for neon highways.' },
+  { id: 'superbike',   name: 'Garuda R-1000',       type: 'Superbike',     speed: 100, style: 99, price: 850,  desc: 'Original aerodynamic racing superbike with twin LED blades.' },
+  { id: 'hoverbike',   name: 'Astra Sky-Bike',      type: 'Future Ride',   speed: 100, style: 100, price: 1150, desc: 'Anti-gravity futuristic sky-bike with twin plasma thrusters!' },
+  { id: 'cyberpod',    name: 'Vayu Neo-Pod',        type: 'Hyper Pod',     speed: 100, style: 100, price: 1350, desc: 'Futuristic hovering neon pod built for night expressways!' },
+  { id: 'truck',       name: 'Bharat Cargo Hauler', type: 'Truck',         speed: 54,  style: 72, price: 250,  desc: 'Heavy container hauler lighting up night expressways.' },
+  { id: 'policecar',   name: 'City Interceptor',    type: 'Police SUV',    speed: 88,  style: 90, price: 500,  desc: 'High-speed patrol cruiser with red & blue siren bar.' },
+  { id: 'mumbailocal', name: 'Mumbai Local EMU',    type: 'Local Rail',    speed: 91,  style: 96, price: 620,  desc: 'Classic maroon & cream-gold Mumbai suburban local train.' },
+  { id: 'metrotrain',  name: 'Metro Express',       type: 'Metro Rail',    speed: 94,  style: 95, price: 650,  desc: 'Brushed stainless Indian metro train with LED cab.' },
+  { id: 'train',       name: 'Bharat Express',      type: 'Express Rail',  speed: 96,  style: 92, price: 600,  desc: 'Heavy blue & silver express locomotive on main tracks.' }
 ];
 
 // === SHOP UPGRADES ===
@@ -1683,23 +1836,28 @@ const WEEKLY_CHALLENGES = [
 const BOSS_CHALLENGES = [
   { id: 'boss_mumbai',   title: 'Mumbai Express Rush',   map: 'mumbai',   dist: 420, speed: 27, reward: 300, desc: 'Dodge nonstop Express, Local trains & crossing gates!' },
   { id: 'boss_tunnel',   title: 'Tunnel Lockdown',       map: 'delhi',    dist: 600, speed: 30, reward: 500, desc: 'High-speed vaulted tunnel run with intense police chase!' },
-  { id: 'boss_himalaya', title: 'Himalayan Convoy',      map: 'himalaya', dist: 800, speed: 32, reward: 800, desc: 'Extreme mountain highway trucks, gates & construction waves!' }
+  { id: 'boss_himalaya', title: 'Himalayan Convoy',      map: 'himalaya', dist: 800, speed: 32, reward: 800, desc: 'Extreme mountain highway trucks, gates & construction waves!' },
+  { id: 'boss_diwali',   title: 'Diwali Express Finale', map: 'mumbai',   dist: 950, speed: 34, reward: 1100, festival: 'diwali', desc: 'Night festival fireworks train rush — ultimate boss chase!' }
 ];
 
-// === ACHIEVEMENTS (12 PERSISTENT CAREER BADGES) ===
+// === ACHIEVEMENTS (16 PERSISTENT CAREER BADGES) ===
 const ACHIEVEMENTS = [
-  { id: 'first_run',   icon: '🏁', title: 'First Sprint',      desc: 'Complete your first city run',      stat: 'runs',     target: 1,    reward: 100 },
-  { id: 'dist_1k',     icon: '🌆', title: 'Marine Cruiser',    desc: 'Run 1,000m total distance',         stat: 'distance', target: 1000, reward: 180 },
-  { id: 'dist_5k',     icon: '🌉', title: 'Sea Link Legend',   desc: 'Run 5,000m total distance',         stat: 'distance', target: 5000, reward: 400 },
-  { id: 'coins_250',   icon: '💰', title: 'Bazaar Collector',  desc: 'Collect 250 lifetime coins',        stat: 'coins',    target: 250,  reward: 200 },
-  { id: 'coins_1000',  icon: '👑', title: 'Mumbai Tycoon',     desc: 'Collect 1,000 lifetime coins',      stat: 'coins',    target: 1000, reward: 500 },
-  { id: 'jumps_50',    icon: '🦘', title: 'High Jumper',       desc: 'Jump 50 times across runs',         stat: 'jumps',    target: 50,   reward: 180 },
-  { id: 'jumps_200',   icon: '🚀', title: 'Sky Acrobat',       desc: 'Jump 200 times across runs',        stat: 'jumps',    target: 200,  reward: 350 },
-  { id: 'slides_40',   icon: '🛝', title: 'Gate Slider',       desc: 'Slide 40 times under gates',        stat: 'slides',   target: 40,   reward: 180 },
-  { id: 'slides_150',  icon: '💨', title: 'Track Ghost',       desc: 'Slide 150 times across runs',       stat: 'slides',   target: 150,  reward: 350 },
-  { id: 'nearmiss_15', icon: '⚡', title: 'Daredevil',         desc: 'Score 15 lifetime near misses',     stat: 'nearMiss', target: 15,   reward: 250 },
-  { id: 'heroes_3',    icon: '🧑‍🤝‍🧑', title: 'Squad Leader',  desc: 'Unlock 3 different heroes',         stat: 'heroes',   target: 3,    reward: 300 },
-  { id: 'boss_1',      icon: '🚨', title: 'Chase Champion',    desc: 'Beat your first Boss Train Chase',  stat: 'bossWins', target: 1,    reward: 450 }
+  { id: 'first_run',    icon: '🏁', title: 'First Sprint',      desc: 'Complete your first city run',       stat: 'runs',         target: 1,    reward: 100 },
+  { id: 'dist_1k',      icon: '🌆', title: 'Marine Cruiser',    desc: 'Run 1,000m total distance',          stat: 'distance',     target: 1000, reward: 180 },
+  { id: 'dist_5k',      icon: '🌉', title: 'Sea Link Legend',   desc: 'Run 5,000m total distance',          stat: 'distance',     target: 5000, reward: 400 },
+  { id: 'coins_250',    icon: '💰', title: 'Bazaar Collector',  desc: 'Collect 250 lifetime coins',         stat: 'coins',        target: 250,  reward: 200 },
+  { id: 'coins_1000',   icon: '👑', title: 'Mumbai Tycoon',     desc: 'Collect 1,000 lifetime coins',       stat: 'coins',        target: 1000, reward: 500 },
+  { id: 'jumps_50',     icon: '🦘', title: 'High Jumper',       desc: 'Jump 50 times across runs',          stat: 'jumps',        target: 50,   reward: 180 },
+  { id: 'jumps_200',    icon: '🚀', title: 'Sky Acrobat',       desc: 'Jump 200 times across runs',         stat: 'jumps',        target: 200,  reward: 350 },
+  { id: 'slides_40',    icon: '🛝', title: 'Gate Slider',       desc: 'Slide 40 times under gates',         stat: 'slides',       target: 40,   reward: 180 },
+  { id: 'slides_150',   icon: '💨', title: 'Track Ghost',       desc: 'Slide 150 times across runs',        stat: 'slides',       target: 150,  reward: 350 },
+  { id: 'nearmiss_15',  icon: '⚡', title: 'Daredevil',         desc: 'Score 15 lifetime near misses',      stat: 'nearMiss',     target: 15,   reward: 250 },
+  { id: 'heroes_3',     icon: '🧑‍🤝‍🧑', title: 'Squad Leader',  desc: 'Unlock 3 different heroes',          stat: 'heroes',       target: 3,    reward: 300 },
+  { id: 'heroes_5',     icon: '🌟', title: 'All-Star Crew',     desc: 'Unlock 5 different heroes',          stat: 'heroes',       target: 5,    reward: 480 },
+  { id: 'boss_1',       icon: '🚨', title: 'Chase Champion',    desc: 'Beat your first Boss Train Chase',   stat: 'bossWins',     target: 1,    reward: 450 },
+  { id: 'festival_run', icon: '🪔', title: 'Festival Sprinter', desc: 'Complete a Diwali/Holi/Ganesh run',  stat: 'festivalRuns', target: 1,    reward: 260 },
+  { id: 'storm_run',    icon: '⛈️', title: 'Storm Chaser',      desc: 'Finish a run during a Thunderstorm', stat: 'stormRuns',    target: 1,    reward: 280 },
+  { id: 'season_5',     icon: '🎫', title: 'Pass Pro',          desc: 'Reach Season Pass Tier 5 (1000 XP)', stat: 'seasonXp',     target: 1000, reward: 500 }
 ];
 
 // === 7-DAY GIFT REWARDS ===
@@ -1729,8 +1887,9 @@ const DEFAULT_META = {
   activeBoard: 'cyber_cyan',
   ownedMaps: ['mumbai', 'pune'],
   activeMap: 'mumbai',
+  activeFestival: 'none',
   ownedVehicles: ['auto', 'bus'],
-  activeVehiclePreview: 'superbike',
+  activeVehiclePreview: 'hoverbike',
   upgrades: {
     magnetLvl: 0,
     speedLvl: 0,
@@ -1743,6 +1902,10 @@ const DEFAULT_META = {
   vipActive: false,
   vipTrialUsed: false,
   vipPrice: 800,
+  seasonXp: 0,
+  seasonPremium: false,
+  claimedSeasonFree: [],
+  claimedSeasonPrem: [],
   lastGiftDate: '',
   giftStreak: 0,
   lastChestTime: 0,
@@ -1752,12 +1915,12 @@ const DEFAULT_META = {
   weekKey: '',
   weeklyStats: { distance: 0, coins: 0, jumps: 0, bossWins: 0 },
   claimedWeekly: [],
-  lifetimeStats: { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 },
+  lifetimeStats: { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0, festivalRuns: 0, stormRuns: 0 },
   claimedAchievements: [],
   completedBosses: []
 };
 
-return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, SHOES, ACCESSORIES, HAIRSTYLES, HOVERBOARD_SKINS, MAPS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, WEEKLY_CHALLENGES, BOSS_CHALLENGES, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META };
+return { GAME_CONFIG, DEFAULT_SETTINGS, THEME_PALETTES, WEATHER_MODES, QUALITY_PRESETS, detectAutoQuality, resolveQuality, CHARACTERS, OUTFITS, SHOES, ACCESSORIES, HAIRSTYLES, HOVERBOARD_SKINS, MAPS, FESTIVALS, SEASON_PASS, VEHICLES_CATALOG, SHOP_ITEMS, DAILY_MISSIONS, WEEKLY_CHALLENGES, BOSS_CHALLENGES, ACHIEVEMENTS, GIFT_STREAK_REWARDS, DEFAULT_META };
 })();
 
 // === src/game/textures.js ===
@@ -2837,6 +3000,82 @@ class GameAudio {
       osc.start(t);
       osc.stop(t + 0.38);
     });
+  }
+
+  // Deep filtered noise rumble for Thunderstorm lightning strikes
+  playThunder() {
+    if (!this.sfxEnabled || !this.ctx || !this.noiseBuffer) return;
+    const now = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(280, now);
+    filter.frequency.exponentialRampToValueAtTime(75, now + 1.1);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.26, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
+    src.start(now);
+    src.stop(now + 1.28);
+  }
+
+  // Crisp festive firework crackle for Diwali Finale
+  playFirework() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (this.lastFwTime && now - this.lastFwTime < 1.6) return;
+    this.lastFwTime = now;
+    if (this.noiseBuffer) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1400 + Math.random() * 800;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxGain);
+      src.start(now);
+      src.stop(now + 0.26);
+    }
+  }
+
+  // Uplifting Season Pass / Tier-Up chime
+  playLevelUp() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    [440, 554.37, 659.25, 880, 1108.73].forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      const t = now + idx * 0.065;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  setHapticsEnabled(enabled) {
+    this.hapticsEnabled = !!enabled;
+  }
+
+  vibrate(pattern = 10) {
+    if (this.hapticsEnabled === false) return;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+    } catch { /* ignore */ }
   }
 }
 
@@ -4066,6 +4305,8 @@ class ObstacleFactory {
       case 'mumbailocal': return this._buildMumbaiLocal();
       case 'metrotrain': return this._buildMetroTrain();
       case 'train': return this._buildTrain();
+      case 'hoverbike': return this._buildHoverbike();
+      case 'cyberpod': return this._buildCyberPod();
       default: return this._buildBarrier();
     }
   }
@@ -4685,6 +4926,96 @@ class ObstacleFactory {
     return g;
   }
 
+  // Futuristic anti-gravity Astra Sky-Bike
+  _buildHoverbike() {
+    const g = new THREE.Group();
+    const bodyGeo = new THREE.BoxGeometry(0.68, 0.46, 2.55);
+    const finGeo = new THREE.BoxGeometry(1.18, 0.14, 0.85);
+    const ringGeo = new THREE.TorusGeometry(0.32, 0.08, 8, 16);
+    this.disposablesGeo.push(bodyGeo, finGeo, ringGeo);
+
+    const chassis = new THREE.Mesh(bodyGeo, this.hyperMatteMat);
+    chassis.position.set(0, 0.92, 0);
+    chassis.castShadow = true;
+    g.add(chassis);
+
+    const wing = new THREE.Mesh(finGeo, this.ledCyanMat);
+    wing.position.set(0, 0.72, -0.65);
+    g.add(wing);
+
+    const canopy = new THREE.Mesh(this.bikeScreenGeo, this.glassMat);
+    canopy.scale.set(1.25, 1.15, 1.45);
+    canopy.position.set(0, 1.28, 0.35);
+    canopy.rotation.x = -0.35;
+    g.add(canopy);
+
+    // Anti-gravity plasma rings
+    [0.88, -0.88].forEach((tz) => {
+      const r = new THREE.Mesh(ringGeo, this.ledCyanMat);
+      r.rotation.x = Math.PI / 2;
+      r.position.set(0, 0.48, tz);
+      g.add(r);
+    });
+
+    const tail = new THREE.Mesh(this.geo.scLedBar, this.taillightMat);
+    tail.scale.set(0.35, 1.2, 1);
+    tail.position.set(0, 0.96, -1.28);
+    g.add(tail);
+
+    g.userData = {
+      type: 'hoverbike', kind: 'solid', moving: true, speedFactor: 0.82,
+      halfW: 0.68, halfL: 1.45, height: 1.48, canJumpOver: false, canSlideUnder: false
+    };
+    return g;
+  }
+
+  // Futuristic hovering Vayu Neo-Pod
+  _buildCyberPod() {
+    const g = new THREE.Group();
+    const hullGeo = new THREE.BoxGeometry(1.88, 0.76, 3.85);
+    const domeGeo = new THREE.SphereGeometry(0.92, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    const padGeo = new THREE.CylinderGeometry(0.34, 0.42, 0.14, 12);
+    this.disposablesGeo.push(hullGeo, domeGeo, padGeo);
+
+    const hull = new THREE.Mesh(hullGeo, this.hyperMatteMat);
+    hull.position.set(0, 0.96, 0);
+    hull.castShadow = true;
+    g.add(hull);
+
+    const dome = new THREE.Mesh(domeGeo, this.glassMat);
+    dome.scale.set(0.92, 0.85, 1.42);
+    dome.position.set(0, 1.32, -0.1);
+    g.add(dome);
+
+    [-0.95, 0.95].forEach((sx) => {
+      const trim = new THREE.Mesh(this.geo.scLedBar, this.ledCyanMat);
+      trim.scale.set(0.08, 0.95, 3.4);
+      trim.position.set(sx, 0.92, 0);
+      g.add(trim);
+    });
+
+    [[-0.78, 1.35], [0.78, 1.35], [-0.78, -1.35], [0.78, -1.35]].forEach(([px, pz]) => {
+      const thruster = new THREE.Mesh(padGeo, this.amberLampMat);
+      thruster.position.set(px, 0.44, pz);
+      g.add(thruster);
+    });
+
+    const hl = new THREE.Mesh(this.geo.scLedBar, this.ledCyanMat);
+    hl.scale.set(0.85, 1.2, 1);
+    hl.position.set(0, 0.98, 1.94);
+    g.add(hl);
+    const tl = new THREE.Mesh(this.geo.scLedBar, this.taillightMat);
+    tl.scale.set(0.85, 1.15, 1);
+    tl.position.set(0, 0.98, -1.94);
+    g.add(tl);
+
+    g.userData = {
+      type: 'cyberpod', kind: 'solid', moving: true, speedFactor: 0.78,
+      halfW: 1.02, halfL: 1.98, height: 1.92, canJumpOver: false, canSlideUnder: false
+    };
+    return g;
+  }
+
   dispose() {
     this.disposablesGeo.forEach((g) => g.dispose());
     this.disposablesMat.forEach((m) => m.dispose());
@@ -5270,6 +5601,90 @@ class CityWorld {
     }
   }
 
+  setFestival(festivalId) {
+    this.festival = festivalId || 'none';
+    if (!this._festAssets) {
+      const fGeo = (g) => { this._disposablesGeo.push(g); return g; };
+      const fMat = (m) => { this._disposablesMat.push(m); return m; };
+      this._festAssets = {
+        orbGeo: fGeo(new THREE.SphereGeometry(0.28, 8, 6)),
+        archGeo: fGeo(new THREE.BoxGeometry(10.8, 0.42, 0.42)),
+        pillarGeo: fGeo(new THREE.BoxGeometry(0.45, 7.6, 0.45)),
+        diyaMat: fMat(new THREE.MeshBasicMaterial({ color: '#ffcb05' })),
+        diwaliOrange: fMat(new THREE.MeshBasicMaterial({ color: '#ff6b1a' })),
+        holiMats: [
+          fMat(new THREE.MeshBasicMaterial({ color: '#ec4899' })),
+          fMat(new THREE.MeshBasicMaterial({ color: '#22d3ee' })),
+          fMat(new THREE.MeshBasicMaterial({ color: '#facc15' })),
+          fMat(new THREE.MeshBasicMaterial({ color: '#a855f7' }))
+        ],
+        ganeshSaffron: fMat(new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.55 })),
+        ganeshGold: fMat(new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#ca8a04', emissiveIntensity: 0.7, roughness: 0.35 })),
+        marigoldMat: fMat(new THREE.MeshBasicMaterial({ color: '#fb923c' }))
+      };
+    }
+  }
+
+  _populateFestival(group, zone) {
+    if (!this.festival || this.festival === 'none' || zone === 'tunnel') return;
+    if (!this._festAssets) this.setFestival(this.festival);
+    const fa = this._festAssets;
+    const edgeX = this.roadWidth / 2 + 1.05;
+
+    if (this.festival === 'diwali') {
+      // Glowing rows of Diyas / golden sky lanterns along both sidewalks + festive toran string
+      [-1, 1].forEach((side) => {
+        for (let z = -12; z <= 12; z += 6) {
+          const lantern = new THREE.Mesh(fa.orbGeo, z % 12 === 0 ? fa.diyaMat : fa.diwaliOrange);
+          lantern.position.set(side * edgeX, 4.4 + ((z + 12) % 6) * 0.1, z);
+          group.add(lantern);
+          const diya = new THREE.Mesh(fa.orbGeo, fa.diyaMat);
+          diya.scale.set(0.65, 0.38, 0.65);
+          diya.position.set(side * (this.roadWidth / 2 + 0.55), 0.32, z + 1.5);
+          group.add(diya);
+        }
+      });
+      const beam = new THREE.Mesh(fa.archGeo, fa.diyaMat);
+      beam.scale.set(1.0, 0.38, 0.38);
+      beam.position.set(0, 6.8, 0);
+      group.add(beam);
+    } else if (this.festival === 'holi') {
+      // Vibrant Holi gulal color flags & rainbow arch lanterns
+      for (let i = 0; i < 7; i++) {
+        const x = -4.5 + i * 1.5;
+        const orb = new THREE.Mesh(fa.orbGeo, fa.holiMats[i % fa.holiMats.length]);
+        orb.scale.set(1.25, 1.25, 1.25);
+        orb.position.set(x, 6.9 - Math.abs(x) * 0.12, 0);
+        group.add(orb);
+      }
+      [-1, 1].forEach((side, sIdx) => {
+        for (let z = -10; z <= 10; z += 10) {
+          const flag = new THREE.Mesh(fa.orbGeo, fa.holiMats[(z + sIdx + 20) % fa.holiMats.length]);
+          flag.scale.set(1.5, 0.9, 0.4);
+          flag.position.set(side * edgeX, 3.6, z);
+          group.add(flag);
+        }
+      });
+    } else if (this.festival === 'ganesh') {
+      // Saffron & gold Ganesh Festival pandal gateway arch + marigold garlands!
+      [-edgeX, edgeX].forEach((px) => {
+        const pillar = new THREE.Mesh(fa.pillarGeo, fa.ganeshSaffron);
+        pillar.position.set(px, 3.8, 0);
+        group.add(pillar);
+      });
+      const topArch = new THREE.Mesh(fa.archGeo, fa.ganeshGold);
+      topArch.position.set(0, 7.6, 0);
+      group.add(topArch);
+      for (let i = 0; i < 9; i++) {
+        const flower = new THREE.Mesh(fa.orbGeo, i % 2 === 0 ? fa.marigoldMat : fa.diyaMat);
+        flower.scale.set(0.85, 0.85, 0.85);
+        const fx = -4.8 + i * 1.2;
+        flower.position.set(fx, 7.15 - Math.cos(i * 0.45) * 0.28, 0.22);
+        group.add(flower);
+      }
+    }
+  }
+
   reset(visibleChunks = GAME_CONFIG.VISIBLE_CHUNKS) {
     for (const c of this.chunks) this.scene.remove(c.group);
     this.chunks = [];
@@ -5351,6 +5766,7 @@ class CityWorld {
       const side = Math.random() > 0.5 ? 1 : -1;
       chunkFlags.push(this._addIndianFlag(group, side * (this.roadWidth / 2 + 1.3), 0));
     }
+    this._populateFestival(group, zone);
 
     this.scene.add(group);
     const chunkObj = { group, z: centerZ, zone, flags: chunkFlags };
@@ -6334,6 +6750,11 @@ class IndianCityRunnerEngine {
     this.audio = new GameAudio();
     this.audio.setMusicEnabled(this.settings.music);
     this.audio.setSfxEnabled(this.settings.sfx);
+    this.audio.setHapticsEnabled(this.settings.haptics !== false);
+    this._lightningTimer = 4.5;
+    this._lightningFlash = 0;
+    this._weatherCycleTimer = 0;
+    this._festivalFxTimer = 0;
 
     this.qualityKey = resolveQuality(this.settings.quality);
     this.quality = QUALITY_PRESETS[this.qualityKey];
@@ -6533,6 +6954,11 @@ class IndianCityRunnerEngine {
       activeBoard: loaded.activeBoard || 'cyber_cyan',
       ownedMaps: Array.isArray(loaded.ownedMaps) ? loaded.ownedMaps : ['mumbai', 'pune'],
       activeMap: loaded.activeMap || 'mumbai',
+      activeFestival: loaded.activeFestival || 'none',
+      seasonXp: Number(loaded.seasonXp) || 0,
+      seasonPremium: !!loaded.seasonPremium,
+      claimedSeasonFree: Array.isArray(loaded.claimedSeasonFree) ? loaded.claimedSeasonFree : [],
+      claimedSeasonPrem: Array.isArray(loaded.claimedSeasonPrem) ? loaded.claimedSeasonPrem : [],
       ownedVehicles: Array.isArray(loaded.ownedVehicles) ? loaded.ownedVehicles : ['auto', 'bus'],
       claimedMissions: Array.isArray(loaded.claimedMissions) ? loaded.claimedMissions : [],
       weeklyStats: { ...DEFAULT_META.weeklyStats, ...(loaded.weeklyStats || {}) },
@@ -6590,6 +7016,7 @@ class IndianCityRunnerEngine {
     if (this.runner.applyHoverboardSkin) this.runner.applyHoverboardSkin(board);
     const mapDef = this._activeMapDef();
     if (this.world?.setMapZones) this.world.setMapZones(mapDef.zones);
+    if (this.world?.setFestival) this.world.setFestival(this.meta.activeFestival || 'none');
     this.runner.vipAura.visible = !!this.meta.vipActive || !!ch.premium || !!ch.legendary;
     if (this.runner.vipAura.material) {
       this.runner.vipAura.material.color.set(ch.id === 'kavya_legend' ? '#22d3ee' : ch.id === 'arjun_legend' ? '#f97316' : '#ffcb05');
@@ -6669,6 +7096,116 @@ class IndianCityRunnerEngine {
     return { ok: true, msg: `${m.icon} ${m.name} Selected!` };
   }
 
+  setFestival(festivalId) {
+    const f = FESTIVALS.find((x) => x.id === festivalId) || FESTIVALS[0];
+    this.meta.activeFestival = f.id;
+    if (f.forceTheme) {
+      this.settings.theme = f.forceTheme;
+      this._saveSettings();
+    }
+    this._saveMeta();
+    if (this.world?.setFestival) this.world.setFestival(f.id);
+    this.world.reset(this.quality.visibleChunks);
+    this.applyEnvironment();
+    this._emitMeta();
+    this.audio.playChestOpen?.();
+    this.audio.vibrate?.(18);
+    return { ok: true, msg: `${f.icon} ${f.name} Active!` };
+  }
+
+  getSeasonTier() {
+    const xp = this.meta.seasonXp || 0;
+    let tier = 0;
+    for (const t of SEASON_PASS.tiers) {
+      if (xp >= t.xp) tier = t.tier;
+    }
+    return tier;
+  }
+
+  addSeasonXp(amount) {
+    if (!amount || amount <= 0) return;
+    const prevTier = this.getSeasonTier();
+    this.meta.seasonXp = Math.min(99999, (this.meta.seasonXp || 0) + Math.round(amount));
+    const newTier = this.getSeasonTier();
+    if (newTier > prevTier) {
+      this.audio.playLevelUp?.();
+      this.audio.vibrate?.([18, 25, 28]);
+      this.callbacks.onPopup?.(`🎫 SEASON TIER ${newTier}!`, '#facc15');
+    }
+  }
+
+  hasClaimableSeasonReward() {
+    const xp = this.meta.seasonXp || 0;
+    const hasPrem = !!this.meta.seasonPremium || !!this.meta.vipActive;
+    return SEASON_PASS.tiers.some((t) => {
+      if (xp < t.xp) return false;
+      const freeOk = !(this.meta.claimedSeasonFree || []).includes(t.tier);
+      const premOk = hasPrem && !(this.meta.claimedSeasonPrem || []).includes(t.tier);
+      return freeOk || premOk;
+    });
+  }
+
+  buySeasonPremium() {
+    if (this.meta.seasonPremium || this.meta.vipActive) {
+      return { ok: true, msg: 'Premium Season Pass Active!' };
+    }
+    const price = SEASON_PASS.premiumPrice || 950;
+    if (this.storage.totalCoins < price) {
+      return { ok: false, msg: `Need ${price} coins!` };
+    }
+    this.storage.totalCoins -= price;
+    this.meta.seasonPremium = true;
+    this._saveProgress();
+    this._saveMeta();
+    this._emitProgress();
+    this._emitMeta();
+    this.audio.playLevelUp?.();
+    this.audio.vibrate?.([20, 20, 40]);
+    return { ok: true, msg: '🎫 Premium Season Pass Unlocked!' };
+  }
+
+  claimSeasonReward(tierNum, track = 'free') {
+    const t = SEASON_PASS.tiers.find((x) => x.tier === Number(tierNum));
+    if (!t) return { ok: false, msg: 'Tier not found' };
+    if ((this.meta.seasonXp || 0) < t.xp) return { ok: false, msg: `Need ${t.xp} Season XP` };
+    if (track === 'prem') {
+      if (!this.meta.seasonPremium && !this.meta.vipActive) return { ok: false, msg: 'Unlock Premium Pass first!' };
+      if (!Array.isArray(this.meta.claimedSeasonPrem)) this.meta.claimedSeasonPrem = [];
+      if (this.meta.claimedSeasonPrem.includes(t.tier)) return { ok: false, msg: 'Already claimed!' };
+      this.meta.claimedSeasonPrem.push(t.tier);
+    } else {
+      if (!Array.isArray(this.meta.claimedSeasonFree)) this.meta.claimedSeasonFree = [];
+      if (this.meta.claimedSeasonFree.includes(t.tier)) return { ok: false, msg: 'Already claimed!' };
+      this.meta.claimedSeasonFree.push(t.tier);
+    }
+    const r = track === 'prem' ? t.prem : t.free;
+    if (r.coins) this.storage.totalCoins += r.coins;
+    if (r.count && r.type === 'board') this.meta.upgrades.hoverboardStock = Math.min(20, (this.meta.upgrades.hoverboardStock || 0) + r.count);
+    if (r.board) this.meta.upgrades.hoverboardStock = Math.min(20, (this.meta.upgrades.hoverboardStock || 0) + r.board);
+    if (r.count && r.type === 'shield') this.meta.upgrades.shieldStock = Math.min(9, (this.meta.upgrades.shieldStock || 0) + r.count);
+    if (r.shield) this.meta.upgrades.shieldStock = Math.min(9, (this.meta.upgrades.shieldStock || 0) + r.shield);
+    if (r.type === 'outfit' && !this.meta.ownedOutfits.includes(r.id)) {
+      this.meta.ownedOutfits.push(r.id);
+      this.meta.activeOutfit = r.id;
+    }
+    if (r.type === 'boardSkin' && !this.meta.ownedBoards.includes(r.id)) {
+      this.meta.ownedBoards.push(r.id);
+      this.meta.activeBoard = r.id;
+    }
+    if (r.type === 'hero' && !this.meta.ownedCharacters.includes(r.id)) {
+      this.meta.ownedCharacters.push(r.id);
+      this.meta.activeCharacter = r.id;
+    }
+    this._saveProgress();
+    this._saveMeta();
+    this._applyRunnerAppearance();
+    this._emitProgress();
+    this._emitMeta();
+    this.audio.playChestOpen?.();
+    this.audio.vibrate?.(22);
+    return { ok: true, msg: `🎫 Tier ${t.tier}: ${r.label}!` };
+  }
+
   canClaimChest() {
     return Date.now() - (this.meta.lastChestTime || 0) >= CHEST_COOLDOWN_MS;
   }
@@ -6695,6 +7232,7 @@ class IndianCityRunnerEngine {
     this._emitProgress();
     this._emitMeta();
     this.audio.playChestOpen?.();
+    this.audio.vibrate?.(20);
     const parts = [`+${coins} Coins`];
     if (bonusBoard) parts.push('+1 Board');
     if (bonusShield) parts.push('+1 Shield');
@@ -6711,11 +7249,13 @@ class IndianCityRunnerEngine {
     this.storage.totalCoins += coins;
     if (w.boards) this.meta.upgrades.hoverboardStock = Math.min(20, (this.meta.upgrades.hoverboardStock || 0) + w.boards);
     this.meta.claimedWeekly.push(id);
+    this.addSeasonXp(180);
     this._saveProgress();
     this._saveMeta();
     this._emitProgress();
     this._emitMeta();
     this.audio.playChestOpen?.();
+    this.audio.vibrate?.(22);
     return { ok: true, msg: `🏅 +${coins} Coins & +${w.boards || 0} Boards!` };
   }
 
@@ -6745,6 +7285,7 @@ class IndianCityRunnerEngine {
   getAchievementValue(stat) {
     if (stat === 'heroes') return (this.meta.ownedCharacters || []).length;
     if (stat === 'vehicles') return (this.meta.ownedVehicles || []).length;
+    if (stat === 'seasonXp') return this.meta.seasonXp || 0;
     return this.meta.lifetimeStats?.[stat] || 0;
   }
 
@@ -6889,12 +7430,14 @@ class IndianCityRunnerEngine {
     const bonus = this.meta.vipActive ? Math.round(m.reward * 1.5) : m.reward;
     this.storage.totalCoins += bonus;
     this.meta.claimedMissions.push(id);
+    this.addSeasonXp(75);
     this._saveProgress();
     this._saveMeta();
     this._emitProgress();
     this._emitMeta();
     this.audio.playPowerup();
-    return { ok: true, msg: `+${bonus} Coins Claimed!` };
+    this.audio.vibrate?.(18);
+    return { ok: true, msg: `+${bonus} Coins & +75 XP!` };
   }
 
   canClaimGift() {
@@ -6952,6 +7495,7 @@ class IndianCityRunnerEngine {
 
   _enableVip() {
     this.meta.vipActive = true;
+    this.meta.seasonPremium = true;
     if (!this.meta.ownedOutfits.includes('royalgold')) {
       this.meta.ownedOutfits.push('royalgold');
     }
@@ -7010,6 +7554,7 @@ class IndianCityRunnerEngine {
     this._saveSettings();
     if ('music' in partial) this.audio.setMusicEnabled(this.settings.music);
     if ('sfx' in partial) this.audio.setSfxEnabled(this.settings.sfx);
+    if ('haptics' in partial) this.audio.setHapticsEnabled(this.settings.haptics !== false);
     if ('quality' in partial) {
       this.qualityKey = resolveQuality(this.settings.quality);
       this.quality = QUALITY_PRESETS[this.qualityKey];
@@ -7055,13 +7600,18 @@ class IndianCityRunnerEngine {
       activeBoard: 'cyber_cyan',
       ownedMaps: ['mumbai', 'pune'],
       activeMap: 'mumbai',
+      activeFestival: 'none',
       ownedVehicles: ['auto', 'bus'],
+      seasonXp: 0,
+      seasonPremium: false,
+      claimedSeasonFree: [],
+      claimedSeasonPrem: [],
       claimedMissions: [],
       missionDate: todayKey(),
       weekKey: weekKey(),
       weeklyStats: { distance: 0, coins: 0, jumps: 0, bossWins: 0 },
       claimedWeekly: [],
-      lifetimeStats: { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 },
+      lifetimeStats: { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0, festivalRuns: 0, stormRuns: 0 },
       claimedAchievements: [],
       completedBosses: [],
       lastChestTime: 0
@@ -7260,8 +7810,13 @@ class IndianCityRunnerEngine {
     // Re-apply boss map zones after _resetSceneObjects() -> _applyRunnerAppearance()
     if (isBoss && this.world?.setMapZones) {
       this.world.setMapZones(bossMapDef.zones);
+      if (bossConfig.festival && this.world?.setFestival) this.world.setFestival(bossConfig.festival);
       this.world.reset(this.quality.visibleChunks);
     }
+    this._weatherCycleTimer = 0;
+    this._lightningFlash = 0;
+    this._lightningTimer = 4.0;
+    this._festivalFxTimer = 0.8;
 
     for (let i = 0; i < 6; i++) {
       const c = this.itemFactory.createCoin(0, 1.1, -18 - i * 3.2);
@@ -7355,6 +7910,7 @@ class IndianCityRunnerEngine {
       this.state.lane--;
       this.audio.unlock();
       this.audio.playLaneSwitch();
+      this.audio.vibrate?.(8);
     }
   }
 
@@ -7364,6 +7920,7 @@ class IndianCityRunnerEngine {
       this.state.lane++;
       this.audio.unlock();
       this.audio.playLaneSwitch();
+      this.audio.vibrate?.(8);
     }
   }
 
@@ -7659,12 +8216,13 @@ class IndianCityRunnerEngine {
         else if (r < 0.84) type = 'barrier';
         else type = 'overhead';
       } else if (zone === 'delhi') {
-        if (r < 0.18) type = 'metrotrain';
-        else if (r < 0.32) type = 'railgate';
-        else if (r < 0.46) type = 'policecar';
-        else if (r < 0.6) type = 'bus';
-        else if (r < 0.72) type = 'supercar';
-        else if (r < 0.84) type = 'construction';
+        if (r < 0.16) type = 'metrotrain';
+        else if (r < 0.28) type = 'railgate';
+        else if (r < 0.4) type = 'policecar';
+        else if (r < 0.52) type = 'cyberpod';
+        else if (r < 0.64) type = 'bus';
+        else if (r < 0.76) type = 'supercar';
+        else if (r < 0.88) type = 'construction';
         else type = 'barrier';
       } else if (zone === 'pune') {
         if (r < 0.2) type = 'auto';
@@ -7675,16 +8233,16 @@ class IndianCityRunnerEngine {
         else if (r < 0.88) type = 'construction';
         else type = 'barrier';
       } else if (zone === 'skyline' || zone === 'flyover' || zone === 'marinedrive') {
-        if (r < 0.14) type = 'supercar';
-        else if (r < 0.26) type = 'superbike';
-        else if (r < 0.36) type = 'gtcar';
-        else if (r < 0.48) type = 'hypersuv';
-        else if (r < 0.58) type = 'suv';
-        else if (r < 0.67) type = 'policecar';
-        else if (r < 0.75) type = 'truck';
-        else if (r < 0.82) type = 'bus';
-        else if (r < 0.9) type = 'barrier';
-        else if (r < 0.95) type = 'railgate';
+        if (r < 0.12) type = 'supercar';
+        else if (r < 0.22) type = 'superbike';
+        else if (r < 0.32) type = 'hoverbike';
+        else if (r < 0.42) type = 'cyberpod';
+        else if (r < 0.52) type = 'gtcar';
+        else if (r < 0.62) type = 'hypersuv';
+        else if (r < 0.71) type = 'policecar';
+        else if (r < 0.8) type = 'truck';
+        else if (r < 0.88) type = 'bus';
+        else if (r < 0.94) type = 'railgate';
         else type = 'overhead';
       } else {
         if (r < 0.18) type = 'auto';
@@ -7851,6 +8409,8 @@ class IndianCityRunnerEngine {
     this.state.shakeIntensity = 0.65;
     const tName = obs.userData.type;
     this.state.crashReason = policeAlreadyClose ? 'Caught by Inspector!'
+      : tName === 'hoverbike' ? 'Hit by Astra Sky-Bike!'
+      : tName === 'cyberpod' ? 'Hit by Vayu Neo-Pod!'
       : tName === 'railgate' ? 'Hit a Railway Gate!'
       : tName === 'mumbailocal' ? 'Hit by Mumbai Local!'
       : tName === 'metrotrain' ? 'Hit by Metro Train!'
@@ -7868,6 +8428,7 @@ class IndianCityRunnerEngine {
     this.audio.stopMusic();
     this.audio.playCollision(true);
     this.audio.playSiren();
+    this.audio.vibrate?.([35, 30, 55]);
 
     if (this.quality.particles) {
       this.particles.emit(new THREE.Vector3(this.state.x, this.state.y + 1.1, 0), '#ffd166', 24, 10);
@@ -7883,10 +8444,15 @@ class IndianCityRunnerEngine {
     if (!this.meta.weeklyStats) this.meta.weeklyStats = { distance: 0, coins: 0, jumps: 0, bossWins: 0 };
     this.meta.weeklyStats.distance = (this.meta.weeklyStats.distance || 0) + runDist;
     this.meta.weeklyStats.coins = (this.meta.weeklyStats.coins || 0) + this.state.runCoins;
-    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 };
+    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0, festivalRuns: 0, stormRuns: 0 };
     this.meta.lifetimeStats.runs = (this.meta.lifetimeStats.runs || 0) + 1;
     this.meta.lifetimeStats.distance = (this.meta.lifetimeStats.distance || 0) + runDist;
     this.meta.lifetimeStats.coins = (this.meta.lifetimeStats.coins || 0) + this.state.runCoins;
+    const activeFest = this.state.bossChallenge?.festival || this.meta.activeFestival || 'none';
+    if (activeFest !== 'none') this.meta.lifetimeStats.festivalRuns = (this.meta.lifetimeStats.festivalRuns || 0) + 1;
+    if (this.settings.weather === 'stormy') this.meta.lifetimeStats.stormRuns = (this.meta.lifetimeStats.stormRuns || 0) + 1;
+    const earnedXp = Math.max(20, Math.floor(runDist * 0.25 + this.state.runCoins * 1.5));
+    this.addSeasonXp(earnedXp);
     this._saveProgress();
     this._saveMeta();
     this._emitProgress();
@@ -7926,16 +8492,22 @@ class IndianCityRunnerEngine {
     this.meta.weeklyStats.distance = (this.meta.weeklyStats.distance || 0) + runDist;
     this.meta.weeklyStats.coins = (this.meta.weeklyStats.coins || 0) + totalEarned;
     this.meta.weeklyStats.bossWins = (this.meta.weeklyStats.bossWins || 0) + 1;
-    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0 };
+    if (!this.meta.lifetimeStats) this.meta.lifetimeStats = { runs: 0, distance: 0, coins: 0, jumps: 0, slides: 0, nearMiss: 0, bossWins: 0, festivalRuns: 0, stormRuns: 0 };
     this.meta.lifetimeStats.runs = (this.meta.lifetimeStats.runs || 0) + 1;
     this.meta.lifetimeStats.distance = (this.meta.lifetimeStats.distance || 0) + runDist;
     this.meta.lifetimeStats.coins = (this.meta.lifetimeStats.coins || 0) + totalEarned;
     this.meta.lifetimeStats.bossWins = (this.meta.lifetimeStats.bossWins || 0) + 1;
+    if (boss.festival || (this.meta.activeFestival && this.meta.activeFestival !== 'none')) {
+      this.meta.lifetimeStats.festivalRuns = (this.meta.lifetimeStats.festivalRuns || 0) + 1;
+    }
+    if (this.settings.weather === 'stormy') this.meta.lifetimeStats.stormRuns = (this.meta.lifetimeStats.stormRuns || 0) + 1;
+    this.addSeasonXp(220);
     if (!Array.isArray(this.meta.completedBosses)) this.meta.completedBosses = [];
     if (!this.meta.completedBosses.includes(boss.id)) this.meta.completedBosses.push(boss.id);
 
     this.audio.stopMusic();
     this.audio.playChestOpen?.();
+    this.audio.vibrate?.([25, 30, 45]);
     if (this.quality.particles) {
       this.particles.emit(new THREE.Vector3(this.state.x, this.state.y + 1.5, 0), '#facc15', 30, 12);
     }
@@ -8055,6 +8627,62 @@ class IndianCityRunnerEngine {
 
     this.world.update(dz, st.elapsed, this.quality.visibleChunks);
     this.weather.update(dt, st.x, effectiveSpeed * 0.9);
+
+    // Thunderstorm Lightning Flashes & Thunder Rumble
+    const wMode = WEATHER_MODES[this.settings.weather] || WEATHER_MODES.sunny;
+    if (wMode.lightning) {
+      this._lightningTimer -= dt;
+      if (this._lightningTimer <= 0) {
+        this._lightningTimer = 4.2 + Math.random() * 5.2;
+        this._lightningFlash = 1.0;
+        this.audio.playThunder?.();
+        st.shakeIntensity = Math.max(st.shakeIntensity, 0.16);
+      }
+      if (this._lightningFlash > 0) {
+        this._lightningFlash = Math.max(0, this._lightningFlash - dt * 3.8);
+        this.ambientLight.intensity = 0.38 + this._lightningFlash * 2.1;
+      }
+    }
+
+    // Dynamic Auto Weather Cycle (Sunny -> Sunset -> Rain -> Stormy -> Night)
+    if (this.settings.autoWeather) {
+      this._weatherCycleTimer += dt;
+      if (this._weatherCycleTimer >= 38) {
+        this._weatherCycleTimer = 0;
+        const seq = [
+          { theme: 'day', weather: 'sunny', label: '☀️ Sunny Skies' },
+          { theme: 'sunset', weather: 'sunny', label: '🌅 Sunset Glow' },
+          { theme: 'golden', weather: 'rain', label: '🌧️ Light Rain' },
+          { theme: 'night', weather: 'stormy', label: '⛈️ Thunderstorm!' },
+          { theme: 'night', weather: 'nightRain', label: '🌃 Neon Night Rain' }
+        ];
+        this._weatherCycleIdx = ((this._weatherCycleIdx || 0) + 1) % seq.length;
+        const step = seq[this._weatherCycleIdx];
+        this.settings.theme = step.theme;
+        this.settings.weather = step.weather;
+        this.applyEnvironment();
+        this.callbacks.onPopup?.(step.label, '#7dd3fc');
+      }
+    }
+
+    // Festival Particle Celebrations (Diwali Fireworks & Holi Gulal Powder Bursts)
+    const activeFest = st.bossChallenge?.festival || this.meta.activeFestival || 'none';
+    if (activeFest !== 'none' && this.quality.particles) {
+      this._festivalFxTimer -= dt;
+      if (this._festivalFxTimer <= 0) {
+        this._festivalFxTimer = activeFest === 'diwali' ? (1.2 + Math.random() * 1.4) : (0.9 + Math.random() * 1.2);
+        if (activeFest === 'diwali') {
+          const colors = ['#facc15', '#ff6b1a', '#22d3ee', '#f43f5e'];
+          const fx = (Math.random() - 0.5) * 14;
+          this.particles.emit(new THREE.Vector3(fx, 8.5 + Math.random() * 4, -26 - Math.random() * 14), colors[Math.floor(Math.random() * colors.length)], 16, 12);
+          this.audio.playFirework?.();
+        } else if (activeFest === 'holi') {
+          const colors = ['#ec4899', '#22d3ee', '#facc15', '#a855f7', '#4ade80'];
+          const hx = (Math.random() - 0.5) * 10;
+          this.particles.emit(new THREE.Vector3(hx, 3.2 + Math.random() * 2.5, -14 - Math.random() * 8), colors[Math.floor(Math.random() * colors.length)], 14, 9);
+        }
+      }
+    }
 
     st.spawnDistanceAccum += dz;
     if (st.spawnDistanceAccum >= st.nextSpawnGap) {
@@ -8432,6 +9060,7 @@ const modalAchievements = document.getElementById('modal-achievements');
 const modalOnline = document.getElementById('modal-online');
 const modalMaps = document.getElementById('modal-maps');
 const modalBoss = document.getElementById('modal-boss');
+const modalSeason = document.getElementById('modal-season');
 
 const policeVignette = document.getElementById('police-vignette');
 const policeBadge = document.getElementById('hud-police-badge');
@@ -8445,6 +9074,7 @@ const menuVipBadge = document.getElementById('menu-vip-badge');
 const giftDot = document.getElementById('gift-dot');
 const missionDot = document.getElementById('mission-dot');
 const achDot = document.getElementById('ach-dot');
+const seasonDot = document.getElementById('season-dot');
 const popupLayer = document.getElementById('popup-layer');
 const powerupBar = document.getElementById('powerup-bar');
 const touchControls = document.getElementById('touch-controls');
@@ -8473,12 +9103,14 @@ const optWeather = document.getElementById('opt-weather');
 const optControls = document.getElementById('opt-controls');
 const optMusic = document.getElementById('opt-music');
 const optSfx = document.getElementById('opt-sfx');
+const optHaptics = document.getElementById('opt-haptics');
+const optAutoWeather = document.getElementById('opt-auto-weather');
 const btnPauseSound = document.getElementById('btn-pause-sound');
 const btnInstall = document.getElementById('btn-install');
 
 let activeCustomTab = 'characters';
 let activeGenderFilter = 'all';
-let selectedVehicleId = 'superbike';
+let selectedVehicleId = 'hoverbike';
 const mp = new MultiplayerService(window.ICR3D_FIREBASE_CONFIG || null);
 
 function showPopup(text, color = '#ffd166') {
@@ -8519,6 +9151,7 @@ function updateBadges() {
   const chestReady = engine.canClaimChest?.() || false;
   missionDot.classList.toggle('hidden', !(claimableDaily || claimableWeekly || chestReady));
   if (achDot) achDot.classList.toggle('hidden', !engine.hasClaimableAchievement());
+  if (seasonDot) seasonDot.classList.toggle('hidden', !engine.hasClaimableSeasonReward?.());
 }
 
 function renderCustomizeDrawer() {
@@ -8830,6 +9463,22 @@ function renderMissionsModal() {
 
 function renderMapsModal() {
   if (!engine) return;
+  const festGrid = document.getElementById('festival-grid');
+  if (festGrid) {
+    const activeFest = engine.meta.activeFestival || 'none';
+    festGrid.innerHTML = FESTIVALS.map((f) => `
+      <button class="chip-pill ${activeFest === f.id ? 'active' : ''}" data-fest="${f.id}" type="button" style="flex:1;min-width:74px;padding:7px 8px">
+        ${f.icon} ${f.name.split(' ')[0]}
+      </button>`).join('');
+    festGrid.querySelectorAll('[data-fest]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const res = engine.setFestival(btn.dataset.fest);
+        showPopup(res.msg, '#facc15');
+        renderMapsModal();
+        loadSettingsIntoUI();
+      });
+    });
+  }
   const grid = document.getElementById('maps-grid');
   if (!grid) return;
   const coinsEl = document.getElementById('maps-coins');
@@ -8839,7 +9488,7 @@ function renderMapsModal() {
     const active = (engine.meta.activeMap || 'mumbai') === m.id;
     const btnText = active ? 'ACTIVE' : owned ? 'SELECT' : `₹${m.price}`;
     return `
-      <div class="list-card map-card ${active ? 'selected' : ''}" style="border-left:5px solid transparent;background:${m.grad.replace('linear-gradient', 'linear-gradient')};background-size:cover;">
+      <div class="list-card map-card ${active ? 'selected' : ''}" style="border-left:5px solid transparent;background:${m.grad};background-size:cover;">
         <div class="list-card-left" style="text-shadow:0 1px 4px rgba(0,0,0,0.8)">
           <strong>${m.icon} ${m.name}</strong>
           <small style="color:#f8fafc">${m.tag}</small>
@@ -8853,6 +9502,78 @@ function renderMapsModal() {
       showPopup(res.msg, res.ok ? '#22c55e' : '#ff6b6b');
       renderMapsModal();
       loadSettingsIntoUI();
+    });
+  });
+}
+
+function renderSeasonModal() {
+  if (!engine) return;
+  const xp = engine.meta.seasonXp || 0;
+  const tier = engine.getSeasonTier();
+  const hasPrem = !!engine.meta.seasonPremium || !!engine.meta.vipActive;
+  const maxXp = SEASON_PASS.tiers[SEASON_PASS.tiers.length - 1].xp;
+  const headerEl = document.getElementById('season-progress-box');
+  if (headerEl) {
+    const pct = Math.min(100, (xp / maxXp) * 100);
+    headerEl.innerHTML = `
+      <div class="list-card" style="border-color:rgba(250,204,21,0.55);flex-direction:column;align-items:stretch;gap:6px">
+        <div style="display:flex;justify-content:space-between;font-size:0.86rem">
+          <strong>🎫 Tier ${tier}/10</strong>
+          <small style="color:#fde68a">${xp.toLocaleString()} / ${maxXp.toLocaleString()} XP</small>
+        </div>
+        <div class="mission-bar"><span style="width:${pct.toFixed(1)}%;background:linear-gradient(90deg,#f59e0b,#ec4899,#22d3ee)"></span></div>
+        ${hasPrem
+          ? '<small style="color:#4ade80;font-weight:800">👑 PREMIUM PASS ACTIVE (VIP &amp; Pass Rewards Unlocked)</small>'
+          : `<button id="btn-buy-season" class="btn btn-gold btn-sm" type="button">👑 UNLOCK PREMIUM PASS (₹${SEASON_PASS.premiumPrice})</button>`}
+      </div>`;
+    const btnBuy = document.getElementById('btn-buy-season');
+    if (btnBuy) {
+      btnBuy.addEventListener('click', () => {
+        const res = engine.buySeasonPremium();
+        showPopup(res.msg, res.ok ? '#facc15' : '#ff6b6b');
+        renderSeasonModal();
+        updateBadges();
+      });
+    }
+  }
+  const listEl = document.getElementById('season-tiers-list');
+  if (!listEl) return;
+  listEl.innerHTML = SEASON_PASS.tiers.map((t) => {
+    const unlocked = xp >= t.xp;
+    const freeDone = (engine.meta.claimedSeasonFree || []).includes(t.tier);
+    const premDone = (engine.meta.claimedSeasonPrem || []).includes(t.tier);
+    const freeReady = unlocked && !freeDone;
+    const premReady = unlocked && hasPrem && !premDone;
+    return `
+      <div class="list-card" style="flex-direction:column;align-items:stretch;gap:6px;opacity:${unlocked ? 1 : 0.72}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Tier ${t.tier}</strong>
+          <small>${t.xp} XP</small>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn ${freeReady ? 'btn-primary' : 'btn-secondary'} btn-sm" style="flex:1;font-size:0.72rem" data-sfree="${t.tier}" ${freeReady ? '' : 'disabled'} type="button">
+            ${freeDone ? '✓ FREE' : `FREE: ${t.free.label}`}
+          </button>
+          <button class="btn ${premReady ? 'btn-gold' : 'btn-secondary'} btn-sm" style="flex:1;font-size:0.72rem" data-sprem="${t.tier}" ${premReady ? '' : 'disabled'} type="button">
+            ${premDone ? '✓ PRO' : `👑 ${t.prem.label}`}
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+  listEl.querySelectorAll('[data-sfree]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = engine.claimSeasonReward(btn.dataset.sfree, 'free');
+      showPopup(res.msg, res.ok ? '#22c55e' : '#ff6b6b');
+      renderSeasonModal();
+      updateBadges();
+    });
+  });
+  listEl.querySelectorAll('[data-sprem]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = engine.claimSeasonReward(btn.dataset.sprem, 'prem');
+      showPopup(res.msg, res.ok ? '#facc15' : '#ff6b6b');
+      renderSeasonModal();
+      updateBadges();
     });
   });
 }
@@ -9107,6 +9828,8 @@ function loadSettingsIntoUI() {
   optControls.value = engine.settings.controls;
   optMusic.checked = engine.settings.music;
   optSfx.checked = engine.settings.sfx;
+  if (optHaptics) optHaptics.checked = engine.settings.haptics !== false;
+  if (optAutoWeather) optAutoWeather.checked = !!engine.settings.autoWeather;
   applyTouchControlsVisibility(engine.settings.controls);
   syncSoundButtonLabel();
   updateBadges();
@@ -9132,6 +9855,12 @@ const btnBoss = document.getElementById('btn-boss');
 if (btnBoss) {
   btnBoss.addEventListener('click', () => {
     engine?.audio.playClick(); renderBossModal(); modalBoss?.classList.remove('hidden');
+  });
+}
+const btnSeason = document.getElementById('btn-season');
+if (btnSeason) {
+  btnSeason.addEventListener('click', () => {
+    engine?.audio.playClick(); renderSeasonModal(); modalSeason?.classList.remove('hidden');
   });
 }
 document.getElementById('btn-shop').addEventListener('click', () => {
@@ -9209,7 +9938,8 @@ const closePairs = [
   ['btn-close-achievements', modalAchievements],
   ['btn-close-online', modalOnline],
   ['btn-close-maps', modalMaps],
-  ['btn-close-boss', modalBoss]
+  ['btn-close-boss', modalBoss],
+  ['btn-close-season', modalSeason]
 ];
 closePairs.forEach(([id, modal]) => {
   const el = document.getElementById(id);
@@ -9322,6 +10052,8 @@ optWeather.addEventListener('change', () => engine?.updateSettings({ weather: op
 optControls.addEventListener('change', () => engine?.updateSettings({ controls: optControls.value }));
 optMusic.addEventListener('change', () => engine?.updateSettings({ music: optMusic.checked }));
 optSfx.addEventListener('change', () => engine?.updateSettings({ sfx: optSfx.checked }));
+if (optHaptics) optHaptics.addEventListener('change', () => engine?.updateSettings({ haptics: optHaptics.checked }));
+if (optAutoWeather) optAutoWeather.addEventListener('change', () => engine?.updateSettings({ autoWeather: optAutoWeather.checked }));
 document.getElementById('btn-reset-save').addEventListener('click', () => {
   engine?.audio.playClick();
   if (window.confirm('Reset your saved Best Score, Coins, Outfits, Vehicles & Upgrades?')) {
