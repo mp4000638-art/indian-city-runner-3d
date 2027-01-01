@@ -811,7 +811,7 @@ button, .btn, .tile-btn, .tab-btn, .chip-pill, .item-card, .btn-close, .btn-icon
               <span class="logo-top">INDIAN CITY</span>
               <span class="logo-main">RUNNER <em>3D</em></span>
             </h1>
-            <p class="logo-sub">20 Heroes • Season Pass • Playable Rides • Tournament</p>
+            <p class="logo-sub">20 Heroes • Season Pass • Playable Rides</p>
           </div>
         </div>
 
@@ -5546,7 +5546,7 @@ class CityWorld {
     this.grassMat = tMat(mat('#227841', 0.9, 0.02));
     this.concreteDeckMat = tMat(mat('#949ba3', 0.78, 0.1));
     this.barrierRailMat = tMat(mat('#cbd5e1', 0.4, 0.65));
-    this.steelMat = tMat(mat('#cbd5e1', 0.28, 0.72));
+    this.steelMat = tMat(mat('#64748b', 0.3, 0.78));
     this.metroBlueMat = tMat(mat('#0284c7', 0.35, 0.42));
     this.tactileYellowMat = tMat(mat('#facc15', 0.65, 0.08));
     this.glassPanelMat = tMat(new THREE.MeshStandardMaterial({
@@ -5654,7 +5654,7 @@ class CityWorld {
     this.canopyGeo = tGeo(new THREE.BoxGeometry(5.2, 0.24, this.chunkLen - 2));
     this.canopyTrimGeo = tGeo(new THREE.BoxGeometry(0.28, 0.38, this.chunkLen - 2));
     this.glassScreenGeo = tGeo(new THREE.PlaneGeometry(7.2, 1.9));
-    this.pillarGeo = tGeo(new THREE.CylinderGeometry(0.2, 0.26, 4.4, 8));
+    this.pillarGeo = tGeo(new THREE.CylinderGeometry(0.2, 0.26, 4.4, 12));
     this.stationBoardGeo = tGeo(new THREE.BoxGeometry(0.24, 1.45, 4.8));
     this.skywalkDeckGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 11.2, 0.65, 3.0));
     this.skywalkRailGeo = tGeo(new THREE.BoxGeometry(this.roadWidth + 11.2, 1.4, 0.14));
@@ -9249,10 +9249,10 @@ class IndianCityRunnerEngine {
     animatePolice(this.police, t, false, false);
     this.police.root.position.set(0.65, 0, 7.6);
 
-    const camX = Math.sin(t * 0.36) * 2.6 + 2.2;
-    const camY = 3.4 + Math.sin(t * 0.28) * 0.3;
-    this.camera.position.set(camX, camY, 6.2);
-    this.camera.lookAt(0, 2.0, -9);
+    const camX = Math.sin(t * 0.36) * 1.9 + 1.5;
+    const camY = 3.8 + Math.sin(t * 0.28) * 0.25;
+    this.camera.position.set(camX, camY, 7.6);
+    this.camera.lookAt(-0.15, 2.05, -7.5);
   }
 
   _updateCustomize(dt) {
