@@ -1310,9 +1310,9 @@ const GAME_CONFIG = {
   LANE_COUNT: 3,
   LANES: [-3.1, 0, 3.1],
 
-  BASE_SPEED: 20,
-  MAX_SPEED: 48,
-  SPEED_ACCEL: 0.42,
+  BASE_SPEED: 16.5,
+  MAX_SPEED: 34,
+  SPEED_ACCEL: 0.16,
 
   JUMP_VELOCITY: 16.5,
   SUPER_JUMP_VELOCITY: 24.5,
@@ -1320,7 +1320,7 @@ const GAME_CONFIG = {
   FAST_FALL_GRAVITY: 78,
 
   SLIDE_DURATION: 0.68,
-  LANE_SWITCH_SPEED: 14.5,
+  LANE_SWITCH_SPEED: 15.5,
 
   CHUNK_LENGTH: 36,
   VISIBLE_CHUNKS: 7,
@@ -1829,10 +1829,10 @@ const WEEKLY_CHALLENGES = [
 
 // === BOSS CHALLENGE: SPECIAL TRAIN CHASE MISSIONS ===
 const BOSS_CHALLENGES = [
-  { id: 'boss_mumbai',   title: 'Mumbai Express Rush',   map: 'mumbai',   dist: 420, speed: 27, reward: 300, desc: 'Dodge nonstop Express, Local trains & crossing gates!' },
-  { id: 'boss_tunnel',   title: 'Tunnel Lockdown',       map: 'delhi',    dist: 600, speed: 30, reward: 500, desc: 'High-speed vaulted tunnel run with intense police chase!' },
-  { id: 'boss_himalaya', title: 'Himalayan Convoy',      map: 'himalaya', dist: 800, speed: 32, reward: 800, desc: 'Extreme mountain highway trucks, gates & construction waves!' },
-  { id: 'boss_diwali',   title: 'Diwali Express Finale', map: 'mumbai',   dist: 950, speed: 34, reward: 1100, festival: 'diwali', desc: 'Night festival fireworks train rush — ultimate boss chase!' }
+  { id: 'boss_mumbai',   title: 'Mumbai Express Rush',   map: 'mumbai',   dist: 420, speed: 22, reward: 300, desc: 'Dodge nonstop Express, Local trains & crossing gates!' },
+  { id: 'boss_tunnel',   title: 'Tunnel Lockdown',       map: 'delhi',    dist: 600, speed: 24, reward: 500, desc: 'High-speed vaulted tunnel run with intense police chase!' },
+  { id: 'boss_himalaya', title: 'Himalayan Convoy',      map: 'himalaya', dist: 800, speed: 26, reward: 800, desc: 'Extreme mountain highway trucks, gates & construction waves!' },
+  { id: 'boss_diwali',   title: 'Diwali Express Finale', map: 'mumbai',   dist: 950, speed: 27, reward: 1100, festival: 'diwali', desc: 'Night festival fireworks train rush — ultimate boss chase!' }
 ];
 
 // === ACHIEVEMENTS (16 PERSISTENT CAREER BADGES) ===
@@ -4633,7 +4633,7 @@ class ObstacleFactory {
     this._addWheel(g, 1.04, 0.36, -1.32, 0.92, true);
 
     g.userData = {
-      type: 'supercar', kind: 'solid', moving: true, speedFactor: 0.62,
+      type: 'supercar', kind: 'solid', moving: true, speedFactor: 0.34,
       halfW: 1.06, halfL: 2.18, height: 1.28, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -4685,7 +4685,7 @@ class ObstacleFactory {
     this._addWheel(g, 1.0, 0.38, -1.3, 0.94, true);
 
     g.userData = {
-      type: 'gtcar', kind: 'solid', moving: true, speedFactor: 0.56,
+      type: 'gtcar', kind: 'solid', moving: true, speedFactor: 0.3,
       halfW: 1.04, halfL: 2.14, height: 1.46, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -4696,7 +4696,7 @@ class ObstacleFactory {
     const paint = this.suvMats[Math.floor(Math.random() * this.suvMats.length)];
     this._populateSUVBody(g, paint, paint, false);
     g.userData = {
-      type: 'suv', kind: 'solid', moving: true, speedFactor: 0.44,
+      type: 'suv', kind: 'solid', moving: true, speedFactor: 0.24,
       halfW: 1.08, halfL: 2.28, height: 2.15, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -4717,7 +4717,7 @@ class ObstacleFactory {
     blue.position.set(0.36, 2.28, 0.25);
     g.add(red, blue);
     g.userData = {
-      type: 'policecar', kind: 'solid', moving: true, speedFactor: 0.54,
+      type: 'policecar', kind: 'solid', moving: true, speedFactor: 0.3,
       halfW: 1.08, halfL: 2.28, height: 2.38, canJumpOver: false, canSlideUnder: false,
       sirenRed: red, sirenBlue: blue
     };
@@ -4832,7 +4832,7 @@ class ObstacleFactory {
     this._addWheel(g, 1.16, 0.48, -3.2, 1.14, false);
 
     g.userData = {
-      type: 'truck', kind: 'solid', moving: true, speedFactor: 0.24,
+      type: 'truck', kind: 'solid', moving: true, speedFactor: 0.14,
       halfW: 1.24, halfL: 4.15, height: 3.45, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -4867,7 +4867,7 @@ class ObstacleFactory {
     this._addWheel(g, 0.85, 0.34, -0.82, 0.82, false);
 
     g.userData = {
-      type: 'auto', kind: 'solid', moving: true, speedFactor: 0.32,
+      type: 'auto', kind: 'solid', moving: true, speedFactor: 0.18,
       halfW: 0.92, halfL: 1.65, height: 2.35, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -5049,7 +5049,7 @@ class ObstacleFactory {
     });
 
     g.userData = {
-      type: 'metrotrain', kind: 'solid', moving: true, speedFactor: 0.72,
+      type: 'metrotrain', kind: 'solid', moving: true, speedFactor: 0.38,
       halfW: 1.28, halfL: 8.4, height: 3.9, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -5105,7 +5105,7 @@ class ObstacleFactory {
     panto.position.set(0, 4.22, 5.2); g.add(panto);
 
     g.userData = {
-      type: 'train', kind: 'solid', moving: true, speedFactor: 0.78,
+      type: 'train', kind: 'solid', moving: true, speedFactor: 0.42,
       halfW: 1.32, halfL: 8.75, height: 4.1, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -5154,7 +5154,7 @@ class ObstacleFactory {
     this._addWheel(g, 0, 0.38, -0.88, 0.96, true);
 
     g.userData = {
-      type: 'superbike', kind: 'solid', moving: true, speedFactor: 0.72,
+      type: 'superbike', kind: 'solid', moving: true, speedFactor: 0.38,
       halfW: 0.58, halfL: 1.38, height: 1.38, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -5191,7 +5191,7 @@ class ObstacleFactory {
     this._addWheel(g, 1.16, 0.44, -1.48, 1.06, true);
 
     g.userData = {
-      type: 'hypersuv', kind: 'solid', moving: true, speedFactor: 0.56,
+      type: 'hypersuv', kind: 'solid', moving: true, speedFactor: 0.3,
       halfW: 1.16, halfL: 2.38, height: 2.22, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -5266,7 +5266,7 @@ class ObstacleFactory {
     });
 
     g.userData = {
-      type: 'mumbailocal', kind: 'solid', moving: true, speedFactor: 0.74,
+      type: 'mumbailocal', kind: 'solid', moving: true, speedFactor: 0.4,
       halfW: 1.3, halfL: 8.65, height: 3.98, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -5346,7 +5346,7 @@ class ObstacleFactory {
     g.add(tail);
 
     g.userData = {
-      type: 'hoverbike', kind: 'solid', moving: true, speedFactor: 0.82,
+      type: 'hoverbike', kind: 'solid', moving: true, speedFactor: 0.42,
       halfW: 0.68, halfL: 1.45, height: 1.48, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -5393,7 +5393,7 @@ class ObstacleFactory {
     g.add(tl);
 
     g.userData = {
-      type: 'cyberpod', kind: 'solid', moving: true, speedFactor: 0.78,
+      type: 'cyberpod', kind: 'solid', moving: true, speedFactor: 0.4,
       halfW: 1.02, halfL: 1.98, height: 1.92, canJumpOver: false, canSlideUnder: false
     };
     return g;
@@ -7563,6 +7563,7 @@ class IndianCityRunnerEngine {
     this.state = {
       mode: 'menu', // 'menu' | 'customize' | 'showroom' | 'playing' | 'paused' | 'gameover'
       speed: GAME_CONFIG.BASE_SPEED,
+      currentSpeed: GAME_CONFIG.BASE_SPEED,
       distance: 0,
       score: 0,
       runCoins: 0,
@@ -8591,6 +8592,7 @@ class IndianCityRunnerEngine {
       ...this.state,
       mode: 'playing',
       speed: baseSpeed,
+      currentSpeed: baseSpeed,
       distance: 0,
       score: 0,
       runCoins: 0,
@@ -8629,7 +8631,7 @@ class IndianCityRunnerEngine {
       nearMissTimer: 0,
       nearMissFovPunch: 0,
       spawnDistanceAccum: 0,
-      nextSpawnGap: isBoss ? 20 : 22,
+      nextSpawnGap: isBoss ? 28 : 34,
       lastPowerupDist: 0,
       elapsed: 0,
       bossChallenge: isBoss ? { ...bossConfig } : null
@@ -8659,9 +8661,9 @@ class IndianCityRunnerEngine {
       this.scene.add(c);
       this.items.push(c);
     }
-    this._spawnPattern(-52);
-    this._spawnPattern(-82);
-    this._spawnPattern(-112);
+    this._spawnPattern(-68);
+    this._spawnPattern(-104);
+    this._spawnPattern(-140);
 
     if (isBoss) {
       this.audio.playTrainHorn?.();
@@ -9059,96 +9061,130 @@ class IndianCityRunnerEngine {
     return zone;
   }
 
+  _canSpawnAt(laneIdx, oz, isVehicle = false) {
+    if (oz > -58) return false; // Never spawn obstacles/vehicles too close to the player
+    const laneX = GAME_CONFIG.LANES[laneIdx];
+    const sameLaneGap = isVehicle ? 24 : 16;
+    const occupiedNear = new Set();
+    for (const o of this.obstacles) {
+      const dz = Math.abs(o.position.z - oz);
+      if (Math.abs(o.position.x - laneX) < 0.8) {
+        if (dz < sameLaneGap) return false;
+      } else if (dz < 14) {
+        const idx = GAME_CONFIG.LANES.findIndex((lx) => Math.abs(o.position.x - lx) < 0.8);
+        if (idx >= 0) occupiedNear.add(idx);
+      }
+    }
+    // Guarantee at least 1 open lane at all times (never block all 3 lanes!)
+    if (occupiedNear.size >= 2) return false;
+    return true;
+  }
+
   _spawnPattern(z) {
     const lanes = [0, 1, 2];
     const zone = this._currentZoneAtSpawn();
     const isBoss = !!this.state.bossChallenge;
-    const diff = Math.min(1, this.state.distance / 900);
+    const diff = Math.min(1, Math.max(this.state.distance / 1200, this.state.score / 2200));
     const openLane = lanes[Math.floor(Math.random() * lanes.length)];
     const otherLanes = lanes.filter((l) => l !== openLane);
-    const blockCount = isBoss || Math.random() < 0.42 + diff * 0.42 ? 2 : 1;
+    // Reduced 2-lane simultaneous blocks (~40% less dense early/mid, scaling fairly with score)
+    const blockCount = Math.random() < (isBoss ? 0.36 : 0.16) + diff * 0.28 ? 2 : 1;
     const chosenLanes = blockCount === 2 ? otherLanes : [otherLanes[Math.floor(Math.random() * otherLanes.length)]];
 
     let playedTrainHorn = false;
     let playedTrafficHorn = false;
+    let spawnedMovingInWave = false;
+    const staticChoices = ['barrier', 'overhead', 'construction', 'railgate'];
 
     chosenLanes.forEach((laneIdx, i) => {
       const r = Math.random();
       let type = 'barrier';
       if (isBoss) {
         if (this.state.bossChallenge.map === 'himalaya') {
-          type = r < 0.24 ? 'truck' : r < 0.42 ? 'railgate' : r < 0.62 ? 'bus' : r < 0.8 ? 'construction' : 'train';
+          type = r < 0.16 ? 'truck' : r < 0.38 ? 'railgate' : r < 0.52 ? 'bus' : r < 0.76 ? 'construction' : r < 0.88 ? 'train' : 'barrier';
         } else {
-          type = r < 0.26 ? 'train' : r < 0.48 ? 'mumbailocal' : r < 0.68 ? 'metrotrain' : r < 0.84 ? 'railgate' : 'barrier';
+          type = r < 0.18 ? 'train' : r < 0.36 ? 'mumbailocal' : r < 0.54 ? 'metrotrain' : r < 0.76 ? 'railgate' : r < 0.9 ? 'barrier' : 'overhead';
         }
       } else if (zone === 'railway' || zone === 'tunnel') {
-        type = r < 0.22 ? 'train' : r < 0.44 ? 'metrotrain' : r < 0.64 ? 'mumbailocal' : r < 0.8 ? 'railgate' : r < 0.9 ? 'barrier' : 'overhead';
+        type = r < 0.15 ? 'train' : r < 0.3 ? 'metrotrain' : r < 0.45 ? 'mumbailocal' : r < 0.68 ? 'railgate' : r < 0.84 ? 'barrier' : 'overhead';
       } else if (zone === 'himalaya') {
-        if (r < 0.24) type = 'truck';
-        else if (r < 0.42) type = 'construction';
-        else if (r < 0.58) type = 'railgate';
-        else if (r < 0.72) type = 'bus';
-        else if (r < 0.86) type = 'suv';
+        if (r < 0.15) type = 'truck';
+        else if (r < 0.38) type = 'construction';
+        else if (r < 0.6) type = 'railgate';
+        else if (r < 0.7) type = 'bus';
+        else if (r < 0.8) type = 'suv';
         else type = 'barrier';
       } else if (zone === 'goa') {
-        if (r < 0.2) type = 'superbike';
-        else if (r < 0.36) type = 'gtcar';
-        else if (r < 0.52) type = 'auto';
-        else if (r < 0.68) type = 'suv';
-        else if (r < 0.84) type = 'barrier';
+        if (r < 0.13) type = 'superbike';
+        else if (r < 0.25) type = 'gtcar';
+        else if (r < 0.38) type = 'auto';
+        else if (r < 0.5) type = 'suv';
+        else if (r < 0.76) type = 'barrier';
         else type = 'overhead';
       } else if (zone === 'delhi') {
-        if (r < 0.16) type = 'metrotrain';
-        else if (r < 0.28) type = 'railgate';
+        if (r < 0.12) type = 'metrotrain';
+        else if (r < 0.3) type = 'railgate';
         else if (r < 0.4) type = 'policecar';
-        else if (r < 0.52) type = 'cyberpod';
-        else if (r < 0.64) type = 'bus';
-        else if (r < 0.76) type = 'supercar';
-        else if (r < 0.88) type = 'construction';
+        else if (r < 0.48) type = 'cyberpod';
+        else if (r < 0.56) type = 'bus';
+        else if (r < 0.64) type = 'supercar';
+        else if (r < 0.82) type = 'construction';
         else type = 'barrier';
       } else if (zone === 'pune') {
-        if (r < 0.2) type = 'auto';
-        else if (r < 0.34) type = 'bus';
-        else if (r < 0.48) type = 'superbike';
-        else if (r < 0.62) type = 'railgate';
-        else if (r < 0.76) type = 'suv';
-        else if (r < 0.88) type = 'construction';
+        if (r < 0.14) type = 'auto';
+        else if (r < 0.24) type = 'bus';
+        else if (r < 0.34) type = 'superbike';
+        else if (r < 0.56) type = 'railgate';
+        else if (r < 0.66) type = 'suv';
+        else if (r < 0.84) type = 'construction';
         else type = 'barrier';
       } else if (zone === 'skyline' || zone === 'flyover' || zone === 'marinedrive') {
-        if (r < 0.12) type = 'supercar';
-        else if (r < 0.22) type = 'superbike';
-        else if (r < 0.32) type = 'hoverbike';
-        else if (r < 0.42) type = 'cyberpod';
-        else if (r < 0.52) type = 'gtcar';
-        else if (r < 0.62) type = 'hypersuv';
-        else if (r < 0.71) type = 'policecar';
-        else if (r < 0.8) type = 'truck';
-        else if (r < 0.88) type = 'bus';
-        else if (r < 0.94) type = 'railgate';
+        if (r < 0.08) type = 'supercar';
+        else if (r < 0.16) type = 'superbike';
+        else if (r < 0.23) type = 'hoverbike';
+        else if (r < 0.3) type = 'cyberpod';
+        else if (r < 0.38) type = 'gtcar';
+        else if (r < 0.45) type = 'hypersuv';
+        else if (r < 0.51) type = 'policecar';
+        else if (r < 0.57) type = 'truck';
+        else if (r < 0.63) type = 'bus';
+        else if (r < 0.76) type = 'railgate';
+        else if (r < 0.88) type = 'barrier';
         else type = 'overhead';
       } else {
-        if (r < 0.18) type = 'auto';
-        else if (r < 0.28) type = 'superbike';
-        else if (r < 0.4) type = 'suv';
-        else if (r < 0.5) type = 'gtcar';
-        else if (r < 0.6) type = 'bus';
-        else if (r < 0.7) type = 'truck';
-        else if (r < 0.8) type = 'barrier';
-        else if (r < 0.88) type = 'railgate';
-        else if (r < 0.94) type = 'overhead';
+        if (r < 0.12) type = 'auto';
+        else if (r < 0.2) type = 'superbike';
+        else if (r < 0.28) type = 'suv';
+        else if (r < 0.35) type = 'gtcar';
+        else if (r < 0.42) type = 'bus';
+        else if (r < 0.48) type = 'truck';
+        else if (r < 0.68) type = 'barrier';
+        else if (r < 0.8) type = 'railgate';
+        else if (r < 0.9) type = 'overhead';
         else type = 'construction';
       }
 
-      if (!playedTrainHorn && (type === 'train' || type === 'metrotrain' || type === 'mumbailocal') && Math.random() < (isBoss ? 0.65 : 0.32)) {
+      const isStatic = staticChoices.includes(type);
+      // Avoid spawning two moving vehicles side-by-side in the same wave
+      if (!isStatic && spawnedMovingInWave) {
+        type = staticChoices[Math.floor(Math.random() * staticChoices.length)];
+      }
+      const isVehicle = !staticChoices.includes(type);
+      const isTrain = type === 'train' || type === 'metrotrain' || type === 'mumbailocal';
+      const oz = z - i * (isTrain ? 8 : 5);
+      if (!this._canSpawnAt(laneIdx, oz, isVehicle)) return;
+
+      if (isVehicle) spawnedMovingInWave = true;
+
+      if (!playedTrainHorn && isTrain && Math.random() < (isBoss ? 0.55 : 0.28)) {
         playedTrainHorn = true;
         if (this.state.mode === 'playing' && this.state.distance > 12) this.audio.playTrainHorn?.();
-      } else if (!playedTrafficHorn && (type === 'auto' || type === 'bus' || type === 'truck' || type === 'gtcar' || type === 'supercar') && Math.random() < 0.16) {
+      } else if (!playedTrafficHorn && (type === 'auto' || type === 'bus' || type === 'truck' || type === 'gtcar' || type === 'supercar') && Math.random() < 0.14) {
         playedTrafficHorn = true;
         if (this.state.mode === 'playing' && this.state.distance > 20) this.audio.playTrafficHorn?.();
       }
 
       const obs = this.obstacleFactory.create(type);
-      const oz = z - i * (type === 'train' || type === 'metrotrain' || type === 'mumbailocal' ? 6 : 2);
       obs.position.set(GAME_CONFIG.LANES[laneIdx], 0, oz);
       this.scene.add(obs);
       this.obstacles.push(obs);
@@ -9426,9 +9462,13 @@ class IndianCityRunnerEngine {
     const activeBoard = st.powerups.hoverboard > 0 ? this._activeBoardDef() : null;
     const boardSpeedMult = activeBoard?.speedMult || 1.0;
     const boardScoreMult = activeBoard?.scoreMult || 1;
-    const boostMult = (st.powerups.jetpack > 0 ? 1.56 : st.powerups.speed > 0 ? 1.48 : 1.0) * boardSpeedMult;
-    st.speed = Math.min(GAME_CONFIG.MAX_SPEED, st.speed + GAME_CONFIG.SPEED_ACCEL * dt);
-    const effectiveSpeed = st.speed * boostMult;
+    const boostMult = (st.powerups.jetpack > 0 ? 1.44 : st.powerups.speed > 0 ? 1.38 : 1.0) * boardSpeedMult;
+    const accelScale = st.speed < 21 ? 0.85 : 1.0;
+    st.speed = Math.min(GAME_CONFIG.MAX_SPEED, st.speed + GAME_CONFIG.SPEED_ACCEL * accelScale * dt);
+    const targetSpeed = st.speed * boostMult;
+    if (typeof st.currentSpeed !== 'number') st.currentSpeed = targetSpeed;
+    st.currentSpeed += (targetSpeed - st.currentSpeed) * (1 - Math.exp(-3.8 * dt));
+    const effectiveSpeed = st.currentSpeed;
     const dz = effectiveSpeed * dt;
 
     st.distance += dz;
@@ -9583,9 +9623,9 @@ class IndianCityRunnerEngine {
     st.spawnDistanceAccum += dz;
     if (st.spawnDistanceAccum >= st.nextSpawnGap) {
       st.spawnDistanceAccum = 0;
-      const diff = Math.min(1, st.distance / 1000);
-      st.nextSpawnGap = 28 - diff * 7.5 + Math.random() * 5;
-      this._spawnPattern(-132);
+      const diff = Math.min(1, Math.max(st.distance / 1200, st.score / 2200));
+      st.nextSpawnGap = (st.bossChallenge ? 29 : 36) - diff * 9.5 + Math.random() * 6;
+      this._spawnPattern(-136);
     }
 
     const pHalfW = 0.42, pHalfL = 0.42;
@@ -9597,7 +9637,18 @@ class IndianCityRunnerEngine {
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const obs = this.obstacles[i];
       const data = obs.userData;
-      const extraMove = data.moving ? effectiveSpeed * data.speedFactor * dt : 0;
+      let extraMove = data.moving ? st.speed * data.speedFactor * dt : 0;
+      if (extraMove > 0) {
+        // Yield smoothly if another obstacle sits directly ahead (+Z) in the same lane
+        for (let j = 0; j < this.obstacles.length; j++) {
+          if (i === j) continue;
+          const other = this.obstacles[j];
+          if (Math.abs(other.position.x - obs.position.x) > 0.9) continue;
+          const gapAhead = other.position.z - obs.position.z;
+          const minGap = data.halfL + (other.userData?.halfL || 1.0) + 6.0;
+          if (gapAhead > 0 && gapAhead < minGap) { extraMove = 0; break; }
+        }
+      }
       obs.position.z += dz + extraMove;
       if (obs.position.z > GAME_CONFIG.DESPAWN_Z) {
         this.scene.remove(obs); this.obstacles.splice(i, 1); continue;
